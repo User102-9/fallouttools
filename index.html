@@ -133,10 +133,17 @@
       font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
       cursor: pointer;
       font-family: inherit;
-      transition: background .2s ease, border-color .2s ease;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
     }
-    .pill:hover { background: var(--card); border-color: var(--fg); }
+    .pill:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
     .pill svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .pill.active {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      box-shadow: 0 0 24px rgba(128,128,128,.25);
+    }
 
     .avatar {
       width: 22px; height: 22px; border-radius: 50%;
@@ -168,7 +175,7 @@
     }
 
     .admin-only { display: none !important; }
-    .admin-only.admin-visible { display: inline-block !important; }
+    .admin-only.admin-visible { display: inline-flex !important; }
 
     /* ---------- Stage / Title movement ---------- */
     .stage {
@@ -361,6 +368,9 @@
           Extension
         </a>
 
+        <!-- Admin-only Hits pill at the top -->
+        <button class="pill admin-only" id="hitsPillBtn" type="button">Hits</button>
+
         <button class="pill theme-toggle-top" type="button">© Black</button>
 
         <button class="pill" id="userPill" title="Logout">
@@ -381,7 +391,6 @@
       <div class="section-buttons">
         <button class="section-btn" data-section="refresher" type="button">Refresher</button>
         <button class="section-btn" data-section="methods" type="button">Methods</button>
-        <button class="section-btn admin-only" id="hitsBtn" data-section="hits" type="button">Hits</button>
       </div>
 
       <div class="panels-wrap">
@@ -566,12 +575,14 @@
       const panelRefresher = document.getElementById("panel-refresher");
       const panelMethods = document.getElementById("panel-methods");
       const panelHits = document.getElementById("panel-hits");
-      const hitsBtn = document.getElementById("hitsBtn");
+      const hitsPillBtn = document.getElementById("hitsPillBtn");
 
       function setSection(name) {
         if (name === "hits" && !isAdminUser) return;
 
         sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
+        hitsPillBtn.classList.toggle("active", name === "hits" && isAdminUser);
+
         appView.classList.add("has-section");
         panelRefresher.classList.toggle("active", name === "refresher");
         panelMethods.classList.toggle("active", name === "methods");
@@ -582,11 +593,14 @@
         btn.addEventListener("click", () => setSection(btn.dataset.section));
       });
 
+      hitsPillBtn.addEventListener("click", () => setSection("hits"));
+
       // Clicking the title returns to the centered home state
       document.getElementById("titleWrap").addEventListener("click", () => {
         if (!appView.classList.contains("has-section")) return;
         appView.classList.remove("has-section");
         sectionBtns.forEach((b) => b.classList.remove("active"));
+        hitsPillBtn.classList.remove("active");
         panelRefresher.classList.remove("active");
         panelMethods.classList.remove("active");
         panelHits.classList.remove("active");
@@ -621,9 +635,10 @@
               usernameEl.insertAdjacentElement("afterend", tag);
             }
 
-            // Show Hits button only to admins
-            hitsBtn.classList.toggle("admin-visible", isAdminUser);
+            // Show topbar Hits pill only to admins
+            hitsPillBtn.classList.toggle("admin-visible", isAdminUser);
             if (!isAdminUser) {
+              hitsPillBtn.classList.remove("active");
               panelHits.classList.remove("active");
             }
 
@@ -642,7 +657,7 @@
           } else {
             loginView.style.display = "";
             appView.classList.remove("visible");
-            hitsBtn.classList.remove("admin-visible");
+            hitsPillBtn.classList.remove("admin-visible", "active");
             panelHits.classList.remove("active");
 
             if (window.location.pathname === "/dashboard") {
@@ -652,7 +667,7 @@
         } catch {
           loginView.style.display = "";
           appView.classList.remove("visible");
-          hitsBtn.classList.remove("admin-visible");
+          hitsPillBtn.classList.remove("admin-visible", "active");
           panelHits.classList.remove("active");
         }
       }
