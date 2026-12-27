@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fallout Tools 2026</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --muted: #8a8a8a;
+      --rule: #fff;
+      --footer: #7d7d7d;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.18);
+    }
+
+    html[data-theme="light"] {
+      --bg: #fff;
+      --fg: #050505;
+      --muted: #9b9b9b;
+      --rule: #111;
+      --footer: #9a9a9a;
+      --card: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); transition: background .25s ease; }
+    body { font-family: "Inter", system-ui, sans-serif; color: var(--fg); overflow: hidden; }
+
+    #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+    /* ---------- Login view ---------- */
+    #loginView {
+      position: relative; z-index: 1;
+      min-height: 100vh; height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(38px, 3.6vw, 68px);
+      line-height: 1.05; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--fg); white-space: nowrap;
+    }
+
+    .rule { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 14px; opacity: .85; }
+
+    .required {
+      margin: 0; font-size: clamp(10px,.8vw,13px); font-weight: 500;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .login {
+      margin-top: 44px; min-width: 260px; height: 44px; padding: 0 22px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border-radius: 999px; color: #fff; text-decoration: none;
+      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      transition: transform .15s ease, box-shadow .15s ease, background .25s ease, border-color .15s ease;
+    }
+    .login svg { width: 18px; height: 18px; flex: 0 0 auto; fill: currentColor; }
+    .login:hover { transform: translateY(-1px); }
+    .login:active { transform: translateY(0); }
+
+    html[data-theme="dark"] .login {
+      background: #000; border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 24px rgba(255,255,255,.10), 0 0 4px rgba(255,255,255,.18);
+    }
+    html[data-theme="dark"] .login:hover {
+      background: #0a0a0a; border-color: rgba(255,255,255,.4);
+      box-shadow: 0 0 32px rgba(255,255,255,.18), 0 0 6px rgba(255,255,255,.28);
+    }
+
+    html[data-theme="light"] .login {
+      background: linear-gradient(180deg,#6573ff 0%,#5865f2 100%);
+      border: 1px solid transparent;
+      box-shadow: 0 0 36px rgba(88,101,242,.43), 0 0 6px rgba(88,101,242,.5);
+    }
+    html[data-theme="light"] .login:hover {
+      filter: saturate(1.08);
+      box-shadow: 0 0 44px rgba(88,101,242,.56), 0 0 8px rgba(88,101,242,.65);
+    }
+
+    .theme-toggle {
+      margin-top: 18px; padding: 4px 8px; border: 0; border-radius: 4px;
+      background: transparent; color: var(--footer);
+      font-family: inherit; font-size: 12px; font-weight: 500;
+      letter-spacing: .05em; cursor: pointer;
+    }
+    .theme-toggle:hover { color: var(--fg); background: rgba(128,128,128,.12); }
+
+    /* ---------- App view (logged in) ---------- */
+    #appView {
+      position: relative; z-index: 1;
+      min-height: 100vh; height: 100vh;
+      display: none; /* shown after auth */
+      flex-direction: column;
+      padding: 20px 28px;
+    }
+    #appView.visible { display: flex; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; margin-bottom: 20px;
+    }
+
+    .topbar-left {
+      font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .pill {
+      height: 34px; padding: 0 14px;
+      display: inline-flex; align-items: center; gap: 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .pill:hover { background: var(--card); border-color: var(--fg); }
+    .pill svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: var(--bg);
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .hero {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(44px, 5.4vw, 92px);
+      line-height: 1; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    .hero .sub {
+      margin-top: 18px;
+      font-size: 11px; font-weight: 500;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .panel {
+      width: min(920px, 100%);
+      height: 54px;
+      margin-top: 34px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+      .title { white-space: normal; letter-spacing: .11em; }
+      .login { min-width: min(260px, 88vw); }
+      .topbar { flex-wrap: wrap; gap: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <canvas id="trail" aria-hidden="true"></canvas>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <main id="loginView">
+    <h1 class="title">Fallout Beaming Tools</h1>
+    <div class="rule"></div>
+    <p class="required">Discord Login Required</p>
+
+    <a class="login" href="/api/auth/login">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.317 4.369a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.53 18.53 0 0 0-5.487 0 12.766 12.766 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+      </svg>
+      <span>Login With Discord</span>
+    </a>
+
+    <button class="theme-toggle" id="themeToggle" type="button">© BLACK</button>
+  </main>
+
+  <!-- ================= APP VIEW (LOGGED IN) ================= -->
+  <div id="appView">
+    <div class="topbar">
+      <div class="topbar-left">Fallout Tools 2026</div>
+
+      <div class="topbar-right">
+        <a class="pill" href="#" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.53 18.53 0 0 0-5.487 0 12.766 12.766 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          Join Discord
+        </a>
+
+        <a class="pill" href="#" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2zm1 0v8h8a9.99 9.99 0 0 0-8-8z"/></svg>
+          Extension
+        </a>
+
+        <button class="pill theme-toggle-top" type="button">© Black</button>
+
+        <button class="pill" id="userPill" title="Logout">
+          <span class="avatar" id="avatar"></span>
+          <span id="username">VUXTOOLS</span>
+          <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v3H3v4h7v3zM19 3h-8v2h8v14h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Fallout Tools 2026</h1>
+      <div class="sub">Paste · Refresh · Output</div>
+      <div class="panel">Your tool UI goes here</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+
+      /* ---------- Theme ---------- */
+      function isLight() { return root.getAttribute("data-theme") === "light"; }
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        document.querySelectorAll(".theme-toggle, .theme-toggle-top").forEach((btn) => {
+          btn.textContent = theme === "dark" ? "© White" : "© Black";
+        });
+      }
+
+      document.querySelectorAll(".theme-toggle, .theme-toggle-top").forEach((btn) => {
+        btn.addEventListener("click", () => applyTheme(isLight() ? "dark" : "light"));
+      });
+
+      applyTheme("light");
+
+      /* ---------- Stars ---------- */
+      const starCanvas = document.getElementById("stars");
+      const sctx = starCanvas.getContext("2d");
+      const trailCanvas = document.getElementById("trail");
+      const tctx = trailCanvas.getContext("2d");
+
+      let w = 0, h = 0, dpr = 1;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rand = mulberry32(20240611);
+      const STAR_COUNT = 900;
+
+      const stars = Array.from({ length: STAR_COUNT }, () => {
+        const big = rand() > 0.94;
+        return {
+          x: rand(), y: rand(),
+          r: big ? 1.4 + rand() * 1.1 : 0.35 + rand() * 0.9,
+          a: big ? 0.55 + rand() * 0.35 : 0.12 + rand() * 0.38,
+          tone: rand(),
+          speed: big ? 18 + rand() * 30 : 8 + rand() * 22,
+          drift: (rand() - 0.5) * 10
+        };
+      });
+
+      function updateStars(dt) {
+        for (const p of stars) {
+          p.y += (p.speed * dt) / Math.max(h, 1);
+          p.x += (p.drift * dt) / Math.max(w, 1);
+          if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); }
+          if (p.x > 1.02) p.x = -0.02;
+          if (p.x < -0.02) p.x = 1.02;
+        }
+      }
+
+      function drawStars() {
+        sctx.clearRect(0, 0, w, h);
+        const light = isLight();
+        for (const p of stars) {
+          const x = p.x * w, y = p.y * h;
+          const shade = light
+            ? (p.tone > 0.7 ? 90 : 18)
+            : (p.tone > 0.7 ? 235 : 255);
+          sctx.beginPath();
+          sctx.arc(x, y, p.r, 0, Math.PI * 2);
+          sctx.fillStyle = `rgba(${shade},${shade},${shade},${p.a})`;
+          sctx.fill();
+        }
+      }
+
+      /* ---------- Ink trail ---------- */
+      const TRAIL_LIFE = 400, MAX_WIDTH = 5, MIN_DIST = 2.0;
+      const points = [];
+
+      function addPoint(x, y, now) {
+        const last = points[points.length - 1];
+        if (!last) { points.push({ x, y, t: now }); return; }
+        if (Math.hypot(x - last.x, y - last.y) < MIN_DIST) return;
+        points.push({ x, y, t: now });
+        if (points.length > 400) points.splice(0, points.length - 400);
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        addPoint(e.clientX, e.clientY, performance.now());
+      }, { passive: true });
+
+      function drawTrail(now) {
+        tctx.clearRect(0, 0, w, h);
+        while (points.length && now - points[0].t > TRAIL_LIFE) points.shift();
+        const n = points.length;
+        if (n < 2) return;
+
+        const ink = isLight() ? 8 : 244;
+        tctx.lineCap = "round";
+        tctx.lineJoin = "round";
+
+        const lifeOf = (t) => Math.max(0, 1 - (now - t) / TRAIL_LIFE);
+        const widthOf = (l) => MAX_WIDTH * Math.pow(l, 1.6);
+        const alphaOf = (l) => 0.9 * Math.pow(l, 1.15);
+        const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+        for (let i = 1; i < n; i++) {
+          const p0 = points[i - 1], p1 = points[i];
+          const life = (lifeOf(p0.t) + lifeOf(p1.t)) / 2;
+          if (life <= 0) continue;
+          const start = i === 1 ? p0 : mid(points[i - 1], points[i]);
+          const end = i === n - 1 ? p1 : mid(points[i], points[i + 1]);
+          tctx.beginPath();
+          tctx.moveTo(start.x, start.y);
+          tctx.quadraticCurveTo(p0.x, p0.y, end.x, end.y);
+          tctx.lineWidth = Math.max(0.25, widthOf(life));
+          tctx.strokeStyle = `rgba(${ink},${ink},${ink},${alphaOf(life)})`;
+          tctx.stroke();
+        }
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        for (const c of [starCanvas, trailCanvas]) {
+          c.width = Math.floor(w * dpr);
+          c.height = Math.floor(h * dpr);
+          c.style.width = `${w}px`;
+          c.style.height = `${h}px`;
+        }
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        updateStars(dt);
+        drawStars();
+        drawTrail(now);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      /* ---------- Auth check ---------- */
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
+
+      async function checkAuth() {
+        try {
+          const res = await fetch("/api/auth/me", { cache: "no-store" });
+          const data = await res.json();
+
+          if (data.authenticated) {
+            loginView.style.display = "none";
+            appView.classList.add("visible");
+
+            const user = data.user;
+            document.getElementById("username").textContent =
+              user.global_name || user.username || "User";
+
+            const avatarEl = document.getElementById("avatar");
+            if (user.avatar && user.id) {
+              avatarEl.innerHTML = `<img src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64" alt="">`;
+            } else {
+              avatarEl.textContent =
+                (user.global_name || user.username || "?").slice(0, 1).toUpperCase();
+            }
+          } else {
+            loginView.style.display = "";
+            appView.classList.remove("visible");
+          }
+        } catch {
+          loginView.style.display = "";
+          appView.classList.remove("visible");
+        }
+      }
+
+      document.getElementById("userPill").addEventListener("click", () => {
+        window.location.href = "/api/auth/logout";
+      });
+
+      checkAuth();
+    })();
+  </script>
+</body>
+</html>
