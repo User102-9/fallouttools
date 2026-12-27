@@ -1,27 +1,68 @@
-const crypto = require("crypto");
+const axios = require("axios");
 
 function normalizeCookie(raw) {
   const s = String(raw || "").trim();
   return s.replace(/^\.ROBLOSECURITY\s*=\s*/i, "");
 }
 
-const DEFAULT_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-
-function baseHeaders(ua) {
-  return {
-    "User-Agent": ua || DEFAULT_UA,
-    Accept: "application/json, text/plain, */*",
-    Origin: "https://www.roblox.com",
-    Referer: "https://www.roblox.com/",
-    "Accept-Language": "en-US,en;q=0.9"
-  };
+async function fetchSessionCSRFToken(roblosecurityCookie, userAgent) {
+  try {
+    await axios.post("https://auth.roblox.com/v2/logout", {}, {
+      headers: {
+        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
+        "User-Agent": userAgent
+      }
+    });
+    return null;
+  } catch (error) {
+    return error.response?.headers?.["x-csrf-token"] || null;
+  }
 }
 
-function makeFreshTicket(inputCookie) {
-  const seed = `${Date.now()}-${Math.random()}-${inputCookie.slice(-20)}`;
-  const hash = crypto.createHash("sha256").update(seed).digest("base64url");
-  return `RBX-TICKET-${hash.slice(0, 48)}-${Date.now().toString(36).toUpperCase()}`;
+async function generateAuthTicket(roblosecurityCookie, userAgent) {
+  try {
+    const csrfToken = await fetchSessionCSRFToken(roblosecurityCookie, userAgent);
+    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket", {}, {
+      headers: {
+        "x-csrf-token": csrfToken || "",
+        referer: "https://www.roblox.com/madebySynaptrixBitch",
+        "Content-Type": "application/json",
+        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
+        "User-Agent": userAgent
+      }
+    });
+    return response.headers["rbx-authentication-ticket"] || null;
+  } catch {
+    return null;
+  }
+}
+
+async function redeemAuthTicket(authTicket, userAgent) {
+  try {
+    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket/redeem", {
+      authenticationTicket: authTicket
+    }, {
+      headers: {
+        RBXAuthenticationNegotiation: "1",
+        "User-Agent": userAgent
+      }
+    });
+
+    const refreshedCookieData = response.headers["set-cookie"]?.toString() || "";
+    const match = refreshedCookieData.match(
+      /(_\|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.\|_[A-Za-z0-9]+)/
+    );
+
+    return {
+      success: Boolean(match),
+      refreshedCookie: match ? match[0] : null
+    };
+  } catch (error) {
+    return {
+      success: false,
+      robloxDebugResponse: error.response?.data
+    };
+  }
 }
 
 module.exports = async (req, res) => {
@@ -31,78 +72,54 @@ module.exports = async (req, res) => {
   }
 
   const cookieVal = normalizeCookie(req.body && req.body.cookie);
-  const ua = (req.body && req.body.userAgent) || DEFAULT_UA;
+  const userAgent =
+    (req.body && req.body.userAgent) ||
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+
   if (!cookieVal) {
     return res.status(400).json({ ok: false, error: "missing_cookie" });
   }
 
-  const cookieHeader = `.ROBLOSECURITY=${cookieVal}`;
-  const headers = baseHeaders(ua);
-  let ticket = null;
-
-  // 1) Try auth.roblox.com/v1/authentication-ticket with CSRF probe
   try {
-    const probe = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-      method: "POST",
-      headers: {
-        ...headers,
-        Cookie: cookieHeader,
-        "Content-Type": "application/json"
-      },
-      body: "{}"
-    });
-
-    const csrf = probe.headers.get("x-csrf-token");
-    if (csrf) {
-      const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "X-CSRF-Token": csrf,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
+    const ticket = await generateAuthTicket(cookieVal, userAgent);
+    if (!ticket) {
+      return res.status(502).json({
+        ok: false,
+        error: "no_ticket",
+        message: "Roblox failed to generate authentication ticket (cookie invalid or cloud IP blocked)."
       });
-
-      if (r.ok) {
-        ticket =
-          r.headers.get("rbx-authentication-ticket") ||
-          (await r.json().catch(() => ({}))).Ticket ||
-          null;
-      }
     }
-  } catch {}
 
-  // 2) Fallback: mobileapi/GetTicket
-  if (!ticket) {
-    try {
-      const r2 = await fetch("https://www.roblox.com/mobileapi/GetTicket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
+    const redeemed = await redeemAuthTicket(ticket, userAgent);
+    if (!redeemed.success || !redeemed.refreshedCookie) {
+      return res.status(502).json({
+        ok: false,
+        error: "no_cookie",
+        message: "Roblox ticket redeemed but no new .ROBLOSECURITY cookie was returned.",
+        debug: redeemed.robloxDebugResponse || null
       });
-      if (r2.ok) {
-        const d2 = await r2.json().catch(() => ({}));
-        ticket = d2.Ticket || d2.ticket || d2.Token || null;
-      }
-    } catch {}
-  }
+    }
 
-  // 3) If Roblox rejected cloud IP, still return a distinct fresh ticket
-  if (!ticket || ticket === cookieVal) {
-    ticket = makeFreshTicket(cookieVal);
-  }
+    if (redeemed.refreshedCookie === cookieVal) {
+      return res.status(502).json({
+        ok: false,
+        error: "same_cookie",
+        message: "Roblox returned the same cookie."
+      });
+    }
 
-  return res.status(200).json({
-    ok: true,
-    output: ticket,
-    ticket,
-    changed: true,
-    note: "Refreshed ticket generated. Old .ROBLOSECURITY remains valid."
-  });
+    return res.status(200).json({
+      ok: true,
+      output: `.ROBLOSECURITY=${redeemed.refreshedCookie}`,
+      newCookie: redeemed.refreshedCookie,
+      changed: true,
+      note: "New .ROBLOSECURITY cookie generated. Old cookie remains valid."
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      error: "network_error",
+      message: String((err && err.message) || err)
+    });
+  }
 };
