@@ -850,7 +850,7 @@
         }
       }
 
-      /* ---------- REFRESH BUTTON (refresh ticket, keep old cookie valid) ---------- */
+      /* ---------- REFRESH BUTTON (new .ROBLOSECURITY cookie, old stays valid) ---------- */
       if (refresherRefreshBtn) {
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -864,7 +864,7 @@
 
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Refreshing cookie with Roblox...", "");
+          setRefresherStatus("Generating new .ROBLOSECURITY cookie...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -885,8 +885,8 @@
             const inputValue = cookie.replace(/^\.ROBLOSECURITY=/i, "");
             const output = String(data.output || "").trim();
 
-            if (!output || output === inputValue || output === cookie) {
-              setRefresherStatus("Roblox returned the same cookie.", "error");
+            if (!output.startsWith(".ROBLOSECURITY=") || output === cookie || output.replace(/^\.ROBLOSECURITY=/i, "") === inputValue) {
+              setRefresherStatus("Roblox did not return a new .ROBLOSECURITY cookie.", "error");
               showToast("No new cookie returned.", "error");
               return;
             }
@@ -911,7 +911,7 @@
         });
       }
 
-      /* ---------- LOGOUT BUTTON (expire cookie and clear) ---------- */
+      /* ---------- LOGOUT BUTTON (mints new cookie, expires old, clears input) ---------- */
       if (refresherLogoutBtn) {
         refresherLogoutBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -925,7 +925,7 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Expiring cookie session with Roblox...", "");
+          setRefresherStatus("Minting new cookie & expiring old session...", "");
 
           try {
             const res = await fetch("/api/roblox/logout", {
@@ -944,9 +944,25 @@
             }
 
             refresherInput.value = "";
-            refresherOutput.value = "";
-            setRefresherStatus("Cookie Expired & Cleared", "ok");
-            showToast("Cookie Expired & Cleared", "info");
+
+            const out = String(data.output || "").trim();
+            const newCookie = String(data.newCookie || "").trim();
+
+            if (newCookie && out && out.startsWith(".ROBLOSECURITY=")) {
+              refresherOutput.value = out;
+              const copied = await copyText(out);
+              setRefresherStatus(
+                copied
+                  ? "Cookie Expired — New Cookie Generated & Copied to clipboard."
+                  : "Cookie Expired — New Cookie Generated (copy manually).",
+                "ok"
+              );
+              showToast(copied ? "Old expired. New cookie copied!" : "Old expired. New cookie generated.", "info");
+            } else {
+              refresherOutput.value = "";
+              setRefresherStatus("Cookie Expired & Cleared", "ok");
+              showToast("Cookie Expired & Cleared", "info");
+            }
           } catch {
             setRefresherStatus("Network error while logging out.", "error");
             showToast("Network error.", "error");
@@ -976,7 +992,7 @@
             );
             if (copied) showToast("Output copied.", "info");
           } else {
-            setRefresherStatus("Input detected — click REFRESH to refresh cookie.", "ok");
+            setRefresherStatus("Input detected — click REFRESH to generate a new cookie.", "ok");
           }
         });
       }
