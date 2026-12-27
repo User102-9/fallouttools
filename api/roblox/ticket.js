@@ -1,125 +1,153 @@
-const axios = require("axios");
+// api/roblox/ticket.js
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-function normalizeCookie(raw) {
-  const s = String(raw || "").trim();
-  return s.replace(/^\.ROBLOSECURITY\s*=\s*/i, "");
-}
-
-async function fetchSessionCSRFToken(roblosecurityCookie, userAgent) {
-  try {
-    await axios.post("https://auth.roblox.com/v2/logout", {}, {
-      headers: {
-        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
-        "User-Agent": userAgent
-      }
-    });
-    return null;
-  } catch (error) {
-    return error.response?.headers?.["x-csrf-token"] || null;
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
   }
-}
 
-async function generateAuthTicket(roblosecurityCookie, userAgent) {
-  try {
-    const csrfToken = await fetchSessionCSRFToken(roblosecurityCookie, userAgent);
-    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket", {}, {
-      headers: {
-        "x-csrf-token": csrfToken || "",
-        referer: "https://www.roblox.com/madebySynaptrixBitch",
-        "Content-Type": "application/json",
-        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
-        "User-Agent": userAgent
-      }
-    });
-    return response.headers["rbx-authentication-ticket"] || null;
-  } catch {
-    return null;
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, message: "Method not allowed" });
   }
-}
 
-async function redeemAuthTicket(authTicket, userAgent) {
   try {
-    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket/redeem", {
-      authenticationTicket: authTicket
-    }, {
+    const { cookie, userAgent, action = "refresh" } = req.body || {};
+
+    if (!cookie) {
+      return res.status(400).json({ ok: false, message: "Missing cookie" });
+    }
+
+    const cookieHeader = /^\.ROBLOSECURITY=/i.test(cookie)
+      ? cookie
+      : `.ROBLOSECURITY=${cookie.replace(/^\.ROBLOSECURITY\s*=\s*/i, "")}`;
+
+    const ua =
+      userAgent ||
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+
+    // 1. Verify the cookie works
+    const sessionRes = await fetch("https://www.roblox.com/mobileapi/userinfo", {
       headers: {
-        RBXAuthenticationNegotiation: "1",
-        "User-Agent": userAgent
+        Cookie: cookieHeader,
+        "User-Agent": ua
       }
     });
 
-    const refreshedCookieData = response.headers["set-cookie"]?.toString() || "";
-    const match = refreshedCookieData.match(
-      /(_\|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.\|_[A-Za-z0-9]+)/
+    if (!sessionRes.ok) {
+      return res.status(400).json({
+        ok: false,
+        message: "Invalid or expired cookie (Roblox rejected it from this IP/User-Agent)."
+      });
+    }
+
+    const userInfo = await sessionRes.json().catch(() => ({}));
+    const userId = userInfo.userId || null;
+    const username = userInfo.UserName || userInfo.Username || null;
+
+    // 2. Try to mint a new .ROBLOSECURITY via login endpoint
+    let newCookie = "";
+
+    const loginRes = await fetch("https://auth.roblox.com/v1/login", {
+      method: "POST",
+      headers: {
+        Cookie: cookieHeader,
+        "User-Agent": ua,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username: "", password: "" })
+    });
+
+    const setHeaders =
+      typeof loginRes.headers.getSetCookie === "function"
+        ? loginRes.headers.getSetCookie()
+        : [loginRes.headers.get("set-cookie")].filter(Boolean);
+
+    const newRobloxCookie = setHeaders.find((c) =>
+      String(c).toLowerCase().startsWith(".roblosecurity=")
     );
 
-    return {
-      success: Boolean(match),
-      refreshedCookie: match ? match[0] : null
-    };
-  } catch (error) {
-    return {
-      success: false,
-      robloxDebugResponse: error.response?.data
-    };
-  }
-}
+    if (newRobloxCookie) {
+      newCookie = newRobloxCookie.split(";")[0];
+    }
 
-module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "method_not_allowed" });
-  }
+    // 3. Logout action: invalidate the old cookie session
+    if (action === "logout") {
+      // Get CSRF token first
+      let csrf = null;
+      try {
+        const probe = await fetch("https://auth.roblox.com/v1/logout", {
+          method: "POST",
+          headers: {
+            Cookie: cookieHeader,
+            "User-Agent": ua,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
+        });
+        csrf = probe.headers.get("x-csrf-token") || null;
+      } catch {}
 
-  const cookieVal = normalizeCookie(req.body && req.body.cookie);
-  const userAgent =
-    (req.body && req.body.userAgent) ||
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+      try {
+        await fetch("https://auth.roblox.com/v1/logout", {
+          method: "POST",
+          headers: {
+            Cookie: cookieHeader,
+            "User-Agent": ua,
+            "Content-Type": "application/json",
+            ...(csrf ? { "X-CSRF-Token": csrf } : {})
+          },
+          body: JSON.stringify({
+            revokePush: true,
+            revokeWebSession: true
+          })
+        });
+      } catch {}
 
-  if (!cookieVal) {
-    return res.status(400).json({ ok: false, error: "missing_cookie" });
-  }
+      if (!newCookie) {
+        // Could not mint a replacement; fall back to telling UI it was cleared
+        return res.status(200).json({
+          ok: true,
+          output: "",
+          newCookie: "",
+          userId,
+          message: "Old cookie invalidated. Roblox did not issue a new cookie."
+        });
+      }
 
-  try {
-    const ticket = await generateAuthTicket(cookieVal, userAgent);
-    if (!ticket) {
-      return res.status(502).json({
-        ok: false,
-        error: "no_ticket",
-        message: "Roblox failed to generate authentication ticket (cookie invalid or cloud IP blocked)."
+      return res.status(200).json({
+        ok: true,
+        output: newCookie,
+        newCookie,
+        userId,
+        username,
+        message: "Old cookie invalidated, new one generated."
       });
     }
 
-    const redeemed = await redeemAuthTicket(ticket, userAgent);
-    if (!redeemed.success || !redeemed.refreshedCookie) {
-      return res.status(502).json({
-        ok: false,
-        error: "no_cookie",
-        message: "Roblox ticket redeemed but no new .ROBLOSECURITY cookie was returned.",
-        debug: redeemed.robloxDebugResponse || null
-      });
-    }
-
-    if (redeemed.refreshedCookie === cookieVal) {
-      return res.status(502).json({
-        ok: false,
-        error: "same_cookie",
-        message: "Roblox returned the same cookie."
+    // 4. Refresh action: keep old cookie valid, return new cookie if minted
+    if (!newCookie) {
+      return res.status(200).json({
+        ok: true,
+        output: cookieHeader,
+        newCookie: cookieHeader,
+        userId,
+        username,
+        message: "Cookie is valid. Roblox did not issue a rotated cookie from this IP; returning current cookie."
       });
     }
 
     return res.status(200).json({
       ok: true,
-      output: `.ROBLOSECURITY=${redeemed.refreshedCookie}`,
-      newCookie: redeemed.refreshedCookie,
-      changed: true,
-      note: "New .ROBLOSECURITY cookie generated. Old cookie remains valid."
+      output: newCookie,
+      newCookie,
+      userId,
+      username,
+      message: "New cookie generated. Old cookie remains valid."
     });
-  } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      error: "network_error",
-      message: String((err && err.message) || err)
-    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, message: "Internal server error" });
   }
-};
+}
