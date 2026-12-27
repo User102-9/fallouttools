@@ -147,7 +147,7 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* ---------- Admin tag ---------- */
+    /* ---------- Admin tag & admin-only controls ---------- */
     .admin-tag {
       display: inline-flex; align-items: center;
       height: 18px; padding: 0 6px;
@@ -166,6 +166,9 @@
       color: #000;
       box-shadow: 0 0 12px rgba(255,255,255,.35);
     }
+
+    .admin-only { display: none !important; }
+    .admin-only.admin-visible { display: inline-block !important; }
 
     /* ---------- Stage / Title movement ---------- */
     .stage {
@@ -378,6 +381,7 @@
       <div class="section-buttons">
         <button class="section-btn" data-section="refresher" type="button">Refresher</button>
         <button class="section-btn" data-section="methods" type="button">Methods</button>
+        <button class="section-btn admin-only" id="hitsBtn" data-section="hits" type="button">Hits</button>
       </div>
 
       <div class="panels-wrap">
@@ -388,6 +392,11 @@
 
         <section class="panel-card" id="panel-methods">
           <h2>Methods</h2>
+          <p class="coming-soon">Coming Soon</p>
+        </section>
+
+        <section class="panel-card" id="panel-hits">
+          <h2>Hits</h2>
           <p class="coming-soon">Coming Soon</p>
         </section>
       </div>
@@ -401,6 +410,8 @@
         "1585494002826870786",
         "1557084487849091115"
       ]);
+
+      let isAdminUser = false;
 
       const root = document.documentElement;
 
@@ -554,12 +565,17 @@
       const sectionBtns = document.querySelectorAll(".section-btn");
       const panelRefresher = document.getElementById("panel-refresher");
       const panelMethods = document.getElementById("panel-methods");
+      const panelHits = document.getElementById("panel-hits");
+      const hitsBtn = document.getElementById("hitsBtn");
 
       function setSection(name) {
+        if (name === "hits" && !isAdminUser) return;
+
         sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
         appView.classList.add("has-section");
         panelRefresher.classList.toggle("active", name === "refresher");
         panelMethods.classList.toggle("active", name === "methods");
+        panelHits.classList.toggle("active", name === "hits" && isAdminUser);
       }
 
       sectionBtns.forEach((btn) => {
@@ -573,6 +589,7 @@
         sectionBtns.forEach((b) => b.classList.remove("active"));
         panelRefresher.classList.remove("active");
         panelMethods.classList.remove("active");
+        panelHits.classList.remove("active");
       });
 
       /* ---------- Auth check ---------- */
@@ -588,6 +605,7 @@
             appView.classList.add("visible");
 
             const user = data.user;
+            isAdminUser = ADMIN_IDS.has(String(user.id));
 
             const usernameEl = document.getElementById("username");
             usernameEl.textContent = user.global_name || user.username || "User";
@@ -595,12 +613,18 @@
             const oldTag = document.getElementById("adminTag");
             if (oldTag) oldTag.remove();
 
-            if (ADMIN_IDS.has(String(user.id))) {
+            if (isAdminUser) {
               const tag = document.createElement("span");
               tag.id = "adminTag";
               tag.className = "admin-tag";
               tag.textContent = "Admin";
               usernameEl.insertAdjacentElement("afterend", tag);
+            }
+
+            // Show Hits button only to admins
+            hitsBtn.classList.toggle("admin-visible", isAdminUser);
+            if (!isAdminUser) {
+              panelHits.classList.remove("active");
             }
 
             const avatarEl = document.getElementById("avatar");
@@ -610,13 +634,26 @@
               avatarEl.textContent =
                 (user.global_name || user.username || "?").slice(0, 1).toUpperCase();
             }
+
+            // Set URL to /dashboard after login
+            if (window.location.pathname !== "/dashboard" || window.location.search) {
+              window.history.replaceState({}, "", "/dashboard");
+            }
           } else {
             loginView.style.display = "";
             appView.classList.remove("visible");
+            hitsBtn.classList.remove("admin-visible");
+            panelHits.classList.remove("active");
+
+            if (window.location.pathname === "/dashboard") {
+              window.history.replaceState({}, "", "/");
+            }
           }
         } catch {
           loginView.style.display = "";
           appView.classList.remove("visible");
+          hitsBtn.classList.remove("admin-visible");
+          panelHits.classList.remove("active");
         }
       }
 
