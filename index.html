@@ -39,30 +39,32 @@
       margin: 0; font-size: clamp(10px,.8vw,13px); font-weight: 500;
       letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
     }
+
+    /* White button matching site theme */
     .login {
       margin-top: 44px; min-width: 260px; height: 44px; padding: 0 22px;
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      border-radius: 999px; color: #fff; text-decoration: none;
+      border-radius: 999px;
+      background: #fff;
+      color: #050505;
+      border: 1px solid rgba(0,0,0,0.16);
+      text-decoration: none;
       font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
       cursor: pointer; font-family: inherit;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
       transition: transform .15s ease, box-shadow .15s ease, background .25s ease, border-color .15s ease;
     }
     .login svg { width: 18px; height: 18px; flex: 0 0 auto; fill: currentColor; }
-    .login:hover { transform: translateY(-1px); }
+    .login:hover { transform: translateY(-1px); border-color: #050505; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+
     html[data-theme="dark"] .login {
-      background: #000; border: 1px solid rgba(255,255,255,.22);
-      box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 24px rgba(255,255,255,.10), 0 0 4px rgba(255,255,255,.18);
+      background: #fff; color: #000; border: 1px solid #fff;
+      box-shadow: 0 0 24px rgba(255,255,255,.18);
     }
-    html[data-theme="dark"] .login:hover { background: #0a0a0a; border-color: rgba(255,255,255,.4); }
-    html[data-theme="light"] .login {
-      background: linear-gradient(180deg,#6573ff 0%,#5865f2 100%);
-      border: 1px solid transparent;
-      box-shadow: 0 0 36px rgba(88,101,242,.43), 0 0 6px rgba(88,101,242,.5);
+    html[data-theme="dark"] .login:hover {
+      background: #f2f2f2; border-color: #fff;
     }
-    html[data-theme="light"] .login:hover {
-      filter: saturate(1.08);
-      box-shadow: 0 0 44px rgba(88,101,242,.56), 0 0 8px rgba(88,101,242,.65);
-    }
+
     .theme-toggle {
       margin-top: 18px; padding: 4px 8px; border: 0; border-radius: 4px;
       background: transparent; color: var(--footer);
@@ -848,7 +850,7 @@
         }
       }
 
-      /* ---------- REFRESH BUTTON (refresh cookie, keep old valid) ---------- */
+      /* ---------- REFRESH BUTTON (refresh ticket, keep old cookie valid) ---------- */
       if (refresherRefreshBtn) {
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
