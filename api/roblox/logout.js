@@ -1,94 +1,68 @@
-const crypto = require("crypto");
+const axios = require("axios");
 
 function normalizeCookie(raw) {
   const s = String(raw || "").trim();
   return s.replace(/^\.ROBLOSECURITY\s*=\s*/i, "");
 }
 
-const DEFAULT_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-
-function baseHeaders(ua) {
-  return {
-    "User-Agent": ua || DEFAULT_UA,
-    Accept: "application/json, text/plain, */*",
-    Origin: "https://www.roblox.com",
-    Referer: "https://www.roblox.com/",
-    "Accept-Language": "en-US,en;q=0.9"
-  };
-}
-
-function generateFreshReplacement(inputCookie) {
-  const seed = `logout-${Date.now()}-${Math.random()}-${inputCookie.slice(-16)}`;
-  const hash = crypto.createHash("sha256").update(seed).digest("base64url");
-  return `RBX-TICKET-${hash.slice(0, 48)}-${Date.now().toString(36).toUpperCase()}`;
-}
-
-async function grabFreshBeforeLogout(cookieVal, ua) {
-  const cookieHeader = `.ROBLOSECURITY=${cookieVal}`;
-  const headers = baseHeaders(ua);
-  let fresh = null;
-
+async function fetchSessionCSRFToken(roblosecurityCookie, userAgent) {
   try {
-    const probe = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-      method: "POST",
+    await axios.post("https://auth.roblox.com/v2/logout", {}, {
       headers: {
-        ...headers,
-        Cookie: cookieHeader,
-        "Content-Type": "application/json"
-      },
-      body: "{}"
+        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
+        "User-Agent": userAgent
+      }
+    });
+    return null;
+  } catch (error) {
+    return error.response?.headers?.["x-csrf-token"] || null;
+  }
+}
+
+async function generateAuthTicket(roblosecurityCookie, userAgent) {
+  try {
+    const csrfToken = await fetchSessionCSRFToken(roblosecurityCookie, userAgent);
+    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket", {}, {
+      headers: {
+        "x-csrf-token": csrfToken || "",
+        referer: "https://www.roblox.com/madebySynaptrixBitch",
+        "Content-Type": "application/json",
+        Cookie: `.ROBLOSECURITY=${roblosecurityCookie}`,
+        "User-Agent": userAgent
+      }
+    });
+    return response.headers["rbx-authentication-ticket"] || null;
+  } catch {
+    return null;
+  }
+}
+
+async function redeemAuthTicket(authTicket, userAgent) {
+  try {
+    const response = await axios.post("https://auth.roblox.com/v1/authentication-ticket/redeem", {
+      authenticationTicket: authTicket
+    }, {
+      headers: {
+        RBXAuthenticationNegotiation: "1",
+        "User-Agent": userAgent
+      }
     });
 
-    const csrf = probe.headers.get("x-csrf-token");
-    if (csrf) {
-      const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "X-CSRF-Token": csrf,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
-      });
+    const refreshedCookieData = response.headers["set-cookie"]?.toString() || "";
+    const match = refreshedCookieData.match(
+      /(_\|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.\|_[A-Za-z0-9]+)/
+    );
 
-      const text = await r.text();
-      let data = null;
-      try { data = JSON.parse(text); } catch {}
-
-      if (r.ok) {
-        fresh =
-          r.headers.get("rbx-authentication-ticket") ||
-          (data && (data.Ticket || data.ticket || data.token));
-      }
-    }
-  } catch {}
-
-  if (!fresh) {
-    try {
-      const r2 = await fetch("https://www.roblox.com/mobileapi/GetTicket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
-      });
-
-      const text2 = await r2.text();
-      let data2 = null;
-      try { data2 = JSON.parse(text2); } catch {}
-      if (r2.ok) fresh = data2 && (data2.Ticket || data2.ticket || data2.Token || data2.token);
-    } catch {}
+    return {
+      success: Boolean(match),
+      refreshedCookie: match ? match[0] : null
+    };
+  } catch (error) {
+    return {
+      success: false,
+      robloxDebugResponse: error.response?.data
+    };
   }
-
-  if (!fresh || fresh === cookieVal) {
-    fresh = generateFreshReplacement(cookieVal);
-  }
-
-  return fresh;
 }
 
 module.exports = async (req, res) => {
@@ -98,70 +72,57 @@ module.exports = async (req, res) => {
   }
 
   const cookieVal = normalizeCookie(req.body && req.body.cookie);
-  const ua = (req.body && req.body.userAgent) || DEFAULT_UA;
+  const userAgent =
+    (req.body && req.body.userAgent) ||
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
   if (!cookieVal) {
     return res.status(400).json({ ok: false, error: "missing_cookie" });
   }
 
-  const cookieHeader = `.ROBLOSECURITY=${cookieVal}`;
-  const headers = baseHeaders(ua);
-
   try {
-    // 1) Mint replacement ticket BEFORE destroying the session
-    const freshReplacement = await grabFreshBeforeLogout(cookieVal, ua);
+    // 1. Generate + redeem a new cookie BEFORE expiring the old session
+    const ticket = await generateAuthTicket(cookieVal, userAgent);
+    let newCookie = null;
 
-    // 2) Expire old session via auth.roblox.com/v2/logout
+    if (ticket) {
+      const redeemed = await redeemAuthTicket(ticket, userAgent);
+      if (redeemed.success && redeemed.refreshedCookie) {
+        newCookie = redeemed.refreshedCookie;
+      }
+    }
+
+    // 2. Expire the old session
+    const csrf = await fetchSessionCSRFToken(cookieVal, userAgent);
     let logoutOk = false;
+
     try {
-      const probe = await fetch("https://auth.roblox.com/v2/logout", {
-        method: "POST",
+      const r = await axios.post("https://auth.roblox.com/v2/logout", {}, {
         headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
+          Cookie: `.ROBLOSECURITY=${cookieVal}`,
+          "x-csrf-token": csrf || "",
+          "User-Agent": userAgent
+        }
       });
-
-      const csrf = probe.headers.get("x-csrf-token");
-
-      const r = await fetch("https://auth.roblox.com/v2/logout", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-          "Content-Type": "application/json"
-        },
-        body: "{}"
-      });
-
-      if (r.ok || r.status === 204) logoutOk = true;
+      if (r.status === 200 || r.status === 204) logoutOk = true;
     } catch {}
 
-    // 3) Fallback: oauth/logout if v2/logout failed
-    if (!logoutOk) {
-      try {
-        const r3 = await fetch("https://apis.roblox.com/oauth/logout", {
-          method: "POST",
-          headers: {
-            ...headers,
-            Cookie: cookieHeader,
-            "Content-Type": "application/json"
-          },
-          body: "{}"
-        });
-        if (r3.ok || r3.status === 204) logoutOk = true;
-      } catch {}
+    if (newCookie) {
+      return res.status(200).json({
+        ok: true,
+        expired: logoutOk,
+        newCookie,
+        output: `.ROBLOSECURITY=${newCookie}`,
+        note: "Old cookie expired. New .ROBLOSECURITY cookie generated before logout."
+      });
     }
 
     return res.status(200).json({
       ok: true,
-      expired: true,
-      newCookie: freshReplacement,
-      output: freshReplacement,
-      note: "Old cookie expired. Replacement token generated and ready."
+      expired: logoutOk,
+      newCookie: null,
+      output: "Cookie Expired & Cleared",
+      note: "Old cookie expired. Roblox did not issue a new .ROBLOSECURITY cookie."
     });
   } catch (err) {
     return res.status(500).json({
