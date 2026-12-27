@@ -848,8 +848,8 @@
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
           if (!raw) {
-            setRefresherStatus("Please paste a Roblox cookie in the INPUT box first.", "error");
-            showToast("Input is empty — paste a cookie first.", "error");
+            setRefresherStatus("Please paste a Roblox cookie first.", "error");
+            showToast("Input is empty.", "error");
             return;
           }
 
@@ -857,7 +857,7 @@
 
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Refreshing cookie...", "");
+          setRefresherStatus("Generating new cookie...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -868,26 +868,26 @@
 
             const data = await res.json().catch(() => ({}));
 
-            if (!res.ok || !data.ok || !data.output) {
+            if (!res.ok || !data.ok) {
               const msg = data.message || data.error || `Request failed (${res.status})`;
               setRefresherStatus(`Failed: ${msg}`, "error");
-              showToast("Could not refresh cookie.", "error");
+              showToast("Could not refresh.", "error");
               return;
             }
 
-            refresherOutput.value = data.output;
-            const copied = await copyText(data.output);
+            const output = String(data.output || "").trim();
+            if (!output) {
+              setRefresherStatus("No cookie returned.", "error");
+              return;
+            }
 
-            setRefresherStatus(
-              copied
-                ? "New Cookie Generated — copied to clipboard."
-                : "New Cookie Generated — copy manually.",
-              "ok"
-            );
-            showToast(copied ? "New cookie copied to clipboard." : "New cookie generated.", "info");
+            refresherOutput.value = output;
+            await copyText(output);
+
+            setRefresherStatus("New Cookie Generated — copied to clipboard!", "ok");
+            showToast("Success!", "info");
           } catch {
-            setRefresherStatus("Network error while refreshing cookie.", "error");
-            showToast("Network error.", "error");
+            setRefresherStatus("Network error.", "error");
           } finally {
             refresherRefreshBtn.disabled = false;
             refresherRefreshBtn.textContent = "REFRESH";
@@ -909,7 +909,7 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Invalidating old cookie and generating new one...", "");
+          setRefresherStatus("Killing old session...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -923,30 +923,18 @@
             if (!res.ok || !data.ok) {
               const msg = data.message || data.error || `Request failed (${res.status})`;
               setRefresherStatus(`Failed: ${msg}`, "error");
-              showToast("Could not logout/refresh.", "error");
+              showToast("Could not logout.", "error");
               return;
             }
 
-            const out = String(data.output || "").trim();
+            const output = String(data.output || "").trim();
+            refresherOutput.value = output;
+            await copyText(output);
 
-            if (out) {
-              refresherOutput.value = out;
-              const copied = await copyText(out);
-              setRefresherStatus(
-                copied
-                  ? "Old Cookie Invalidated — New Cookie Generated & Copied."
-                  : "Old Cookie Invalidated — New Cookie Generated.",
-                "ok"
-              );
-              showToast("Old session killed. New cookie ready.", "info");
-            } else {
-              refresherOutput.value = "";
-              setRefresherStatus("Old Cookie Invalidated & Cleared", "ok");
-              showToast("Old Cookie Invalidated & Cleared", "info");
-            }
+            setRefresherStatus("Old Cookie Invalidated — New Cookie Copied!", "ok");
+            showToast("Session killed.", "info");
           } catch {
-            setRefresherStatus("Network error while logging out.", "error");
-            showToast("Network error.", "error");
+            setRefresherStatus("Network error.", "error");
           } finally {
             refresherLogoutBtn.disabled = false;
             refresherLogoutBtn.textContent = "LOGOUT";
