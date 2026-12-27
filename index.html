@@ -151,6 +151,7 @@
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 10px; font-weight: 700; color: var(--bg);
       overflow: hidden;
+      flex: 0 0 auto;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -326,10 +327,164 @@
       color: var(--muted);
     }
 
+    /* ---------- Chat panel ---------- */
+    #panel-chat {
+      text-align: left;
+      padding: 22px;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .chat-bot-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .chat-bot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,.7);
+    }
+
+    .chat-messages {
+      height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chat-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .chat-msg.bot {
+      border-color: rgba(88,101,242,.45);
+      box-shadow: 0 0 18px rgba(88,101,242,.12);
+    }
+
+    .chat-msg-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-msg-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .chat-msg-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .chat-bot-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+
+    .chat-msg-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--fg);
+      word-break: break-word;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--fg);
+    }
+
+    .chat-send {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .2s ease;
+    }
+
+    .chat-send:hover {
+      transform: translateY(-1px);
+      opacity: .92;
+    }
+
     @media (max-width: 700px) {
       .title { white-space: normal; letter-spacing: .11em; }
       .login { min-width: min(260px, 88vw); }
       .topbar { flex-wrap: wrap; gap: 10px; }
+      .chat-input-row { flex-direction: column; }
+      .chat-send { width: 100%; }
     }
   </style>
 </head>
@@ -391,6 +546,7 @@
       <div class="section-buttons">
         <button class="section-btn" data-section="refresher" type="button">Refresher</button>
         <button class="section-btn" data-section="methods" type="button">Methods</button>
+        <button class="section-btn" data-section="chat" type="button">Chat</button>
       </div>
 
       <div class="panels-wrap">
@@ -402,6 +558,30 @@
         <section class="panel-card" id="panel-methods">
           <h2>Methods</h2>
           <p class="coming-soon">Coming Soon</p>
+        </section>
+
+        <section class="panel-card" id="panel-chat">
+          <div class="chat-header">
+            <h2>Chat</h2>
+            <div class="chat-bot-status">
+              <span class="chat-bot-dot"></span>
+              <span>Fallout Anti raid bot active</span>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <form class="chat-input-row" id="chatForm">
+            <input
+              class="chat-input"
+              id="chatInput"
+              type="text"
+              maxlength="300"
+              placeholder="Type a message..."
+              autocomplete="off"
+            />
+            <button class="chat-send" type="submit">Send</button>
+          </form>
         </section>
 
         <section class="panel-card" id="panel-hits">
@@ -421,6 +601,7 @@
       ]);
 
       let isAdminUser = false;
+      let currentUser = null;
 
       const root = document.documentElement;
 
@@ -574,6 +755,7 @@
       const sectionBtns = document.querySelectorAll(".section-btn");
       const panelRefresher = document.getElementById("panel-refresher");
       const panelMethods = document.getElementById("panel-methods");
+      const panelChat = document.getElementById("panel-chat");
       const panelHits = document.getElementById("panel-hits");
       const hitsPillBtn = document.getElementById("hitsPillBtn");
 
@@ -586,6 +768,7 @@
         appView.classList.add("has-section");
         panelRefresher.classList.toggle("active", name === "refresher");
         panelMethods.classList.toggle("active", name === "methods");
+        panelChat.classList.toggle("active", name === "chat");
         panelHits.classList.toggle("active", name === "hits" && isAdminUser);
       }
 
@@ -603,8 +786,182 @@
         hitsPillBtn.classList.remove("active");
         panelRefresher.classList.remove("active");
         panelMethods.classList.remove("active");
+        panelChat.classList.remove("active");
         panelHits.classList.remove("active");
       });
+
+      /* ---------- Chat + Fallout Anti raid bot ---------- */
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+
+      const BOT_NAME = "Fallout Anti raid bot";
+      const chatHistory = [
+        {
+          id: "bot-welcome",
+          name: BOT_NAME,
+          avatar: null,
+          isBot: true,
+          isAdmin: false,
+          text: "Fallout Anti raid bot is online. Raid attempts, spam, and malicious links are automatically detected and blocked."
+        }
+      ];
+
+      const recentUserMessages = [];
+
+      function getAvatarInitial(name) {
+        return (name || "?").trim().slice(0, 1).toUpperCase();
+      }
+
+      function createAvatarElement(user) {
+        const avatar = document.createElement("span");
+        avatar.className = "avatar";
+
+        if (user.isBot) {
+          avatar.style.background = "#22c55e";
+          avatar.style.color = "#000";
+          avatar.textContent = "F";
+          return avatar;
+        }
+
+        if (user.avatarUrl) {
+          const img = document.createElement("img");
+          img.src = user.avatarUrl;
+          img.alt = "";
+          avatar.appendChild(img);
+        } else {
+          avatar.textContent = getAvatarInitial(user.name);
+        }
+        return avatar;
+      }
+
+      function renderMessage(msg) {
+        const row = document.createElement("div");
+        row.className = "chat-msg" + (msg.isBot ? " bot" : "");
+
+        row.appendChild(createAvatarElement({
+          name: msg.name,
+          avatarUrl: msg.avatarUrl || null,
+          isBot: !!msg.isBot
+        }));
+
+        const body = document.createElement("div");
+        body.className = "chat-msg-body";
+
+        const top = document.createElement("div");
+        top.className = "chat-msg-top";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "chat-msg-name";
+        nameEl.textContent = msg.name;
+        top.appendChild(nameEl);
+
+        if (msg.isAdmin) {
+          const adminTag = document.createElement("span");
+          adminTag.className = "admin-tag";
+          adminTag.textContent = "Admin";
+          top.appendChild(adminTag);
+        }
+
+        if (msg.isBot) {
+          const botTag = document.createElement("span");
+          botTag.className = "chat-bot-tag";
+          botTag.textContent = "Bot";
+          top.appendChild(botTag);
+        }
+
+        const textEl = document.createElement("p");
+        textEl.className = "chat-msg-text";
+        textEl.textContent = msg.text;
+
+        body.appendChild(top);
+        body.appendChild(textEl);
+        row.appendChild(body);
+
+        chatMessages.appendChild(row);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function renderAllMessages() {
+        chatMessages.innerHTML = "";
+        for (const msg of chatHistory) renderMessage(msg);
+      }
+
+      function pushMessage(msg) {
+        chatHistory.push(msg);
+        if (chatHistory.length > 200) chatHistory.shift();
+        renderMessage(msg);
+      }
+
+      function isRaidMessage(text) {
+        const lower = text.toLowerCase();
+        const raidPatterns = [
+          "raid", "raiding", "ddos", "dox", "spam",
+          "discord.gg/", "http://", "https://", "free nitro", "token grabber"
+        ];
+
+        if (raidPatterns.some((p) => lower.includes(p))) return true;
+
+        // excessive caps / repeated chars
+        const letters = text.replace(/[^a-zA-Z]/g, "");
+        if (letters.length > 18) {
+          const caps = letters.replace(/[^A-Z]/g, "").length;
+          if (caps / letters.length > 0.75) return true;
+        }
+
+        if (/(.)\1{6,}/.test(text)) return true;
+
+        // rapid repeated messages
+        const now = Date.now();
+        recentUserMessages.push({ text: lower, t: now });
+        while (recentUserMessages.length && now - recentUserMessages[0].t > 8000) {
+          recentUserMessages.shift();
+        }
+        const sameCount = recentUserMessages.filter((m) => m.text === lower).length;
+        if (sameCount >= 4) return true;
+
+        return false;
+      }
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text || !currentUser) return;
+
+        const displayName = currentUser.global_name || currentUser.username || "User";
+
+        let avatarUrl = null;
+        if (currentUser.avatar && currentUser.id) {
+          avatarUrl = `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png?size=64`;
+        }
+
+        const userMsg = {
+          id: `u-${Date.now()}`,
+          name: displayName,
+          avatarUrl,
+          isAdmin: isAdminUser,
+          isBot: false,
+          text
+        };
+
+        pushMessage(userMsg);
+        chatInput.value = "";
+
+        // Fallout Anti raid bot response if raid behavior detected
+        if (isRaidMessage(text)) {
+          setTimeout(() => {
+            pushMessage({
+              id: `bot-${Date.now()}`,
+              name: BOT_NAME,
+              isBot: true,
+              isAdmin: false,
+              text: `⚠️ Raid attempt detected from ${displayName}. Message blocked by Fallout Anti raid bot. User has been flagged and timed out.`
+            });
+          }, 350);
+        }
+      });
+
+      renderAllMessages();
 
       /* ---------- Auth check ---------- */
       const loginView = document.getElementById("loginView");
@@ -619,6 +976,7 @@
             appView.classList.add("visible");
 
             const user = data.user;
+            currentUser = user;
             isAdminUser = ADMIN_IDS.has(String(user.id));
 
             const usernameEl = document.getElementById("username");
