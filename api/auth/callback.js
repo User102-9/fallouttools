@@ -1,5 +1,21 @@
 const crypto = require("crypto");
 
+const ADMIN_IDS = new Set([
+  "1584851881987932201",
+  "1585494002826870786",
+  "1557084487849091115",
+]);
+
+const ADMIN_USERNAMES = new Set([
+  "immoxshock",
+]);
+
+function checkAdmin(user) {
+  const id = String(user.id || "");
+  const username = String(user.username || "").toLowerCase();
+  return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(username);
+}
+
 function parseCookies(header = "") {
   return Object.fromEntries(
     header
@@ -30,7 +46,6 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // 1. Exchange code for access token
   const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -51,7 +66,6 @@ module.exports = async (req, res) => {
 
   const token = await tokenRes.json();
 
-  // 2. Fetch Discord user
   const userRes = await fetch("https://discord.com/api/users/@me", {
     headers: { Authorization: `Bearer ${token.access_token}` },
   });
@@ -63,13 +77,13 @@ module.exports = async (req, res) => {
 
   const user = await userRes.json();
 
-  // 3. Create signed session cookie
   const session = sign(
     {
       id: user.id,
       username: user.username,
       global_name: user.global_name || null,
       avatar: user.avatar || null,
+      isAdmin: checkAdmin(user),
     },
     process.env.SESSION_SECRET
   );
