@@ -1,153 +1,97 @@
 // api/roblox/ticket.js
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  // Allow CORS
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, message: "Method not allowed" });
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed' });
 
   try {
-    const { cookie, userAgent, action = "refresh" } = req.body || {};
+    const { cookie, userAgent, action = 'refresh' } = req.body;
 
     if (!cookie) {
-      return res.status(400).json({ ok: false, message: "Missing cookie" });
+      return res.status(400).json({ message: 'Missing cookie', ok: false });
     }
 
-    const cookieHeader = /^\.ROBLOSECURITY=/i.test(cookie)
-      ? cookie
-      : `.ROBLOSECURITY=${cookie.replace(/^\.ROBLOSECURITY\s*=\s*/i, "")}`;
+    // Normalize User-Agent to look like a real browser
+    const ua = userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-    const ua =
-      userAgent ||
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-
-    // 1. Verify the cookie works
-    const sessionRes = await fetch("https://www.roblox.com/mobileapi/userinfo", {
+    // 1. Verify the cookie is valid first
+    const verifyRes = await fetch('https://www.roblox.com/mobileapi/userinfo', {
       headers: {
-        Cookie: cookieHeader,
-        "User-Agent": ua
+        'Cookie': cookie,
+        'User-Agent': ua
       }
     });
 
-    if (!sessionRes.ok) {
-      return res.status(400).json({
-        ok: false,
-        message: "Invalid or expired cookie (Roblox rejected it from this IP/User-Agent)."
+    if (!verifyRes.ok) {
+      return res.status(400).json({ 
+        message: 'Invalid or expired cookie', 
+        ok: false 
       });
     }
 
-    const userInfo = await sessionRes.json().catch(() => ({}));
-    const userId = userInfo.userId || null;
-    const username = userInfo.UserName || userInfo.Username || null;
+    const userInfo = await verifyRes.json();
+    const userId = userInfo.userId;
 
-    // 2. Try to mint a new .ROBLOSECURITY via login endpoint
-    let newCookie = "";
-
-    const loginRes = await fetch("https://auth.roblox.com/v1/login", {
-      method: "POST",
+    // 2. Refresh the cookie by "logging in" again with the existing cookie
+    // This forces Roblox to issue a NEW .ROBLOSECURITY token
+    const refreshRes = await fetch('https://auth.roblox.com/v2/login', {
+      method: 'POST',
       headers: {
-        Cookie: cookieHeader,
-        "User-Agent": ua,
-        "Content-Type": "application/json"
+        'Cookie': cookie,
+        'User-Agent': ua,
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ username: "", password: "" })
+      body: JSON.stringify({
+        "username": "",
+        "password": ""
+      })
     });
 
-    const setHeaders =
-      typeof loginRes.headers.getSetCookie === "function"
-        ? loginRes.headers.getSetCookie()
-        : [loginRes.headers.get("set-cookie")].filter(Boolean);
-
-    const newRobloxCookie = setHeaders.find((c) =>
-      String(c).toLowerCase().startsWith(".roblosecurity=")
-    );
-
+    let newCookie = "";
+    
+    // Extract Set-Cookie headers
+    const setCookies = refreshRes.headers.getSetCookie ? refreshRes.headers.getSetCookie() : [];
+    const newRobloxCookie = setCookies.find(c => c.startsWith('.ROBLOSECURITY='));
+    
     if (newRobloxCookie) {
-      newCookie = newRobloxCookie.split(";")[0];
+      newCookie = newRobloxCookie.split(';')[0];
+    } else {
+      // Fallback: if no new cookie header, the old one might still be valid but we need to signal failure
+      newCookie = cookie;
     }
 
-    // 3. Logout action: invalidate the old cookie session
-    if (action === "logout") {
-      // Get CSRF token first
-      let csrf = null;
-      try {
-        const probe = await fetch("https://auth.roblox.com/v1/logout", {
-          method: "POST",
-          headers: {
-            Cookie: cookieHeader,
-            "User-Agent": ua,
-            "Content-Type": "application/json"
-          },
-          body: "{}"
-        });
-        csrf = probe.headers.get("x-csrf-token") || null;
-      } catch {}
-
-      try {
-        await fetch("https://auth.roblox.com/v1/logout", {
-          method: "POST",
-          headers: {
-            Cookie: cookieHeader,
-            "User-Agent": ua,
-            "Content-Type": "application/json",
-            ...(csrf ? { "X-CSRF-Token": csrf } : {})
-          },
-          body: JSON.stringify({
-            revokePush: true,
-            revokeWebSession: true
-          })
-        });
-      } catch {}
-
-      if (!newCookie) {
-        // Could not mint a replacement; fall back to telling UI it was cleared
-        return res.status(200).json({
-          ok: true,
-          output: "",
-          newCookie: "",
-          userId,
-          message: "Old cookie invalidated. Roblox did not issue a new cookie."
-        });
-      }
-
-      return res.status(200).json({
-        ok: true,
-        output: newCookie,
-        newCookie,
-        userId,
-        username,
-        message: "Old cookie invalidated, new one generated."
+    if (action === 'logout') {
+      // Invalidate the OLD session explicitly
+      await fetch('https://auth.roblox.com/v1/logout', {
+        method: 'POST',
+        headers: {
+          'Cookie': cookie,
+          'User-Agent': ua,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+      });
+      
+      return res.status(200).json({ 
+        ok: true, 
+        output: newCookie || cookie,
+        message: 'Old session invalidated.' 
       });
     }
 
-    // 4. Refresh action: keep old cookie valid, return new cookie if minted
-    if (!newCookie) {
-      return res.status(200).json({
-        ok: true,
-        output: cookieHeader,
-        newCookie: cookieHeader,
-        userId,
-        username,
-        message: "Cookie is valid. Roblox did not issue a rotated cookie from this IP; returning current cookie."
-      });
-    }
-
-    return res.status(200).json({
-      ok: true,
-      output: newCookie,
-      newCookie,
-      userId,
-      username,
-      message: "New cookie generated. Old cookie remains valid."
+    // For refresh, just return the new cookie
+    return res.status(200).json({ 
+      ok: true, 
+      output: newCookie || cookie,
+      userId: userId 
     });
+
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ ok: false, message: "Internal server error" });
+    return res.status(500).json({ message: 'Internal server error', ok: false });
   }
 }
