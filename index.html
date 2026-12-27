@@ -147,6 +147,26 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
+    /* ---------- Admin tag ---------- */
+    .admin-tag {
+      display: inline-flex; align-items: center;
+      height: 18px; padding: 0 6px;
+      border-radius: 999px;
+      background: #5865f2;
+      color: #fff;
+      font-size: 9px; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-left: 2px;
+      box-shadow: 0 0 10px rgba(88,101,242,.45);
+      flex: 0 0 auto;
+    }
+
+    html[data-theme="dark"] .admin-tag {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 0 12px rgba(255,255,255,.35);
+    }
+
     /* ---------- Stage / Title movement ---------- */
     .stage {
       flex: 1;
@@ -376,6 +396,12 @@
 
   <script>
     (() => {
+      const ADMIN_IDS = new Set([
+        "1584851881987932201",
+        "1585494002826870786",
+        "1557084487849091115"
+      ]);
+
       const root = document.documentElement;
 
       /* ---------- Theme ---------- */
@@ -562,8 +588,20 @@
             appView.classList.add("visible");
 
             const user = data.user;
-            document.getElementById("username").textContent =
-              user.global_name || user.username || "User";
+
+            const usernameEl = document.getElementById("username");
+            usernameEl.textContent = user.global_name || user.username || "User";
+
+            const oldTag = document.getElementById("adminTag");
+            if (oldTag) oldTag.remove();
+
+            if (ADMIN_IDS.has(String(user.id))) {
+              const tag = document.createElement("span");
+              tag.id = "adminTag";
+              tag.className = "admin-tag";
+              tag.textContent = "Admin";
+              usernameEl.insertAdjacentElement("afterend", tag);
+            }
 
             const avatarEl = document.getElementById("avatar");
             if (user.avatar && user.id) {
