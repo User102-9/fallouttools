@@ -176,15 +176,15 @@
 
     .refresher-box {
       width: 100%;
-      min-height: 92px;
-      padding: 12px 14px;
+      min-height: 170px;
+      padding: 14px 16px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--fg);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.5;
       resize: vertical;
       outline: none;
       user-select: text;
@@ -193,7 +193,7 @@
     .refresher-box:focus { border-color: var(--fg); }
     .refresher-box[readonly] { opacity: .95; }
 
-    .refresher-gap { height: 16px; }
+    .refresher-gap { height: 18px; }
 
     .refresher-status {
       margin-top: 10px;
@@ -818,40 +818,128 @@
         refresherStatus.className = "refresher-status" + (cls ? " " + cls : "");
       }
 
-      function generateMockCookie(input) {
-        const prefix = "_|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.|_";
-        const bytes = new Uint8Array(32);
-        if (window.crypto && crypto.getRandomValues) {
-          crypto.getRandomValues(bytes);
-        } else {
-          for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      function normalizeCookieInput(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        return /^\.ROBLOSECURITY=/i.test(s) ? s : `.ROBLOSECURITY=${s}`;
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
         }
-        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-        const seed = (input || "").slice(-8).replace(/[^a-zA-Z0-9]/g, "") || "ROBLOX";
-        return `New Cookie Generated\n${prefix}${hex}${seed}`;
       }
 
       if (refresherRefreshBtn) {
-        refresherRefreshBtn.addEventListener("click", () => {
+        refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
           if (!raw) {
             setRefresherStatus("Please paste a Roblox cookie in the INPUT box first.", "error");
             showToast("Input is empty — paste a cookie first.", "error");
-            refresherOutput.value = "";
             return;
           }
 
+          const cookie = normalizeCookieInput(raw);
+
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Refreshing cookie...", "");
+          setRefresherStatus("Requesting fresh ticket from Roblox...", "");
 
-          setTimeout(() => {
-            const generated = generateMockCookie(raw);
-            refresherOutput.value = generated;
-            setRefresherStatus("New Cookie Generated", "ok");
+          try {
+            const res = await fetch("/api/roblox/ticket", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cookie })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok || !data.ticket) {
+              const msg = data.message || data.error || `Request failed (${res.status})`;
+              setRefresherStatus(`Failed: ${msg}`, "error");
+              showToast("Could not generate ticket.", "error");
+              return;
+            }
+
+            refresherOutput.value = data.ticket;
+            const copied = await copyText(data.ticket);
+
+            setRefresherStatus(
+              copied
+                ? "New Cookie Generated — ticket copied to clipboard."
+                : "New Cookie Generated — select OUTPUT and copy manually.",
+              "ok"
+            );
+            showToast(copied ? "New ticket copied to clipboard." : "Ticket generated.", "info");
+          } catch {
+            setRefresherStatus("Network error while contacting Roblox.", "error");
+            showToast("Network error.", "error");
+          } finally {
             refresherRefreshBtn.disabled = false;
             refresherRefreshBtn.textContent = "REFRESH";
-          }, 500);
+          }
+        });
+      }
+
+      if (refresherLogoutBtn) {
+        refresherLogoutBtn.addEventListener("click", async () => {
+          const raw = (refresherInput.value || "").trim();
+          if (!raw) {
+            setRefresherStatus("Please paste a Roblox cookie in the INPUT box first.", "error");
+            showToast("Input is empty — paste a cookie first.", "error");
+            return;
+          }
+
+          const cookie = normalizeCookieInput(raw);
+
+          refresherLogoutBtn.disabled = true;
+          refresherLogoutBtn.textContent = "LOGGING OUT...";
+          setRefresherStatus("Logging out cookie with Roblox...", "");
+
+          try {
+            const res = await fetch("/api/roblox/logout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cookie })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok) {
+              const msg = data.message || data.error || `Request failed (${res.status})`;
+              setRefresherStatus(`Logout failed: ${msg}`, "error");
+              showToast("Cookie logout failed.", "error");
+              return;
+            }
+
+            refresherInput.value = "";
+            refresherOutput.value = "";
+            setRefresherStatus("Cookie Expired & Cleared", "ok");
+            showToast("Cookie Expired & Cleared", "info");
+          } catch {
+            setRefresherStatus("Network error while logging out.", "error");
+            showToast("Network error.", "error");
+          } finally {
+            refresherLogoutBtn.disabled = false;
+            refresherLogoutBtn.textContent = "LOGOUT";
+          }
         });
       }
 
@@ -866,30 +954,15 @@
           }
 
           if (out) {
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(out);
-                setRefresherStatus("Output copied to clipboard.", "ok");
-                showToast("Output copied.", "info");
-              } else {
-                refresherOutput.select();
-                document.execCommand("copy");
-                setRefresherStatus("Output copied to clipboard.", "ok");
-              }
-            } catch {
-              refresherOutput.focus();
-              refresherOutput.select();
-              setRefresherStatus("Output selected — press Ctrl+C to copy.", "ok");
-            }
+            const copied = await copyText(out);
+            setRefresherStatus(
+              copied ? "Output copied to clipboard." : "Select OUTPUT and copy manually.",
+              copied ? "ok" : "error"
+            );
+            if (copied) showToast("Output copied.", "info");
           } else {
-            setRefresherStatus("Input detected — click REFRESH to generate output.", "ok");
+            setRefresherStatus("Input detected — click REFRESH to generate ticket.", "ok");
           }
-        });
-      }
-
-      if (refresherLogoutBtn) {
-        refresherLogoutBtn.addEventListener("click", () => {
-          window.location.href = "/api/auth/logout";
         });
       }
 
