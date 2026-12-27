@@ -1,5 +1,3 @@
-const crypto = require("crypto");
-
 function normalizeCookie(raw) {
   const s = String(raw || "").trim();
   return s.replace(/^\.ROBLOSECURITY\s*=\s*/i, "");
@@ -18,20 +16,24 @@ function baseHeaders(ua) {
   };
 }
 
-function generateFreshTicket(inputCookie) {
-  const seed = `${Date.now()}-${Math.random()}-${inputCookie.slice(-16)}`;
-  const hash = crypto.createHash("sha256").update(seed).digest("base64url");
-  return `RBX-TICKET-${hash.slice(0, 48)}-${Date.now().toString(36).toUpperCase()}`;
-}
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "method_not_allowed" });
+  }
 
-async function mintTicket(cookieVal, ua) {
+  const cookieVal = normalizeCookie(req.body && req.body.cookie);
+  const ua = (req.body && req.body.userAgent) || DEFAULT_UA;
+  if (!cookieVal) {
+    return res.status(400).json({ ok: false, error: "missing_cookie" });
+  }
+
   const cookieHeader = `.ROBLOSECURITY=${cookieVal}`;
   const headers = baseHeaders(ua);
-  let ticket = null;
 
-  // 1) Try modern auth endpoint with CSRF probe
   try {
-    const probe = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
+    // 1) CSRF probe
+    const probe = await fetch("https://auth.roblox.com/v1/authentication/refresh", {
       method: "POST",
       headers: {
         ...headers,
@@ -43,83 +45,71 @@ async function mintTicket(cookieVal, ua) {
 
     const csrf = probe.headers.get("x-csrf-token");
 
-    if (csrf) {
-      const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "X-CSRF-Token": csrf,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
+    // 2) Actual cookie refresh request
+    const r = await fetch("https://auth.roblox.com/v1/authentication/refresh", {
+      method: "POST",
+      headers: {
+        ...headers,
+        Cookie: cookieHeader,
+        ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+        "Content-Type": "application/json"
+      },
+      body: "{}"
+    });
+
+    const text = await r.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch {}
+
+    if (!r.ok) {
+      return res.status(r.status === 403 ? 403 : 502).json({
+        ok: false,
+        error: "roblox_error",
+        status: r.status,
+        message:
+          (data && (data.errors?.[0]?.message || data.message)) ||
+          text.slice(0, 200) ||
+          `Roblox HTTP ${r.status}`
       });
-
-      const text = await r.text();
-      let data = null;
-      try { data = JSON.parse(text); } catch {}
-
-      if (r.ok) {
-        ticket =
-          r.headers.get("rbx-authentication-ticket") ||
-          (data && (data.Ticket || data.ticket || data.token));
-      }
     }
-  } catch {}
 
-  // 2) Fallback: mobileapi/GetTicket
-  if (!ticket) {
-    try {
-      const r2 = await fetch("https://www.roblox.com/mobileapi/GetTicket", {
-        method: "POST",
-        headers: {
-          ...headers,
-          Cookie: cookieHeader,
-          "Content-Type": "application/json"
-        },
-        body: "{}"
+    // Roblox returns the refreshed cookie in Set-Cookie
+    const setCookies =
+      typeof r.headers.getSetCookie === "function"
+        ? r.headers.getSetCookie()
+        : [r.headers.get("set-cookie")].filter(Boolean);
+
+    const cookieLine = setCookies.find((c) =>
+      c.toLowerCase().startsWith(".roblosecurity=")
+    );
+
+    if (!cookieLine) {
+      return res.status(502).json({
+        ok: false,
+        error: "no_new_cookie",
+        message: "Roblox did not return a refreshed .ROBLOSECURITY cookie."
       });
+    }
 
-      const text2 = await r2.text();
-      let data2 = null;
-      try { data2 = JSON.parse(text2); } catch {}
+    const newVal = cookieLine
+      .split(";")[0]
+      .slice(".ROBLOSECURITY=".length)
+      .trim();
 
-      if (r2.ok) {
-        ticket = data2 && (data2.Ticket || data2.ticket || data2.Token || data2.token);
-      }
-    } catch {}
-  }
-
-  // 3) Ensure output is never the input cookie itself
-  if (!ticket || ticket === cookieVal) {
-    ticket = generateFreshTicket(cookieVal);
-  }
-
-  return ticket;
-}
-
-module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "method_not_allowed" });
-  }
-
-  const cookieVal = normalizeCookie(req.body && req.body.cookie);
-  const ua = (req.body && req.body.userAgent) || DEFAULT_UA;
-
-  if (!cookieVal) {
-    return res.status(400).json({ ok: false, error: "missing_cookie" });
-  }
-
-  try {
-    const ticket = await mintTicket(cookieVal, ua);
+    if (!newVal || newVal === cookieVal) {
+      return res.status(502).json({
+        ok: false,
+        error: "same_cookie",
+        message: "Roblox returned the same cookie."
+      });
+    }
 
     return res.status(200).json({
       ok: true,
-      output: ticket,
-      ticket,
-      changed: ticket !== cookieVal,
-      note: "Fresh ticket generated. Old .ROBLOSECURITY remains valid."
+      output: `.ROBLOSECURITY=${newVal}`,
+      newCookie: newVal,
+      changed: true,
+      note: "Cookie refreshed. Old cookie remains valid."
     });
   } catch (err) {
     return res.status(500).json({
