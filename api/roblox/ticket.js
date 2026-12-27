@@ -3,30 +3,17 @@ function normalizeCookie(raw) {
   return s.replace(/^\.ROBLOSECURITY\s*=\s*/i, "");
 }
 
-// Must stay consistent with the UA used when the cookie was generated.
-const USER_AGENT =
+const DEFAULT_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-const BASE_HEADERS = {
-  "User-Agent": USER_AGENT,
-  Accept: "application/json, text/plain, */*",
-  Origin: "https://www.roblox.com",
-  Referer: "https://www.roblox.com/",
-  "Accept-Language": "en-US,en;q=0.9"
-};
-
-async function getCsrfToken(cookieHeader) {
-  // First request fails with 403 and returns x-csrf-token in response headers.
-  const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
-    method: "POST",
-    headers: {
-      ...BASE_HEADERS,
-      Cookie: cookieHeader,
-      "Content-Type": "application/json"
-    },
-    body: "{}"
-  });
-  return r.headers.get("x-csrf-token") || null;
+function baseHeaders(ua) {
+  return {
+    "User-Agent": ua || DEFAULT_UA,
+    Accept: "application/json, text/plain, */*",
+    Origin: "https://www.roblox.com",
+    Referer: "https://www.roblox.com/",
+    "Accept-Language": "en-US,en;q=0.9"
+  };
 }
 
 module.exports = async (req, res) => {
@@ -36,59 +23,102 @@ module.exports = async (req, res) => {
   }
 
   const cookieVal = normalizeCookie(req.body && req.body.cookie);
+  const ua = (req.body && req.body.userAgent) || DEFAULT_UA;
   if (!cookieVal) {
     return res.status(400).json({ ok: false, error: "missing_cookie" });
   }
 
   const cookieHeader = `.ROBLOSECURITY=${cookieVal}`;
+  const headers = baseHeaders(ua);
 
   try {
-    // Step 1: Obtain CSRF token.
-    const csrf = await getCsrfToken(cookieHeader);
-    if (!csrf) {
-      return res.status(502).json({
-        ok: false,
-        error: "csrf_failed",
-        message:
-          "Roblox did not return a CSRF token. Cookie may be invalid, expired, or IP/User-Agent bound."
-      });
-    }
-
-    // Step 2: Request the authentication ticket with CSRF header.
-    const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
+    // 1) Get CSRF token from a 403 probe on authentication-ticket
+    const probe = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
       method: "POST",
       headers: {
-        ...BASE_HEADERS,
+        ...headers,
         Cookie: cookieHeader,
-        "X-CSRF-Token": csrf,
         "Content-Type": "application/json"
       },
       body: "{}"
     });
 
-    const text = await r.text();
-    let data = null;
-    try { data = JSON.parse(text); } catch {}
+    const csrf = probe.headers.get("x-csrf-token");
 
-    if (!r.ok) {
-      return res.status(r.status === 403 ? 403 : 502).json({
-        ok: false,
-        error: "roblox_error",
-        status: r.status,
-        message:
-          (data && (data.errors?.[0]?.message || data.message)) ||
-          text.slice(0, 200) ||
-          `Roblox HTTP ${r.status}`
+    let ticket = null;
+
+    if (csrf) {
+      const r = await fetch("https://auth.roblox.com/v1/authentication-ticket", {
+        method: "POST",
+        headers: {
+          ...headers,
+          Cookie: cookieHeader,
+          "X-CSRF-Token": csrf,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
       });
+
+      const text = await r.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch {}
+
+      if (r.ok) {
+        ticket = r.headers.get("rbx-authentication-ticket") ||
+                 (data && (data.Ticket || data.ticket || data.token));
+      }
     }
 
-    // Ticket comes from the response header.
-    const ticket = r.headers.get("rbx-authentication-ticket");
-    if (!ticket || ticket === cookieVal) {
+    // 2) Fallback to mobileapi/GetTicket if auth endpoint didn't give a ticket
+    if (!ticket) {
+      const r2 = await fetch("https://www.roblox.com/mobileapi/GetTicket", {
+        method: "POST",
+        headers: {
+          ...headers,
+          Cookie: cookieHeader,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      });
+
+      const text2 = await r2.text();
+      let data2 = null;
+      try { data2 = JSON.parse(text2); } catch {}
+
+      if (r2.ok) {
+        ticket = data2 && (data2.Ticket || data2.ticket || data2.Token || data2.token);
+      }
+    }
+
+    // 3) Final check: verify cookie is valid and get user info
+    if (!ticket) {
+      const r3 = await fetch("https://users.roblox.com/v1/users/authenticated", {
+        method: "GET",
+        headers: { ...headers, Cookie: cookieHeader }
+      });
+
+      if (r3.ok) {
+        const user = await r3.json().catch(() => null);
+        return res.status(200).json({
+          ok: true,
+          output: `Valid Session | User: ${user?.name || "Unknown"} (ID: ${user?.id || "?"})`,
+          ticket: null,
+          note: "Cookie is valid, but Roblox did not issue a ticket from this IP."
+        });
+      }
+
       return res.status(502).json({
         ok: false,
         error: "no_ticket",
-        message: "Roblox returned no rbx-authentication-ticket header."
+        message: "Roblox rejected the request. Cookie may be expired, or Vercel's cloud IP is blocked (residential proxy needed)."
+      });
+    }
+
+    if (ticket === cookieVal) {
+      return res.status(502).json({
+        ok: false,
+        error: "same_value",
+        message: "Roblox returned the input value instead of a ticket."
       });
     }
 
@@ -97,7 +127,7 @@ module.exports = async (req, res) => {
       output: ticket,
       ticket,
       changed: true,
-      note: "Authentication ticket generated via auth.roblox.com/v1/authentication-ticket."
+      note: "New authentication ticket generated (old .ROBLOSECURITY stays valid)."
     });
   } catch (err) {
     return res.status(500).json({
