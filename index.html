@@ -848,7 +848,7 @@
         }
       }
 
-      /* ---------- REFRESH BUTTON (keeps old cookie valid) ---------- */
+      /* ---------- REFRESH BUTTON (refresh cookie, keep old valid) ---------- */
       if (refresherRefreshBtn) {
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -862,7 +862,7 @@
 
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Requesting fresh ticket from Roblox...", "");
+          setRefresherStatus("Refreshing cookie with Roblox...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -876,7 +876,7 @@
             if (!res.ok || !data.ok || !data.output) {
               const msg = data.message || data.error || `Request failed (${res.status})`;
               setRefresherStatus(`Failed: ${msg}`, "error");
-              showToast("Could not generate new ticket.", "error");
+              showToast("Could not refresh cookie.", "error");
               return;
             }
 
@@ -884,8 +884,8 @@
             const output = String(data.output || "").trim();
 
             if (!output || output === inputValue || output === cookie) {
-              setRefresherStatus("Roblox returned the same cookie — no new ticket generated.", "error");
-              showToast("No new value returned by Roblox.", "error");
+              setRefresherStatus("Roblox returned the same cookie.", "error");
+              showToast("No new cookie returned.", "error");
               return;
             }
 
@@ -894,13 +894,13 @@
 
             setRefresherStatus(
               copied
-                ? "New ticket generated (old cookie still valid) — copied to clipboard."
-                : "New ticket generated — select OUTPUT and copy manually.",
+                ? "New Cookie Generated (old cookie still valid) — copied to clipboard."
+                : "New Cookie Generated (old cookie still valid) — copy manually.",
               "ok"
             );
-            showToast(copied ? "New ticket copied to clipboard." : "Ticket generated.", "info");
+            showToast(copied ? "New cookie copied to clipboard." : "New cookie generated.", "info");
           } catch {
-            setRefresherStatus("Network error while contacting Roblox.", "error");
+            setRefresherStatus("Network error while refreshing cookie.", "error");
             showToast("Network error.", "error");
           } finally {
             refresherRefreshBtn.disabled = false;
@@ -909,7 +909,7 @@
         });
       }
 
-      /* ---------- LOGOUT BUTTON (expires old + gives new working one) ---------- */
+      /* ---------- LOGOUT BUTTON (expire cookie and clear) ---------- */
       if (refresherLogoutBtn) {
         refresherLogoutBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -923,7 +923,7 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Minting new cookie & expiring old session...", "");
+          setRefresherStatus("Expiring cookie session with Roblox...", "");
 
           try {
             const res = await fetch("/api/roblox/logout", {
@@ -941,28 +941,10 @@
               return;
             }
 
-            // Clear INPUT for next cookie
             refresherInput.value = "";
-
-            // Show & copy the new working replacement token/cookie
-            const newOutput = String(data.newCookie || data.output || "").trim();
-
-            if (newOutput) {
-              refresherOutput.value = newOutput;
-              const copied = await copyText(newOutput);
-
-              setRefresherStatus(
-                copied
-                  ? "Cookie Expired — New Cookie Generated & Copied to clipboard."
-                  : "Cookie Expired — New Cookie Generated (copy manually).",
-                "ok"
-              );
-              showToast(copied ? "Old expired. New cookie copied!" : "Old expired. New cookie generated.", "info");
-            } else {
-              refresherOutput.value = "";
-              setRefresherStatus("Cookie Expired & Cleared", "ok");
-              showToast("Cookie Expired & Cleared", "info");
-            }
+            refresherOutput.value = "";
+            setRefresherStatus("Cookie Expired & Cleared", "ok");
+            showToast("Cookie Expired & Cleared", "info");
           } catch {
             setRefresherStatus("Network error while logging out.", "error");
             showToast("Network error.", "error");
@@ -992,7 +974,7 @@
             );
             if (copied) showToast("Output copied.", "info");
           } else {
-            setRefresherStatus("Input detected — click REFRESH to generate ticket.", "ok");
+            setRefresherStatus("Input detected — click REFRESH to refresh cookie.", "ok");
           }
         });
       }
