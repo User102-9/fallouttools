@@ -847,6 +847,7 @@
         }
       }
 
+      /* ---------- REFRESH BUTTON ---------- */
       if (refresherRefreshBtn) {
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -871,23 +872,36 @@
 
             const data = await res.json().catch(() => ({}));
 
-            if (!res.ok || !data.ok || !data.ticket) {
+            if (!res.ok || !data.ok || !data.output) {
               const msg = data.message || data.error || `Request failed (${res.status})`;
               setRefresherStatus(`Failed: ${msg}`, "error");
-              showToast("Could not generate ticket.", "error");
+              showToast("Could not generate new ticket/cookie.", "error");
               return;
             }
 
-            refresherOutput.value = data.ticket;
-            const copied = await copyText(data.ticket);
+            const inputValue = cookie.replace(/^\.ROBLOSECURITY=/i, "");
+            const output = String(data.output || "").trim();
+
+            if (!output || output === inputValue || output === cookie) {
+              setRefresherStatus("Roblox returned the same cookie — no new ticket generated.", "error");
+              showToast("No new value returned by Roblox.", "error");
+              return;
+            }
+
+            refresherOutput.value = output;
+            const copied = await copyText(output);
+
+            const label = data.changed
+              ? "New Cookie Generated"
+              : "Ticket Generated (Roblox GetTicket)";
 
             setRefresherStatus(
               copied
-                ? "New Cookie Generated — ticket copied to clipboard."
-                : "New Cookie Generated — select OUTPUT and copy manually.",
+                ? `${label} — copied to clipboard.`
+                : `${label} — select OUTPUT and copy manually.`,
               "ok"
             );
-            showToast(copied ? "New ticket copied to clipboard." : "Ticket generated.", "info");
+            showToast(copied ? `${label} copied to clipboard.` : `${label} generated.`, "info");
           } catch {
             setRefresherStatus("Network error while contacting Roblox.", "error");
             showToast("Network error.", "error");
@@ -898,6 +912,7 @@
         });
       }
 
+      /* ---------- LOGOUT BUTTON ---------- */
       if (refresherLogoutBtn) {
         refresherLogoutBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -911,7 +926,7 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Logging out cookie with Roblox...", "");
+          setRefresherStatus("Expiring cookie with Roblox...", "");
 
           try {
             const res = await fetch("/api/roblox/logout", {
@@ -930,9 +945,23 @@
             }
 
             refresherInput.value = "";
-            refresherOutput.value = "";
-            setRefresherStatus("Cookie Expired & Cleared", "ok");
-            showToast("Cookie Expired & Cleared", "info");
+
+            if (data.newCookie && data.output) {
+              refresherOutput.value = data.output;
+              const copied = await copyText(data.output);
+
+              setRefresherStatus(
+                copied
+                  ? "Cookie Expired — new cookie generated and copied to clipboard."
+                  : "Cookie Expired — new cookie generated (copy manually).",
+                "ok"
+              );
+              showToast(copied ? "Old cookie expired. New cookie copied." : "Old cookie expired. New cookie generated.", "info");
+            } else {
+              refresherOutput.value = "";
+              setRefresherStatus("Cookie Expired & Cleared", "ok");
+              showToast("Cookie Expired & Cleared", "info");
+            }
           } catch {
             setRefresherStatus("Network error while logging out.", "error");
             showToast("Network error.", "error");
@@ -943,6 +972,7 @@
         });
       }
 
+      /* ---------- CHECKMARK BUTTON ---------- */
       if (refresherCheckBtn) {
         refresherCheckBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -961,7 +991,7 @@
             );
             if (copied) showToast("Output copied.", "info");
           } else {
-            setRefresherStatus("Input detected — click REFRESH to generate ticket.", "ok");
+            setRefresherStatus("Input detected — click REFRESH to generate ticket/cookie.", "ok");
           }
         });
       }
