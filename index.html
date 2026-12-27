@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fallout Tools 2026</title>
+  <title>Fallout Beaming Tools</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,6 +52,7 @@
       line-height: 1.05; font-weight: 800;
       letter-spacing: .14em; text-transform: uppercase;
       color: var(--fg); white-space: nowrap;
+      transition: font-size .3s ease, letter-spacing .3s ease;
     }
 
     .rule { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 14px; opacity: .85; }
@@ -70,7 +71,6 @@
     }
     .login svg { width: 18px; height: 18px; flex: 0 0 auto; fill: currentColor; }
     .login:hover { transform: translateY(-1px); }
-    .login:active { transform: translateY(0); }
 
     html[data-theme="dark"] .login {
       background: #000; border: 1px solid rgba(255,255,255,.22);
@@ -78,7 +78,6 @@
     }
     html[data-theme="dark"] .login:hover {
       background: #0a0a0a; border-color: rgba(255,255,255,.4);
-      box-shadow: 0 0 32px rgba(255,255,255,.18), 0 0 6px rgba(255,255,255,.28);
     }
 
     html[data-theme="light"] .login {
@@ -99,19 +98,21 @@
     }
     .theme-toggle:hover { color: var(--fg); background: rgba(128,128,128,.12); }
 
-    /* ---------- App view (logged in) ---------- */
+    /* ---------- App view ---------- */
     #appView {
       position: relative; z-index: 1;
       min-height: 100vh; height: 100vh;
-      display: none; /* shown after auth */
+      display: none;
       flex-direction: column;
       padding: 20px 28px;
+      overflow-y: auto;
     }
     #appView.visible { display: flex; }
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      width: 100%; margin-bottom: 20px;
+      width: 100%; margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     .topbar-left {
@@ -119,9 +120,7 @@
       color: var(--muted);
     }
 
-    .topbar-right {
-      display: flex; align-items: center; gap: 10px;
-    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .pill {
       height: 34px; padding: 0 14px;
@@ -133,6 +132,7 @@
       text-decoration: none;
       font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
       cursor: pointer;
+      font-family: inherit;
       transition: background .2s ease, border-color .2s ease;
     }
     .pill:hover { background: var(--card); border-color: var(--fg); }
@@ -147,42 +147,294 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .hero {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center;
+    .admin-badge {
+      display: none;
+      height: 22px;
+      padding: 0 8px;
+      align-items: center;
+      border-radius: 999px;
+      background: var(--fg);
+      color: var(--bg);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .admin-badge.show { display: inline-flex; }
+
+    /* ---------- Stage / Title movement ---------- */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      transition: justify-content .35s ease;
+      justify-content: center;
     }
 
-    .hero h1 {
+    #appView.has-section .stage {
+      justify-content: flex-start;
+      padding-top: 12px;
+    }
+
+    .title-wrap {
+      text-align: center;
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), margin .35s ease;
+    }
+
+    .hero-title {
       margin: 0;
       font-size: clamp(44px, 5.4vw, 92px);
       line-height: 1; font-weight: 800;
       letter-spacing: .06em; text-transform: uppercase;
+      transition: font-size .35s cubic-bezier(.2,.8,.2,1), letter-spacing .35s ease;
     }
 
-    .hero .sub {
-      margin-top: 18px;
+    #appView.has-section .hero-title {
+      font-size: clamp(26px, 2.6vw, 44px);
+      letter-spacing: .12em;
+    }
+
+    .hero-sub {
+      margin-top: 16px;
       font-size: 11px; font-weight: 500;
       letter-spacing: .22em; text-transform: uppercase;
       color: var(--muted);
+      transition: margin-top .3s ease, font-size .3s ease;
     }
 
-    .panel {
-      width: min(920px, 100%);
-      height: 54px;
-      margin-top: 34px;
-      border-radius: 14px;
+    #appView.has-section .hero-sub {
+      margin-top: 8px;
+      font-size: 10px;
+    }
+
+    .divider-line {
+      width: 76px; height: 1.5px;
+      background: var(--rule);
+      margin: 16px auto 0;
+      opacity: .85;
+      transition: opacity .25s ease, margin .3s ease;
+    }
+
+    #appView.has-section .divider-line {
+      margin: 10px auto 0;
+      opacity: .55;
+    }
+
+    /* ---------- Main selector buttons ---------- */
+    .section-buttons {
+      display: flex;
+      gap: 14px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+      transition: margin-top .35s ease;
+    }
+
+    #appView.has-section .section-buttons {
+      margin-top: 18px;
+    }
+
+    .section-btn {
+      min-width: 140px;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--muted);
-      font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
     }
+
+    .section-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--fg);
+    }
+
+    .section-btn.active {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      box-shadow: 0 0 24px rgba(128,128,128,.25);
+    }
+
+    .section-btn.admin-btn {
+      display: none;
+    }
+    .section-btn.admin-btn.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---------- Content panels ---------- */
+    .panels-wrap {
+      width: min(920px, 100%);
+      margin-top: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    #appView.has-section .panels-wrap {
+      display: flex;
+    }
+
+    .panel-card {
+      display: none;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 22px;
+      text-align: left;
+      backdrop-filter: blur(4px);
+    }
+
+    .panel-card.active {
+      display: block;
+    }
+
+    .panel-card h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .panel-card p {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    .tool-textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .tool-textarea:focus {
+      border-color: var(--fg);
+    }
+
+    .tool-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .action-btn:hover { background: var(--card); border-color: var(--fg); }
+
+    /* Admin list */
+    .admin-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .admin-list li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+    }
+
+    /* ---------- Extension card ---------- */
+    .extension-card {
+      width: min(920px, 100%);
+      margin-top: 24px;
+      padding: 20px 22px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      text-align: left;
+      transition: border-color .25s ease;
+    }
+
+    .extension-card:hover {
+      border-color: var(--fg);
+    }
+
+    .ext-info h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .ext-info p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    .ext-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--fg);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform .15s ease, opacity .2s ease;
+    }
+
+    .ext-btn:hover { transform: translateY(-1px); opacity: .92; }
 
     @media (max-width: 700px) {
       .title { white-space: normal; letter-spacing: .11em; }
       .login { min-width: min(260px, 88vw); }
       .topbar { flex-wrap: wrap; gap: 10px; }
+      .extension-card { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -213,13 +465,11 @@
       <div class="topbar-left">Fallout Tools 2026</div>
 
       <div class="topbar-right">
-        <a class="pill" href="#" target="_blank">
-          <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.53 18.53 0 0 0-5.487 0 12.766 12.766 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        <a class="pill" href="https://discord.gg/" target="_blank" rel="noreferrer">
           Join Discord
         </a>
 
-        <a class="pill" href="#" target="_blank">
-          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2zm1 0v8h8a9.99 9.99 0 0 0-8-8z"/></svg>
+        <a class="pill" href="/extension.zip" download>
           Extension
         </a>
 
@@ -227,16 +477,71 @@
 
         <button class="pill" id="userPill" title="Logout">
           <span class="avatar" id="avatar"></span>
-          <span id="username">VUXTOOLS</span>
+          <span class="admin-badge" id="adminBadge">ADMIN</span>
+          <span id="username">User</span>
           <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v3H3v4h7v3zM19 3h-8v2h8v14h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>
         </button>
       </div>
     </div>
 
-    <div class="hero">
-      <h1>Fallout Tools 2026</h1>
-      <div class="sub">Paste · Refresh · Output</div>
-      <div class="panel">Your tool UI goes here</div>
+    <div class="stage">
+      <div class="title-wrap">
+        <h1 class="hero-title">Fallout Tools 2026</h1>
+        <div class="hero-sub">Paste · Refresh · Output</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="section-buttons">
+        <button class="section-btn" data-section="refresher" type="button">Refresher</button>
+        <button class="section-btn" data-section="methods" type="button">Methods</button>
+        <button class="section-btn admin-btn" data-section="admin" id="adminSectionBtn" type="button">Admin</button>
+        <button class="section-btn" data-section="none" type="button">Home</button>
+      </div>
+
+      <div class="panels-wrap">
+        <!-- Refresher panel -->
+        <section class="panel-card" id="panel-refresher">
+          <h2>Refresher</h2>
+          <p>Paste your data below and refresh it.</p>
+          <textarea class="tool-textarea" id="refresherInput" placeholder="Paste here..."></textarea>
+          <div class="tool-row">
+            <button class="action-btn" id="refresherRun" type="button">Refresh</button>
+            <button class="action-btn" id="refresherClear" type="button">Clear</button>
+          </div>
+        </section>
+
+        <!-- Methods panel -->
+        <section class="panel-card" id="panel-methods">
+          <h2>Methods</h2>
+          <p>Select or configure your methods here.</p>
+          <div class="panel-card" style="display:block; padding:14px; background:transparent;">
+            <p style="margin:0;">Methods workspace — add your method cards or controls here.</p>
+          </div>
+        </section>
+
+        <!-- Admin panel -->
+        <section class="panel-card" id="panel-admin">
+          <h2>Admin Panel</h2>
+          <p>Authorized administrators for Fallout Tools.</p>
+          <ul class="admin-list">
+            <li>ID: 1584851881987932201 <strong>(Owner)</strong></li>
+            <li>Username: immoxshock</li>
+            <li>ID: 1585494002826870786</li>
+            <li>ID: 1557084487849091115</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Extension download block -->
+      <div class="extension-card" id="extensionCard">
+        <div class="ext-info">
+          <h3>Browser Extension</h3>
+          <p>Download the Fallout Tools extension zip package.</p>
+        </div>
+        <a class="ext-btn" href="/extension.zip" download="fallout-extension.zip">
+          Download ZIP
+        </a>
+      </div>
     </div>
   </div>
 
@@ -260,7 +565,7 @@
 
       applyTheme("light");
 
-      /* ---------- Stars ---------- */
+      /* ---------- Stars & Trail ---------- */
       const starCanvas = document.getElementById("stars");
       const sctx = starCanvas.getContext("2d");
       const trailCanvas = document.getElementById("trail");
@@ -317,7 +622,6 @@
         }
       }
 
-      /* ---------- Ink trail ---------- */
       const TRAIL_LIFE = 400, MAX_WIDTH = 5, MIN_DIST = 2.0;
       const points = [];
 
@@ -390,9 +694,53 @@
       }
       requestAnimationFrame(frame);
 
+      /* ---------- Sections ---------- */
+      const appView = document.getElementById("appView");
+      const sectionBtns = document.querySelectorAll(".section-btn");
+      const panelRefresher = document.getElementById("panel-refresher");
+      const panelMethods = document.getElementById("panel-methods");
+      const panelAdmin = document.getElementById("panel-admin");
+
+      let currentIsAdmin = false;
+
+      function setSection(name) {
+        if (name === "admin" && !currentIsAdmin) return;
+
+        sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
+
+        if (name === "none") {
+          appView.classList.remove("has-section");
+          panelRefresher.classList.remove("active");
+          panelMethods.classList.remove("active");
+          panelAdmin.classList.remove("active");
+          return;
+        }
+
+        appView.classList.add("has-section");
+        panelRefresher.classList.toggle("active", name === "refresher");
+        panelMethods.classList.toggle("active", name === "methods");
+        panelAdmin.classList.toggle("active", name === "admin");
+      }
+
+      sectionBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setSection(btn.dataset.section));
+      });
+
+      document.getElementById("refresherClear").addEventListener("click", () => {
+        document.getElementById("refresherInput").value = "";
+      });
+
+      document.getElementById("refresherRun").addEventListener("click", () => {
+        const el = document.getElementById("refresherInput");
+        if (el.value.trim()) {
+          alert("Refreshed: " + el.value.trim().slice(0, 60));
+        }
+      });
+
       /* ---------- Auth check ---------- */
       const loginView = document.getElementById("loginView");
-      const appView = document.getElementById("appView");
+      const adminBadge = document.getElementById("adminBadge");
+      const adminSectionBtn = document.getElementById("adminSectionBtn");
 
       async function checkAuth() {
         try {
@@ -404,6 +752,8 @@
             appView.classList.add("visible");
 
             const user = data.user;
+            currentIsAdmin = Boolean(user.isAdmin);
+
             document.getElementById("username").textContent =
               user.global_name || user.username || "User";
 
@@ -414,6 +764,9 @@
               avatarEl.textContent =
                 (user.global_name || user.username || "?").slice(0, 1).toUpperCase();
             }
+
+            adminBadge.classList.toggle("show", currentIsAdmin);
+            adminSectionBtn.classList.toggle("show", currentIsAdmin);
           } else {
             loginView.style.display = "";
             appView.classList.remove("visible");
