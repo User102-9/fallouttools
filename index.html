@@ -147,21 +147,6 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .admin-badge {
-      display: none;
-      height: 22px;
-      padding: 0 8px;
-      align-items: center;
-      border-radius: 999px;
-      background: var(--fg);
-      color: var(--bg);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-    .admin-badge.show { display: inline-flex; }
-
     /* ---------- Stage / Title movement ---------- */
     .stage {
       flex: 1;
@@ -181,6 +166,8 @@
     .title-wrap {
       text-align: center;
       transition: transform .35s cubic-bezier(.2,.8,.2,1), margin .35s ease;
+      cursor: pointer;
+      user-select: none;
     }
 
     .hero-title {
@@ -222,7 +209,7 @@
       opacity: .55;
     }
 
-    /* ---------- Main selector buttons ---------- */
+    /* ---------- Section buttons ---------- */
     .section-buttons {
       display: flex;
       gap: 14px;
@@ -237,7 +224,7 @@
     }
 
     .section-btn {
-      min-width: 140px;
+      min-width: 150px;
       height: 44px;
       padding: 0 24px;
       border-radius: 999px;
@@ -265,16 +252,7 @@
       box-shadow: 0 0 24px rgba(128,128,128,.25);
     }
 
-    .section-btn.admin-btn {
-      display: none;
-    }
-    .section-btn.admin-btn.show {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* ---------- Content panels ---------- */
+    /* ---------- Coming Soon panels ---------- */
     .panels-wrap {
       width: min(920px, 100%);
       margin-top: 22px;
@@ -293,8 +271,8 @@
       border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--card);
-      padding: 22px;
-      text-align: left;
+      padding: 48px 22px;
+      text-align: center;
       backdrop-filter: blur(4px);
     }
 
@@ -303,138 +281,25 @@
     }
 
     .panel-card h2 {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-size: 15px;
-      letter-spacing: .12em;
+      letter-spacing: .14em;
       text-transform: uppercase;
     }
 
-    .panel-card p {
-      margin: 0 0 16px;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: .04em;
-    }
-
-    .tool-textarea {
-      width: 100%;
-      min-height: 120px;
-      resize: vertical;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      padding: 12px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .tool-textarea:focus {
-      border-color: var(--fg);
-    }
-
-    .tool-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .action-btn {
-      height: 38px;
-      padding: 0 18px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .action-btn:hover { background: var(--card); border-color: var(--fg); }
-
-    /* Admin list */
-    .admin-list {
+    .coming-soon {
       margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
-    }
-    .admin-list li {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: transparent;
-    }
-
-    /* ---------- Extension card ---------- */
-    .extension-card {
-      width: min(920px, 100%);
-      margin-top: 24px;
-      padding: 20px 22px;
-      border-radius: 16px;
-      border: 1px dashed var(--border);
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      text-align: left;
-      transition: border-color .25s ease;
-    }
-
-    .extension-card:hover {
-      border-color: var(--fg);
-    }
-
-    .ext-info h3 {
-      margin: 0 0 4px;
-      font-size: 13px;
-      letter-spacing: .12em;
+      font-weight: 600;
+      letter-spacing: .18em;
       text-transform: uppercase;
-    }
-
-    .ext-info p {
-      margin: 0;
-      font-size: 11px;
       color: var(--muted);
-      letter-spacing: .04em;
     }
-
-    .ext-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 40px;
-      padding: 0 20px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--fg);
-      color: var(--bg);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      text-decoration: none;
-      transition: transform .15s ease, opacity .2s ease;
-    }
-
-    .ext-btn:hover { transform: translateY(-1px); opacity: .92; }
 
     @media (max-width: 700px) {
       .title { white-space: normal; letter-spacing: .11em; }
       .login { min-width: min(260px, 88vw); }
       .topbar { flex-wrap: wrap; gap: 10px; }
-      .extension-card { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -477,7 +342,6 @@
 
         <button class="pill" id="userPill" title="Logout">
           <span class="avatar" id="avatar"></span>
-          <span class="admin-badge" id="adminBadge">ADMIN</span>
           <span id="username">User</span>
           <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v3H3v4h7v3zM19 3h-8v2h8v14h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>
         </button>
@@ -485,7 +349,7 @@
     </div>
 
     <div class="stage">
-      <div class="title-wrap">
+      <div class="title-wrap" id="titleWrap" title="Back">
         <h1 class="hero-title">Fallout Tools 2026</h1>
         <div class="hero-sub">Paste · Refresh · Output</div>
         <div class="divider-line"></div>
@@ -494,53 +358,18 @@
       <div class="section-buttons">
         <button class="section-btn" data-section="refresher" type="button">Refresher</button>
         <button class="section-btn" data-section="methods" type="button">Methods</button>
-        <button class="section-btn admin-btn" data-section="admin" id="adminSectionBtn" type="button">Admin</button>
-        <button class="section-btn" data-section="none" type="button">Home</button>
       </div>
 
       <div class="panels-wrap">
-        <!-- Refresher panel -->
         <section class="panel-card" id="panel-refresher">
           <h2>Refresher</h2>
-          <p>Paste your data below and refresh it.</p>
-          <textarea class="tool-textarea" id="refresherInput" placeholder="Paste here..."></textarea>
-          <div class="tool-row">
-            <button class="action-btn" id="refresherRun" type="button">Refresh</button>
-            <button class="action-btn" id="refresherClear" type="button">Clear</button>
-          </div>
+          <p class="coming-soon">Coming Soon</p>
         </section>
 
-        <!-- Methods panel -->
         <section class="panel-card" id="panel-methods">
           <h2>Methods</h2>
-          <p>Select or configure your methods here.</p>
-          <div class="panel-card" style="display:block; padding:14px; background:transparent;">
-            <p style="margin:0;">Methods workspace — add your method cards or controls here.</p>
-          </div>
+          <p class="coming-soon">Coming Soon</p>
         </section>
-
-        <!-- Admin panel -->
-        <section class="panel-card" id="panel-admin">
-          <h2>Admin Panel</h2>
-          <p>Authorized administrators for Fallout Tools.</p>
-          <ul class="admin-list">
-            <li>ID: 1584851881987932201 <strong>(Owner)</strong></li>
-            <li>Username: immoxshock</li>
-            <li>ID: 1585494002826870786</li>
-            <li>ID: 1557084487849091115</li>
-          </ul>
-        </section>
-      </div>
-
-      <!-- Extension download block -->
-      <div class="extension-card" id="extensionCard">
-        <div class="ext-info">
-          <h3>Browser Extension</h3>
-          <p>Download the Fallout Tools extension zip package.</p>
-        </div>
-        <a class="ext-btn" href="/extension.zip" download="fallout-extension.zip">
-          Download ZIP
-        </a>
       </div>
     </div>
   </div>
@@ -699,48 +528,29 @@
       const sectionBtns = document.querySelectorAll(".section-btn");
       const panelRefresher = document.getElementById("panel-refresher");
       const panelMethods = document.getElementById("panel-methods");
-      const panelAdmin = document.getElementById("panel-admin");
-
-      let currentIsAdmin = false;
 
       function setSection(name) {
-        if (name === "admin" && !currentIsAdmin) return;
-
         sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
-
-        if (name === "none") {
-          appView.classList.remove("has-section");
-          panelRefresher.classList.remove("active");
-          panelMethods.classList.remove("active");
-          panelAdmin.classList.remove("active");
-          return;
-        }
-
         appView.classList.add("has-section");
         panelRefresher.classList.toggle("active", name === "refresher");
         panelMethods.classList.toggle("active", name === "methods");
-        panelAdmin.classList.toggle("active", name === "admin");
       }
 
       sectionBtns.forEach((btn) => {
         btn.addEventListener("click", () => setSection(btn.dataset.section));
       });
 
-      document.getElementById("refresherClear").addEventListener("click", () => {
-        document.getElementById("refresherInput").value = "";
-      });
-
-      document.getElementById("refresherRun").addEventListener("click", () => {
-        const el = document.getElementById("refresherInput");
-        if (el.value.trim()) {
-          alert("Refreshed: " + el.value.trim().slice(0, 60));
-        }
+      // Clicking the title returns to the centered home state
+      document.getElementById("titleWrap").addEventListener("click", () => {
+        if (!appView.classList.contains("has-section")) return;
+        appView.classList.remove("has-section");
+        sectionBtns.forEach((b) => b.classList.remove("active"));
+        panelRefresher.classList.remove("active");
+        panelMethods.classList.remove("active");
       });
 
       /* ---------- Auth check ---------- */
       const loginView = document.getElementById("loginView");
-      const adminBadge = document.getElementById("adminBadge");
-      const adminSectionBtn = document.getElementById("adminSectionBtn");
 
       async function checkAuth() {
         try {
@@ -752,8 +562,6 @@
             appView.classList.add("visible");
 
             const user = data.user;
-            currentIsAdmin = Boolean(user.isAdmin);
-
             document.getElementById("username").textContent =
               user.global_name || user.username || "User";
 
@@ -764,9 +572,6 @@
               avatarEl.textContent =
                 (user.global_name || user.username || "?").slice(0, 1).toUpperCase();
             }
-
-            adminBadge.classList.toggle("show", currentIsAdmin);
-            adminSectionBtn.classList.toggle("show", currentIsAdmin);
           } else {
             loginView.style.display = "";
             appView.classList.remove("visible");
