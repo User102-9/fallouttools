@@ -40,7 +40,6 @@
       letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
     }
 
-    /* White button matching site theme */
     .login {
       margin-top: 44px; min-width: 260px; height: 44px; padding: 0 22px;
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -61,9 +60,7 @@
       background: #fff; color: #000; border: 1px solid #fff;
       box-shadow: 0 0 24px rgba(255,255,255,.18);
     }
-    html[data-theme="dark"] .login:hover {
-      background: #f2f2f2; border-color: #fff;
-    }
+    html[data-theme="dark"] .login:hover { background: #f2f2f2; border-color: #fff; }
 
     .theme-toggle {
       margin-top: 18px; padding: 4px 8px; border: 0; border-radius: 4px;
@@ -159,7 +156,6 @@
       text-transform: uppercase; color: var(--muted);
     }
 
-    /* ---------- Refresher panel ---------- */
     #panel-refresher {
       text-align: left;
       padding: 24px;
@@ -494,7 +490,6 @@
       </div>
 
       <div class="panels-wrap">
-        <!-- ================= REFRESHER ================= -->
         <section class="panel-card" id="panel-refresher">
           <div class="ref-section-label">INPUT</div>
           <textarea
@@ -529,7 +524,6 @@
           <p class="coming-soon">Coming Soon</p>
         </section>
 
-        <!-- ================= CHAT ================= -->
         <section class="panel-card" id="panel-chat">
           <div class="chat-header">
             <h2>Live Chat</h2>
@@ -552,7 +546,6 @@
           <p class="coming-soon">Coming Soon</p>
         </section>
 
-        <!-- ================= ADMIN MONITORING ================= -->
         <section class="panel-card" id="panel-monitor">
           <div class="monitor-header">
             <div>
@@ -850,7 +843,7 @@
         }
       }
 
-      /* ---------- REFRESH BUTTON (new .ROBLOSECURITY cookie, old stays valid) ---------- */
+      /* ---------- REFRESH BUTTON ---------- */
       if (refresherRefreshBtn) {
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
@@ -864,13 +857,13 @@
 
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Generating new .ROBLOSECURITY cookie...", "");
+          setRefresherStatus("Refreshing cookie...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ cookie, userAgent: navigator.userAgent })
+              body: JSON.stringify({ cookie, userAgent: navigator.userAgent, action: "refresh" })
             });
 
             const data = await res.json().catch(() => ({}));
@@ -882,22 +875,13 @@
               return;
             }
 
-            const inputValue = cookie.replace(/^\.ROBLOSECURITY=/i, "");
-            const output = String(data.output || "").trim();
-
-            if (!output.startsWith(".ROBLOSECURITY=") || output === cookie || output.replace(/^\.ROBLOSECURITY=/i, "") === inputValue) {
-              setRefresherStatus("Roblox did not return a new .ROBLOSECURITY cookie.", "error");
-              showToast("No new cookie returned.", "error");
-              return;
-            }
-
-            refresherOutput.value = output;
-            const copied = await copyText(output);
+            refresherOutput.value = data.output;
+            const copied = await copyText(data.output);
 
             setRefresherStatus(
               copied
-                ? "New Cookie Generated (old cookie still valid) — copied to clipboard."
-                : "New Cookie Generated (old cookie still valid) — copy manually.",
+                ? "New Cookie Generated — copied to clipboard."
+                : "New Cookie Generated — copy manually.",
               "ok"
             );
             showToast(copied ? "New cookie copied to clipboard." : "New cookie generated.", "info");
@@ -911,13 +895,13 @@
         });
       }
 
-      /* ---------- LOGOUT BUTTON (mints new cookie, expires old, clears input) ---------- */
+      /* ---------- LOGOUT BUTTON ---------- */
       if (refresherLogoutBtn) {
         refresherLogoutBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
           if (!raw) {
-            setRefresherStatus("Please paste a Roblox cookie in the INPUT box first.", "error");
-            showToast("Input is empty — paste a cookie first.", "error");
+            setRefresherStatus("Please paste a Roblox cookie first.", "error");
+            showToast("Input is empty.", "error");
             return;
           }
 
@@ -925,43 +909,40 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Minting new cookie & expiring old session...", "");
+          setRefresherStatus("Invalidating old cookie and generating new one...", "");
 
           try {
-            const res = await fetch("/api/roblox/logout", {
+            const res = await fetch("/api/roblox/ticket", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ cookie, userAgent: navigator.userAgent })
+              body: JSON.stringify({ cookie, userAgent: navigator.userAgent, action: "logout" })
             });
 
             const data = await res.json().catch(() => ({}));
 
             if (!res.ok || !data.ok) {
               const msg = data.message || data.error || `Request failed (${res.status})`;
-              setRefresherStatus(`Logout failed: ${msg}`, "error");
-              showToast("Cookie logout failed.", "error");
+              setRefresherStatus(`Failed: ${msg}`, "error");
+              showToast("Could not logout/refresh.", "error");
               return;
             }
 
-            refresherInput.value = "";
-
             const out = String(data.output || "").trim();
-            const newCookie = String(data.newCookie || "").trim();
 
-            if (newCookie && out && out.startsWith(".ROBLOSECURITY=")) {
+            if (out) {
               refresherOutput.value = out;
               const copied = await copyText(out);
               setRefresherStatus(
                 copied
-                  ? "Cookie Expired — New Cookie Generated & Copied to clipboard."
-                  : "Cookie Expired — New Cookie Generated (copy manually).",
+                  ? "Old Cookie Invalidated — New Cookie Generated & Copied."
+                  : "Old Cookie Invalidated — New Cookie Generated.",
                 "ok"
               );
-              showToast(copied ? "Old expired. New cookie copied!" : "Old expired. New cookie generated.", "info");
+              showToast("Old session killed. New cookie ready.", "info");
             } else {
               refresherOutput.value = "";
-              setRefresherStatus("Cookie Expired & Cleared", "ok");
-              showToast("Cookie Expired & Cleared", "info");
+              setRefresherStatus("Old Cookie Invalidated & Cleared", "ok");
+              showToast("Old Cookie Invalidated & Cleared", "info");
             }
           } catch {
             setRefresherStatus("Network error while logging out.", "error");
