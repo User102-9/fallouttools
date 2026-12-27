@@ -157,6 +157,114 @@
       text-transform: uppercase; color: var(--muted);
     }
 
+    /* ---------- Refresher panel ---------- */
+    #panel-refresher {
+      text-align: left;
+      padding: 24px;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .ref-section-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .refresher-box {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .refresher-box:focus { border-color: var(--fg); }
+    .refresher-box[readonly] { opacity: .95; }
+
+    .refresher-gap { height: 16px; }
+
+    .refresher-status {
+      margin-top: 10px;
+      min-height: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+    .refresher-status.error { color: #ef4444; }
+    .refresher-status.ok { color: #16a34a; }
+
+    .refresher-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .ref-btn {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform .15s ease, opacity .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .ref-btn:hover { transform: translateY(-1px); }
+    .ref-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .ref-btn-check {
+      width: 40px;
+      padding: 0;
+      background: var(--card);
+      color: var(--fg);
+      font-size: 15px;
+    }
+    .ref-btn-check:hover { border-color: var(--fg); }
+
+    .ref-btn-refresh {
+      background: #050505;
+      color: #fff;
+      border-color: #050505;
+    }
+    html[data-theme="dark"] .ref-btn-refresh {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    .ref-btn-logout {
+      background: #fff;
+      color: #050505;
+      border-color: var(--border);
+    }
+    html[data-theme="dark"] .ref-btn-logout {
+      background: transparent;
+      color: #fff;
+    }
+
     #panel-chat { text-align: left; padding: 22px; }
     .chat-header {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -383,9 +491,34 @@
       </div>
 
       <div class="panels-wrap">
+        <!-- ================= REFRESHER ================= -->
         <section class="panel-card" id="panel-refresher">
-          <h2>Refresher</h2>
-          <p class="coming-soon">Coming Soon</p>
+          <div class="ref-section-label">INPUT</div>
+          <textarea
+            id="refresherInput"
+            class="refresher-box"
+            placeholder="Paste your Roblox cookie here..."
+            spellcheck="false"
+          ></textarea>
+
+          <div class="refresher-gap"></div>
+
+          <div class="ref-section-label">OUTPUT</div>
+          <textarea
+            id="refresherOutput"
+            class="refresher-box"
+            placeholder="Output will appear here..."
+            spellcheck="false"
+            readonly
+          ></textarea>
+
+          <div class="refresher-status" id="refresherStatus"></div>
+
+          <div class="refresher-actions">
+            <button class="ref-btn ref-btn-check" id="refresherCheckBtn" type="button" title="Copy output / Check">✓</button>
+            <button class="ref-btn ref-btn-refresh" id="refresherRefreshBtn" type="button">REFRESH</button>
+            <button class="ref-btn ref-btn-logout" id="refresherLogoutBtn" type="button">LOGOUT</button>
+          </div>
         </section>
 
         <section class="panel-card" id="panel-methods">
@@ -393,6 +526,7 @@
           <p class="coming-soon">Coming Soon</p>
         </section>
 
+        <!-- ================= CHAT ================= -->
         <section class="panel-card" id="panel-chat">
           <div class="chat-header">
             <h2>Live Chat</h2>
@@ -415,6 +549,7 @@
           <p class="coming-soon">Coming Soon</p>
         </section>
 
+        <!-- ================= ADMIN MONITORING ================= -->
         <section class="panel-card" id="panel-monitor">
           <div class="monitor-header">
             <div>
@@ -535,6 +670,7 @@
       });
       applyTheme("light");
 
+      /* ---------- Stars & Trail ---------- */
       const starCanvas = document.getElementById("stars");
       const sctx = starCanvas.getContext("2d");
       const trailCanvas = document.getElementById("trail");
@@ -646,6 +782,7 @@
       }
       requestAnimationFrame(frame);
 
+      /* ---------- DOM refs ---------- */
       const loginView = document.getElementById("loginView");
       const appView = document.getElementById("appView");
       const titleWrap = document.getElementById("titleWrap");
@@ -661,13 +798,102 @@
       const chatForm = document.getElementById("chatForm");
       const chatInput = document.getElementById("chatInput");
       const chatMuteBanner = document.getElementById("chatMuteBanner");
-      const chatNotice = document.getElementById("chatNotice");
       const monitorTabs = document.getElementById("monitorTabs");
       const monitorStats = document.getElementById("monitorStats");
       const monitorContent = document.getElementById("monitorContent");
       const bannedOverlay = document.getElementById("bannedOverlay");
       const kickedOverlay = document.getElementById("kickedOverlay");
 
+      /* ---------- Refresher logic ---------- */
+      const refresherInput = document.getElementById("refresherInput");
+      const refresherOutput = document.getElementById("refresherOutput");
+      const refresherStatus = document.getElementById("refresherStatus");
+      const refresherRefreshBtn = document.getElementById("refresherRefreshBtn");
+      const refresherCheckBtn = document.getElementById("refresherCheckBtn");
+      const refresherLogoutBtn = document.getElementById("refresherLogoutBtn");
+
+      function setRefresherStatus(text, cls = "") {
+        if (!refresherStatus) return;
+        refresherStatus.textContent = text;
+        refresherStatus.className = "refresher-status" + (cls ? " " + cls : "");
+      }
+
+      function generateMockCookie(input) {
+        const prefix = "_|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you-and-to-steal-your-ROBUX-and-items.|_";
+        const bytes = new Uint8Array(32);
+        if (window.crypto && crypto.getRandomValues) {
+          crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        const seed = (input || "").slice(-8).replace(/[^a-zA-Z0-9]/g, "") || "ROBLOX";
+        return `New Cookie Generated\n${prefix}${hex}${seed}`;
+      }
+
+      if (refresherRefreshBtn) {
+        refresherRefreshBtn.addEventListener("click", () => {
+          const raw = (refresherInput.value || "").trim();
+          if (!raw) {
+            setRefresherStatus("Please paste a Roblox cookie in the INPUT box first.", "error");
+            showToast("Input is empty — paste a cookie first.", "error");
+            refresherOutput.value = "";
+            return;
+          }
+
+          refresherRefreshBtn.disabled = true;
+          refresherRefreshBtn.textContent = "REFRESHING...";
+          setRefresherStatus("Refreshing cookie...", "");
+
+          setTimeout(() => {
+            const generated = generateMockCookie(raw);
+            refresherOutput.value = generated;
+            setRefresherStatus("New Cookie Generated", "ok");
+            refresherRefreshBtn.disabled = false;
+            refresherRefreshBtn.textContent = "REFRESH";
+          }, 500);
+        });
+      }
+
+      if (refresherCheckBtn) {
+        refresherCheckBtn.addEventListener("click", async () => {
+          const raw = (refresherInput.value || "").trim();
+          const out = (refresherOutput.value || "").trim();
+
+          if (!raw && !out) {
+            setRefresherStatus("Nothing to check — paste a cookie first.", "error");
+            return;
+          }
+
+          if (out) {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(out);
+                setRefresherStatus("Output copied to clipboard.", "ok");
+                showToast("Output copied.", "info");
+              } else {
+                refresherOutput.select();
+                document.execCommand("copy");
+                setRefresherStatus("Output copied to clipboard.", "ok");
+              }
+            } catch {
+              refresherOutput.focus();
+              refresherOutput.select();
+              setRefresherStatus("Output selected — press Ctrl+C to copy.", "ok");
+            }
+          } else {
+            setRefresherStatus("Input detected — click REFRESH to generate output.", "ok");
+          }
+        });
+      }
+
+      if (refresherLogoutBtn) {
+        refresherLogoutBtn.addEventListener("click", () => {
+          window.location.href = "/api/auth/logout";
+        });
+      }
+
+      /* ---------- Sections ---------- */
       function setSection(name) {
         if ((name === "hits" || name === "monitor") && !isAdminUser) return;
         sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
@@ -703,6 +929,7 @@
         panelMonitor.classList.remove("active");
       });
 
+      /* ---------- Chat polling & rendering ---------- */
       async function fetchState() {
         if (polling) return;
         polling = true;
@@ -912,6 +1139,7 @@
         doModeration({ action, msgId });
       });
 
+      /* ---------- Monitor rendering ---------- */
       function makeEmpty(text) {
         const div = document.createElement("div");
         div.className = "mon-empty";
