@@ -11,78 +11,49 @@
 
   <style>
     :root {
-      --bg: #000;
-      --fg: #fff;
-      --muted: #8a8a8a;
-      --rule: #fff;
-      --footer: #7d7d7d;
-      --card: rgba(255,255,255,0.04);
-      --border: rgba(255,255,255,0.18);
+      --bg: #000; --fg: #fff; --muted: #8a8a8a; --rule: #fff;
+      --footer: #7d7d7d; --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.18);
     }
-
     html[data-theme="light"] {
-      --bg: #fff;
-      --fg: #050505;
-      --muted: #9b9b9b;
-      --rule: #111;
-      --footer: #9a9a9a;
-      --card: rgba(0,0,0,0.03);
-      --border: rgba(0,0,0,0.14);
+      --bg: #fff; --fg: #050505; --muted: #9b9b9b; --rule: #111;
+      --footer: #9a9a9a; --card: rgba(0,0,0,0.03); --border: rgba(0,0,0,0.14);
     }
-
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { height: 100%; margin: 0; background: var(--bg); transition: background .25s ease; }
     body { font-family: "Inter", system-ui, sans-serif; color: var(--fg); overflow: hidden; }
-
     #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 
-    /* ---------- Login view ---------- */
     #loginView {
-      position: relative; z-index: 1;
-      min-height: 100vh; height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
+      position: relative; z-index: 1; min-height: 100vh; height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
     }
-
     .title {
-      margin: 0;
-      font-size: clamp(38px, 3.6vw, 68px);
-      line-height: 1.05; font-weight: 800;
-      letter-spacing: .14em; text-transform: uppercase;
-      color: var(--fg); white-space: nowrap;
-      transition: font-size .3s ease, letter-spacing .3s ease;
+      margin: 0; font-size: clamp(38px, 3.6vw, 68px); line-height: 1.05; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--fg); white-space: nowrap;
     }
-
     .rule { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 14px; opacity: .85; }
-
     .required {
       margin: 0; font-size: clamp(10px,.8vw,13px); font-weight: 500;
       letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
     }
-
     .login {
       margin-top: 44px; min-width: 260px; height: 44px; padding: 0 22px;
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
       border-radius: 999px; color: #fff; text-decoration: none;
       font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer; font-family: inherit;
       transition: transform .15s ease, box-shadow .15s ease, background .25s ease, border-color .15s ease;
-      cursor: pointer;
-      font-family: inherit;
     }
     .login svg { width: 18px; height: 18px; flex: 0 0 auto; fill: currentColor; }
     .login:hover { transform: translateY(-1px); }
-
     html[data-theme="dark"] .login {
       background: #000; border: 1px solid rgba(255,255,255,.22);
       box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 24px rgba(255,255,255,.10), 0 0 4px rgba(255,255,255,.18);
     }
-    html[data-theme="dark"] .login:hover {
-      background: #0a0a0a; border-color: rgba(255,255,255,.4);
-    }
-
+    html[data-theme="dark"] .login:hover { background: #0a0a0a; border-color: rgba(255,255,255,.4); }
     html[data-theme="light"] .login {
       background: linear-gradient(180deg,#6573ff 0%,#5865f2 100%);
       border: 1px solid transparent;
@@ -92,7 +63,6 @@
       filter: saturate(1.08);
       box-shadow: 0 0 44px rgba(88,101,242,.56), 0 0 8px rgba(88,101,242,.65);
     }
-
     .theme-toggle {
       margin-top: 18px; padding: 4px 8px; border: 0; border-radius: 4px;
       background: transparent; color: var(--footer);
@@ -101,687 +71,256 @@
     }
     .theme-toggle:hover { color: var(--fg); background: rgba(128,128,128,.12); }
 
-    /* ---------- App view ---------- */
     #appView {
-      position: relative; z-index: 1;
-      min-height: 100vh; height: 100vh;
-      display: none;
-      flex-direction: column;
-      padding: 20px 28px;
-      overflow-y: auto;
+      position: relative; z-index: 1; min-height: 100vh; height: 100vh;
+      display: none; flex-direction: column; padding: 20px 28px; overflow-y: auto;
     }
     #appView.visible { display: flex; }
-
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      width: 100%; margin-bottom: 10px;
-      flex-shrink: 0;
+      width: 100%; margin-bottom: 10px; flex-shrink: 0;
     }
-
     .topbar-left {
-      font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--muted);
+      font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
     }
-
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
     .pill {
-      height: 34px; padding: 0 14px;
-      display: inline-flex; align-items: center; gap: 7px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      text-decoration: none;
-      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-      cursor: pointer;
-      font-family: inherit;
+      height: 34px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px;
+      border-radius: 999px; border: 1px solid var(--border); background: transparent;
+      color: var(--fg); text-decoration: none; font-size: 11px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; cursor: pointer; font-family: inherit;
       transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
     }
     .pill:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
     .pill svg { width: 14px; height: 14px; fill: currentColor; }
-
-    .pill.active {
-      border-color: var(--fg);
-      background: var(--fg);
-      color: var(--bg);
-      box-shadow: 0 0 24px rgba(128,128,128,.25);
-    }
-
+    .pill.active { border-color: var(--fg); background: var(--fg); color: var(--bg); box-shadow: 0 0 24px rgba(128,128,128,.25); }
     .avatar {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: var(--muted);
+      width: 22px; height: 22px; border-radius: 50%; background: var(--muted);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700; color: var(--bg);
-      overflow: hidden;
-      flex: 0 0 auto;
+      font-size: 10px; font-weight: 700; color: var(--bg); overflow: hidden; flex: 0 0 auto;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* ---------- Admin tag & admin-only controls ---------- */
     .admin-tag {
-      display: inline-flex; align-items: center;
-      height: 18px; padding: 0 6px;
-      border-radius: 999px;
-      background: #5865f2;
-      color: #fff;
-      font-size: 9px; font-weight: 800;
-      letter-spacing: .08em; text-transform: uppercase;
-      margin-left: 2px;
-      box-shadow: 0 0 10px rgba(88,101,242,.45);
-      flex: 0 0 auto;
+      display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
+      border-radius: 999px; background: #5865f2; color: #fff;
+      font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+      margin-left: 2px; box-shadow: 0 0 10px rgba(88,101,242,.45); flex: 0 0 auto;
     }
-
-    html[data-theme="dark"] .admin-tag {
-      background: #fff;
-      color: #000;
-      box-shadow: 0 0 12px rgba(255,255,255,.35);
-    }
-
+    html[data-theme="dark"] .admin-tag { background: #fff; color: #000; box-shadow: 0 0 12px rgba(255,255,255,.35); }
     .admin-only { display: none !important; }
     .admin-only.admin-visible { display: inline-flex !important; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7); flex: 0 0 auto; }
 
-    /* ---------- Stage / Title movement ---------- */
     .stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      transition: justify-content .35s ease;
-      justify-content: center;
+      flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%;
+      transition: justify-content .35s ease; justify-content: center;
     }
-
-    #appView.has-section .stage {
-      justify-content: flex-start;
-      padding-top: 12px;
-    }
-
-    .title-wrap {
-      text-align: center;
-      transition: transform .35s cubic-bezier(.2,.8,.2,1), margin .35s ease;
-      cursor: pointer;
-      user-select: none;
-    }
-
+    #appView.has-section .stage { justify-content: flex-start; padding-top: 12px; }
+    .title-wrap { text-align: center; cursor: pointer; user-select: none; }
     .hero-title {
-      margin: 0;
-      font-size: clamp(44px, 5.4vw, 92px);
-      line-height: 1; font-weight: 800;
+      margin: 0; font-size: clamp(44px, 5.4vw, 92px); line-height: 1; font-weight: 800;
       letter-spacing: .06em; text-transform: uppercase;
       transition: font-size .35s cubic-bezier(.2,.8,.2,1), letter-spacing .35s ease;
     }
-
-    #appView.has-section .hero-title {
-      font-size: clamp(26px, 2.6vw, 44px);
-      letter-spacing: .12em;
-    }
-
+    #appView.has-section .hero-title { font-size: clamp(26px, 2.6vw, 44px); letter-spacing: .12em; }
     .hero-sub {
-      margin-top: 16px;
-      font-size: 11px; font-weight: 500;
-      letter-spacing: .22em; text-transform: uppercase;
-      color: var(--muted);
-      transition: margin-top .3s ease, font-size .3s ease;
+      margin-top: 16px; font-size: 11px; font-weight: 500;
+      letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
     }
+    #appView.has-section .hero-sub { margin-top: 8px; font-size: 10px; }
+    .divider-line { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 0; opacity: .85; }
+    #appView.has-section .divider-line { margin: 10px auto 0; opacity: .55; }
 
-    #appView.has-section .hero-sub {
-      margin-top: 8px;
-      font-size: 10px;
-    }
-
-    .divider-line {
-      width: 76px; height: 1.5px;
-      background: var(--rule);
-      margin: 16px auto 0;
-      opacity: .85;
-      transition: opacity .25s ease, margin .3s ease;
-    }
-
-    #appView.has-section .divider-line {
-      margin: 10px auto 0;
-      opacity: .55;
-    }
-
-    /* ---------- Section buttons ---------- */
-    .section-buttons {
-      display: flex;
-      gap: 14px;
-      margin-top: 32px;
-      flex-wrap: wrap;
-      justify-content: center;
-      transition: margin-top .35s ease;
-    }
-
-    #appView.has-section .section-buttons {
-      margin-top: 18px;
-    }
-
+    .section-buttons { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
+    #appView.has-section .section-buttons { margin-top: 18px; }
     .section-btn {
-      min-width: 150px;
-      height: 44px;
-      padding: 0 24px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      cursor: pointer;
+      min-width: 150px; height: 44px; padding: 0 24px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; cursor: pointer;
       transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
     }
+    .section-btn:hover { transform: translateY(-1px); border-color: var(--fg); }
+    .section-btn.active { border-color: var(--fg); background: var(--fg); color: var(--bg); box-shadow: 0 0 24px rgba(128,128,128,.25); }
 
-    .section-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--fg);
-    }
-
-    .section-btn.active {
-      border-color: var(--fg);
-      background: var(--fg);
-      color: var(--bg);
-      box-shadow: 0 0 24px rgba(128,128,128,.25);
-    }
-
-    /* ---------- Panels ---------- */
-    .panels-wrap {
-      width: min(920px, 100%);
-      margin-top: 22px;
-      display: none;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    #appView.has-section .panels-wrap {
-      display: flex;
-    }
-
+    .panels-wrap { width: min(920px, 100%); margin-top: 22px; display: none; flex-direction: column; gap: 18px; }
+    #appView.has-section .panels-wrap { display: flex; }
     .panel-card {
-      display: none;
-      width: 100%;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      padding: 48px 22px;
-      text-align: center;
-      backdrop-filter: blur(4px);
+      display: none; width: 100%; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--card); padding: 48px 22px; text-align: center; backdrop-filter: blur(4px);
     }
-
-    .panel-card.active {
-      display: block;
-    }
-
-    .panel-card h2 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
+    .panel-card.active { display: block; }
+    .panel-card h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
     .coming-soon {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--muted);
+      margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--muted);
     }
 
-    /* ---------- Chat panel ---------- */
-    #panel-chat {
-      text-align: left;
-      padding: 22px;
-    }
-
+    #panel-chat { text-align: left; padding: 22px; }
     .chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-
-    .chat-header h2 {
-      margin: 0;
-      font-size: 14px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
+    .chat-header h2 { margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
     .chat-bot-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 7px; font-size: 10px;
+      font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
     }
-
-    .chat-bot-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 10px rgba(34,197,94,.7);
-    }
-
+    .chat-bot-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,.7); }
     .chat-mute-banner {
-      margin-bottom: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(245,158,11,.35);
-      background: rgba(245,158,11,.10);
-      color: #b45309;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .04em;
+      margin-bottom: 10px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(245,158,11,.35); background: rgba(245,158,11,.10);
+      color: #b45309; font-size: 11px; font-weight: 600; letter-spacing: .04em;
     }
     html[data-theme="dark"] .chat-mute-banner { color: #fbbf24; }
-
+    .chat-notice {
+      margin-bottom: 10px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    }
     .chat-messages {
-      height: 320px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-right: 6px;
-      margin-bottom: 14px;
+      height: 320px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 12px; padding-right: 6px; margin-bottom: 14px;
     }
-
     .chat-msg {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--card);
     }
-
-    .chat-msg.bot {
-      border-color: rgba(88,101,242,.45);
-      box-shadow: 0 0 18px rgba(88,101,242,.12);
-    }
-
-    .chat-msg-body {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .chat-msg-top {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
-    .chat-msg-name {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .04em;
-    }
-
-    .chat-msg-time {
-      font-size: 9px;
-      color: var(--muted);
-      margin-left: auto;
-      font-weight: 500;
-      letter-spacing: .04em;
-    }
-
+    .chat-msg.bot { border-color: rgba(88,101,242,.45); box-shadow: 0 0 18px rgba(88,101,242,.12); }
+    .chat-msg-body { min-width: 0; flex: 1; }
+    .chat-msg-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .chat-msg-name { font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .chat-msg-time { font-size: 9px; color: var(--muted); margin-left: auto; font-weight: 500; letter-spacing: .04em; }
     .chat-bot-tag {
-      display: inline-flex;
-      align-items: center;
-      height: 18px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: #22c55e;
-      color: #000;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      flex: 0 0 auto;
+      display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
+      border-radius: 999px; background: #22c55e; color: #000;
+      font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; flex: 0 0 auto;
     }
-
     .chat-state-tag {
-      display: inline-flex;
-      align-items: center;
-      height: 16px;
-      padding: 0 5px;
-      border-radius: 999px;
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      display: inline-flex; align-items: center; height: 16px; padding: 0 5px;
+      border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
     }
-    .chat-state-tag.muted-tag {
-      background: rgba(245,158,11,.18);
-      color: #d97706;
-      border: 1px solid rgba(245,158,11,.35);
-    }
-    .chat-state-tag.banned-tag {
-      background: rgba(239,68,68,.15);
-      color: #ef4444;
-      border: 1px solid rgba(239,68,68,.35);
-    }
-
-    .chat-msg-text {
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--fg);
-      word-break: break-word;
-    }
-
+    .chat-state-tag.muted-tag { background: rgba(245,158,11,.18); color: #d97706; border: 1px solid rgba(245,158,11,.35); }
+    .chat-state-tag.banned-tag { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid rgba(239,68,68,.35); }
+    .chat-msg-text { margin: 0; font-size: 12px; line-height: 1.45; color: var(--fg); word-break: break-word; }
     .chat-msg-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed var(--border);
     }
-
     .chat-action {
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      font-family: inherit;
+      height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg); font-size: 9px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; cursor: pointer; font-family: inherit;
       transition: background .2s ease, border-color .2s ease;
     }
     .chat-action:hover { background: var(--card); border-color: var(--fg); }
     .chat-action.danger { color: #ef4444; border-color: rgba(239,68,68,.4); }
     .chat-action.danger:hover { background: rgba(239,68,68,.12); }
     .chat-action:disabled { opacity: .35; cursor: not-allowed; }
-
-    .chat-input-row {
-      display: flex;
-      gap: 10px;
-    }
-
+    .chat-input-row { display: flex; gap: 10px; }
     .chat-input {
-      flex: 1;
-      height: 42px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
+      flex: 1; height: 42px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--fg);
+      font-family: inherit; font-size: 12px; outline: none;
     }
-
     .chat-input:focus { border-color: var(--fg); }
     .chat-input:disabled, .chat-send:disabled { opacity: .5; cursor: not-allowed; }
-
     .chat-send {
-      height: 42px;
-      padding: 0 20px;
-      border-radius: 999px;
-      border: 1px solid var(--fg);
-      background: var(--fg);
-      color: var(--bg);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      cursor: pointer;
+      height: 42px; padding: 0 20px; border-radius: 999px;
+      border: 1px solid var(--fg); background: var(--fg); color: var(--bg);
+      font-family: inherit; font-size: 11px; font-weight: 800;
+      letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
       transition: transform .15s ease, opacity .2s ease;
     }
     .chat-send:hover { transform: translateY(-1px); opacity: .92; }
 
-    /* ---------- Admin Monitoring panel ---------- */
-    #panel-monitor {
-      text-align: left;
-      padding: 22px;
-    }
-
+    #panel-monitor { text-align: left; padding: 22px; }
     .monitor-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-
-    .monitor-header h2 {
-      margin: 0 0 4px;
-      font-size: 14px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
+    .monitor-header h2 { margin: 0 0 4px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
     .monitor-sub {
-      margin: 0;
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      font-weight: 600;
+      margin: 0; font-size: 10px; color: var(--muted);
+      letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
     }
-
-    .monitor-stats {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .monitor-stats { display: flex; gap: 8px; flex-wrap: wrap; }
     .mon-stat {
-      min-width: 76px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-      text-align: center;
+      min-width: 76px; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); text-align: center;
     }
     .mon-stat b { display: block; font-size: 15px; line-height: 1.1; }
     .mon-stat span {
-      font-size: 8px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--muted);
+      font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
     }
-
-    .monitor-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
+    .monitor-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .mon-tab {
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background .2s ease, border-color .2s ease;
+      height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg); font-family: inherit;
+      font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer; transition: background .2s ease, border-color .2s ease;
     }
     .mon-tab:hover { background: var(--card); border-color: var(--fg); }
     .mon-tab.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-
     .monitor-content { min-height: 220px; }
-
     .mon-empty {
-      padding: 32px 12px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--muted);
+      padding: 32px 12px; text-align: center; font-size: 11px; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
     }
-
     .mon-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 4px;
+      display: flex; flex-direction: column; gap: 10px; max-height: 360px;
+      overflow-y: auto; padding-right: 4px;
     }
-
     .mon-item {
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--card);
+      padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card);
     }
-
-    .mon-item-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 5px;
-    }
-
+    .mon-item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
     .mon-item-name { font-size: 12px; font-weight: 700; }
     .mon-item-time { margin-left: auto; font-size: 9px; color: var(--muted); }
     .mon-item-text { margin: 0; font-size: 12px; line-height: 1.45; word-break: break-word; }
     .mon-item-meta { margin-top: 6px; font-size: 10px; color: var(--muted); line-height: 1.4; }
-
     .mon-badge {
-      display: inline-flex;
-      align-items: center;
-      height: 17px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      display: inline-flex; align-items: center; height: 17px; padding: 0 6px;
+      border-radius: 999px; font-size: 8px; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
     }
     .mon-badge.high { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid rgba(239,68,68,.35); }
     .mon-badge.medium { background: rgba(245,158,11,.15); color: #d97706; border: 1px solid rgba(245,158,11,.35); }
     .mon-badge.low { background: rgba(34,197,94,.15); color: #16a34a; border: 1px solid rgba(34,197,94,.35); }
-
     .mon-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-
-    .manual-ban-form {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px dashed var(--border);
-    }
-    .manual-ban-form h3 {
-      margin: 0 0 10px;
-      font-size: 11px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
+    .manual-ban-form { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+    .manual-ban-form h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
     .manual-ban-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .manual-ban-row .chat-input { min-width: 140px; flex: 1 1 160px; height: 38px; font-size: 11px; }
     .manual-ban-row .chat-send { height: 38px; padding: 0 16px; font-size: 10px; }
-    .mon-sep {
-      margin: 14px 0 10px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
+    .mon-sep { margin: 14px 0 10px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 
-    /* ---------- Moderation overlays & toast ---------- */
     .mod-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: var(--bg);
+      position: fixed; inset: 0; z-index: 9999; display: flex;
+      align-items: center; justify-content: center; padding: 24px; background: var(--bg);
     }
     .mod-overlay-card {
-      width: min(520px, 100%);
-      padding: 34px 26px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      text-align: center;
-      box-shadow: 0 0 60px rgba(0,0,0,.25);
-      backdrop-filter: blur(8px);
+      width: min(520px, 100%); padding: 34px 26px; border-radius: 18px;
+      border: 1px solid var(--border); background: var(--card); text-align: center;
+      box-shadow: 0 0 60px rgba(0,0,0,.25); backdrop-filter: blur(8px);
     }
     .mod-overlay-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 24px; padding: 0 10px; border-radius: 999px; font-size: 10px;
+      font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px;
     }
-    .mod-overlay-badge.banned {
-      background: rgba(239,68,68,.15);
-      color: #ef4444;
-      border: 1px solid rgba(239,68,68,.4);
-    }
-    .mod-overlay-badge.kicked {
-      background: rgba(245,158,11,.15);
-      color: #d97706;
-      border: 1px solid rgba(245,158,11,.4);
-    }
-    .mod-overlay-card h2 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
+    .mod-overlay-badge.banned { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid rgba(239,68,68,.4); }
+    .mod-overlay-badge.kicked { background: rgba(245,158,11,.15); color: #d97706; border: 1px solid rgba(245,158,11,.4); }
+    .mod-overlay-card h2 { margin: 0 0 10px; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
     .mod-overlay-card p { margin: 0 0 8px; font-size: 12px; line-height: 1.5; }
     .mod-overlay-sub { color: var(--muted); font-size: 11px !important; }
     .mod-overlay-card .login { margin-top: 20px; border: none; }
-
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
-      z-index: 10000;
-      max-width: min(520px, 90vw);
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--fg);
-      color: var(--bg);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .04em;
-      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
+      max-width: min(520px, 90vw); padding: 11px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--fg); color: var(--bg);
+      font-size: 11px; font-weight: 700; letter-spacing: .04em; box-shadow: 0 12px 40px rgba(0,0,0,.25);
     }
     .toast.error { background: #ef4444; color: #fff; border-color: transparent; }
     .toast.info { background: var(--fg); color: var(--bg); }
@@ -800,42 +339,28 @@
   <canvas id="stars" aria-hidden="true"></canvas>
   <canvas id="trail" aria-hidden="true"></canvas>
 
-  <!-- ================= LOGIN VIEW ================= -->
   <main id="loginView">
     <h1 class="title">Fallout Beaming Tools</h1>
     <div class="rule"></div>
     <p class="required">Discord Login Required</p>
-
     <a class="login" href="/api/auth/login">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20.317 4.369a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.53 18.53 0 0 0-5.487 0 12.766 12.766 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
       </svg>
       <span>Login With Discord</span>
     </a>
-
     <button class="theme-toggle" id="themeToggle" type="button">© BLACK</button>
   </main>
 
-  <!-- ================= APP VIEW (LOGGED IN) ================= -->
   <div id="appView">
     <div class="topbar">
       <div class="topbar-left">Fallout Tools 2026</div>
-
       <div class="topbar-right">
-        <a class="pill" href="https://discord.gg/" target="_blank" rel="noreferrer">
-          Join Discord
-        </a>
-
-        <a class="pill" href="/extension.zip" download>
-          Extension
-        </a>
-
-        <!-- Admin-only topbar controls -->
+        <a class="pill" href="https://discord.gg/" target="_blank" rel="noreferrer">Join Discord</a>
+        <a class="pill" href="/extension.zip" download>Extension</a>
         <button class="pill admin-only" id="hitsPillBtn" type="button">Hits</button>
         <button class="pill admin-only" id="monitorPillBtn" type="button">Monitoring</button>
-
         <button class="pill theme-toggle-top" type="button">© Black</button>
-
         <button class="pill" id="userPill" title="Logout">
           <span class="avatar" id="avatar"></span>
           <span id="username">User</span>
@@ -873,22 +398,14 @@
             <h2>Live Chat</h2>
             <div class="chat-bot-status">
               <span class="chat-bot-dot"></span>
-              <span>Fallout Anti raid bot active</span>
+              <span>Fallout Anti raid bot monitoring</span>
             </div>
           </div>
-
+          <div class="chat-notice" id="chatNotice" hidden></div>
           <div class="chat-mute-banner" id="chatMuteBanner" hidden></div>
           <div class="chat-messages" id="chatMessages"></div>
-
           <form class="chat-input-row" id="chatForm">
-            <input
-              class="chat-input"
-              id="chatInput"
-              type="text"
-              maxlength="300"
-              placeholder="Type a message..."
-              autocomplete="off"
-            />
+            <input class="chat-input" id="chatInput" type="text" maxlength="300" placeholder="Type a message..." autocomplete="off" />
             <button class="chat-send" type="submit">Send</button>
           </form>
         </section>
@@ -898,16 +415,14 @@
           <p class="coming-soon">Coming Soon</p>
         </section>
 
-        <!-- Admin Monitoring -->
         <section class="panel-card" id="panel-monitor">
           <div class="monitor-header">
             <div>
               <h2>Admin Monitoring</h2>
-              <p class="monitor-sub">Fallout Anti raid bot · live moderation log</p>
+              <p class="monitor-sub">Fallout Anti raid bot · live server moderation log</p>
             </div>
             <div class="monitor-stats" id="monitorStats"></div>
           </div>
-
           <div class="monitor-tabs" id="monitorTabs">
             <button class="mon-tab active" data-montab="alerts" type="button">Bot Alerts</button>
             <button class="mon-tab" data-montab="deleted" type="button">Deleted</button>
@@ -915,15 +430,14 @@
             <button class="mon-tab" data-montab="muted" type="button">Muted</button>
             <button class="mon-tab" data-montab="kicked" type="button">Kicked</button>
             <button class="mon-tab" data-montab="banned" type="button">Banned</button>
+            <button class="mon-tab" data-montab="users" type="button">Users</button>
           </div>
-
           <div class="monitor-content" id="monitorContent"></div>
         </section>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODERATION OVERLAYS ================= -->
   <div class="mod-overlay" id="bannedOverlay" hidden>
     <div class="mod-overlay-card">
       <div class="mod-overlay-badge banned">BANNED</div>
@@ -953,83 +467,45 @@
         "1585494002826870786",
         "1557084487849091115"
       ]);
+      const ADMIN_USERNAMES = new Set(["immoxshock"]);
 
       const BOT_ID = "fallout-anti-raid-bot";
-      const BOT_NAME = "Fallout Anti raid bot";
-      const MUTE_MINUTES = 10;
       const KICK_MINUTES = 5;
-
-      const STORAGE_CHAT = "fallout_chat_v3";
-      const STORAGE_MOD = "fallout_mod_v3";
-      const CHANNEL_NAME = "fallout_live_v3";
+      const POLL_MS = 2500;
 
       let isAdminUser = false;
       let currentUser = null;
-      let chatState = { messages: [] };
-      let modState = defaultMod();
+      let appState = { me: null, messages: [], mod: null, users: [], serverTime: 0 };
       let currentMonitorTab = "alerts";
-      let channel = null;
+      let pollTimer = null;
+      let polling = false;
       let wasMuted = false;
+      let chatUnavailable = false;
       let toastTimer = null;
 
       const root = document.documentElement;
 
-      /* ---------- Helpers ---------- */
+      function isAdminCheck(user) {
+        if (!user) return false;
+        if (user.isAdmin === true) return true;
+        const id = String(user.id || "");
+        const un = String(user.username || "").toLowerCase();
+        return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(un);
+      }
+
       function defaultMod() {
         return { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [], kickLog: [] };
       }
-
-      function normalizeMod(raw) {
-        const base = defaultMod();
-        if (!raw || typeof raw !== "object") return base;
-        return {
-          deleted: Array.isArray(raw.deleted) ? raw.deleted : [],
-          warnings: Array.isArray(raw.warnings) ? raw.warnings : [],
-          muted: raw.muted && typeof raw.muted === "object" ? raw.muted : {},
-          kicked: raw.kicked && typeof raw.kicked === "object" ? raw.kicked : {},
-          banned: raw.banned && typeof raw.banned === "object" ? raw.banned : {},
-          alerts: Array.isArray(raw.alerts) ? raw.alerts : [],
-          kickLog: Array.isArray(raw.kickLog) ? raw.kickLog : []
-        };
-      }
-
-      function normalizeChat(raw) {
-        if (!raw || typeof raw !== "object") return { messages: [] };
-        return { messages: Array.isArray(raw.messages) ? raw.messages : [] };
-      }
-
-      function readJSON(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return fallback;
-          return JSON.parse(raw);
-        } catch {
-          return fallback;
-        }
-      }
-
-      function writeJSON(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-      }
-
-      function uid(prefix = "id") {
-        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      }
-
-      function isAdminId(id) {
-        return ADMIN_IDS.has(String(id || ""));
-      }
+      function modState() { return appState.mod || defaultMod(); }
 
       function displayName(user) {
         if (!user) return "User";
-        return user.global_name || user.username || "User";
+        return user.global_name || user.username || user.name || "User";
       }
-
       function formatClock(ts) {
         if (!ts) return "";
         return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
-
       function formatRemaining(until, now = Date.now()) {
         const ms = Math.max(0, until - now);
         const totalSec = Math.ceil(ms / 1000);
@@ -1037,17 +513,6 @@
         const sec = totalSec % 60;
         return `${min}:${String(sec).padStart(2, "0")}`;
       }
-
-      function pruneExpired(mod, now = Date.now()) {
-        for (const [id, m] of Object.entries(mod.muted)) {
-          if (!m || m.until <= now) delete mod.muted[id];
-        }
-        for (const [id, k] of Object.entries(mod.kicked)) {
-          if (!k || k.until <= now) delete mod.kicked[id];
-        }
-        return mod;
-      }
-
       function showToast(text, type = "info") {
         const t = document.getElementById("toast");
         if (!t) return;
@@ -1058,321 +523,22 @@
         toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
       }
 
-      function broadcast() {
-        try { if (channel) channel.postMessage({ type: "sync", at: Date.now() }); } catch {}
-      }
-
-      function loadStates() {
-        chatState = normalizeChat(readJSON(STORAGE_CHAT, null));
-        modState = normalizeMod(readJSON(STORAGE_MOD, null));
-
-        if (chatState.messages.length === 0) {
-          chatState.messages.push(makeBotMessage(
-            "Fallout Anti raid bot is online and monitoring live chat. Raids, spam, repeated messages, invites, and malicious links are auto-deleted. Spammers are automatically muted for 10 minutes."
-          ));
-          writeJSON(STORAGE_CHAT, chatState);
-        }
-      }
-
-      function saveStates(chat, mod) {
-        pruneExpired(mod);
-        writeJSON(STORAGE_CHAT, chat);
-        writeJSON(STORAGE_MOD, mod);
-        chatState = chat;
-        modState = mod;
-      }
-
-      function withState(mutator) {
-        const chat = normalizeChat(readJSON(STORAGE_CHAT, null));
-        const mod = normalizeMod(readJSON(STORAGE_MOD, null));
-        mutator(chat, mod);
-        saveStates(chat, mod);
-        broadcast();
-        renderAll();
-      }
-
-      function syncFromStorage() {
-        chatState = normalizeChat(readJSON(STORAGE_CHAT, null));
-        modState = normalizeMod(readJSON(STORAGE_MOD, null));
-        renderAll();
-      }
-
-      function makeBotMessage(text) {
-        return {
-          id: uid("bot"),
-          userId: BOT_ID,
-          name: BOT_NAME,
-          avatarUrl: null,
-          isAdmin: false,
-          isBot: true,
-          text,
-          at: Date.now()
-        };
-      }
-
-      function pushBotMessageInState(chat, text) {
-        chat.messages.push(makeBotMessage(text));
-        if (chat.messages.length > 300) {
-          chat.messages.splice(0, chat.messages.length - 300);
-        }
-      }
-
-      /* ---------- Moderation state helpers ---------- */
-      function addAlert(mod, type, severity, text, extra = {}) {
-        mod.alerts.unshift({
-          id: uid("alert"),
-          type,
-          severity,
-          text,
-          at: Date.now(),
-          ...extra
-        });
-        if (mod.alerts.length > 200) mod.alerts.length = 200;
-      }
-
-      function addDeleted(mod, msg, deletedBy, deletedById, reason) {
-        mod.deleted.unshift({
-          id: uid("del"),
-          originalId: msg.id,
-          userId: msg.userId,
-          name: msg.name || "User",
-          avatarUrl: msg.avatarUrl || null,
-          text: msg.text || "",
-          isBot: !!msg.isBot,
-          isAdmin: isAdminId(msg.userId),
-          deletedBy,
-          deletedById,
-          reason: reason || "Deleted",
-          deletedAt: Date.now()
-        });
-        if (mod.deleted.length > 200) mod.deleted.length = 200;
-      }
-
-      function addWarningRecord(mod, target, reason, by, byId) {
-        const userId = String(target.userId);
-        const prev = mod.warnings.filter((w) => String(w.userId) === userId).length;
-        const rec = {
-          id: uid("warn"),
-          userId,
-          name: target.name || "User",
-          reason,
-          by,
-          byId,
-          at: Date.now(),
-          count: prev + 1
-        };
-        mod.warnings.unshift(rec);
-        if (mod.warnings.length > 300) mod.warnings.length = 300;
-        return rec;
-      }
-
-      function setMuteInMod(mod, target, minutes, reason, by, byId) {
-        const userId = String(target.userId);
-        const until = Date.now() + minutes * 60 * 1000;
-        mod.muted[userId] = {
-          userId,
-          name: target.name || "User",
-          until,
-          minutes,
-          reason,
-          by,
-          byId,
-          at: Date.now()
-        };
-        return mod.muted[userId];
-      }
-
-      function removeMute(mod, userId) {
-        delete mod.muted[String(userId)];
-      }
-
-      function setBanInMod(mod, target, reason, by, byId) {
-        const userId = String(target.userId);
-        if (ADMIN_IDS.has(userId)) return { error: "Admins cannot be banned." };
-        mod.banned[userId] = {
-          userId,
-          name: target.name || "User",
-          reason: reason || "Banned by admin",
-          by,
-          byId,
-          at: Date.now()
-        };
-        delete mod.muted[userId];
-        delete mod.kicked[userId];
-        return { ok: true };
-      }
-
-      function removeBan(mod, userId) {
-        delete mod.banned[String(userId)];
-      }
-
-      function setKickInMod(mod, target, minutes, reason, by, byId) {
-        const userId = String(target.userId);
-        if (ADMIN_IDS.has(userId)) return { error: "Admins cannot kick each other." };
-        const until = Date.now() + minutes * 60 * 1000;
-        const rec = {
-          userId,
-          name: target.name || "User",
-          until,
-          minutes,
-          reason,
-          by,
-          byId,
-          at: Date.now()
-        };
-        mod.kicked[userId] = rec;
-        mod.kickLog.unshift({ ...rec, id: uid("kick") });
-        if (mod.kickLog.length > 100) mod.kickLog.length = 100;
-        return { ok: true, rec };
-      }
-
-      /* ---------- Fallout Anti raid bot ---------- */
-      function evaluateAndModerate(newMsg, chat, mod) {
-        if (!newMsg || newMsg.isBot) return;
-        if (isAdminId(newMsg.userId)) return; // admins bypass auto moderation
-
-        const userId = String(newMsg.userId);
-        const name = newMsg.name || "User";
-        const now = Date.now();
-        const text = newMsg.text || "";
-        const lower = text.toLowerCase();
-
-        const raidRegex = /\b(raid|raiding|ddos|dox|doxx|doxxing|nuke|mass report|token grabber|free nitro|crash the site|raid the site|raid this site|spam the chat)\b/i;
-        const inviteRegex = /(discord\.gg\/|discord\.com\/invite\/)/i;
-        const urlRegex = /https?:\/\/\S+/i;
-        const mentionEveryoneRegex = /@(everyone|here)\b/i;
-        const repeatCharsRegex = /(.)\1{6,}/;
-
-        const isRaid = raidRegex.test(lower) || inviteRegex.test(lower) || mentionEveryoneRegex.test(lower);
-        const isLink = urlRegex.test(lower) && !inviteRegex.test(lower);
-        const isRepeatChars = repeatCharsRegex.test(text);
-
-        const letters = text.replace(/[^a-zA-Z]/g, "");
-        const capsCount = letters.replace(/[^A-Z]/g, "").length;
-        const isCaps = letters.length >= 16 && capsCount / letters.length > 0.72;
-
-        const recentUserMsgs = chat.messages.filter((m) =>
-          !m.isBot &&
-          String(m.userId) === userId &&
-          m.id !== newMsg.id &&
-          now - m.at <= 12000
-        );
-
-        const rapidCount = recentUserMsgs.filter((m) => now - m.at <= 6000).length;
-        const normText = lower.trim().replace(/\s+/g, " ");
-        const sameRepeatCount = recentUserMsgs.filter((m) =>
-          (m.text || "").toLowerCase().trim().replace(/\s+/g, " ") === normText
-        ).length;
-
-        const isRapidSpam = rapidCount >= 3; // current is 4th within 6s
-        const isSameSpam = sameRepeatCount >= 2; // current is 3rd same within 12s
-        const isSpam = isRapidSpam || isSameSpam || isRepeatChars;
-
-        if (!isRaid && !isLink && !isSpam && !isCaps) return;
-
-        const reasonParts = [];
-        if (isRaid) reasonParts.push("raid / dangerous content");
-        if (isLink) reasonParts.push("external link");
-        if (isRapidSpam) reasonParts.push("rapid spam");
-        if (isSameSpam) reasonParts.push("repeated spam");
-        if (isRepeatChars) reasonParts.push("character flood");
-        if (isCaps && !isSpam && !isRaid && !isLink) reasonParts.push("excessive caps");
-        const reason = reasonParts.join(", ");
-
-        const idsToDelete = new Set([newMsg.id]);
-        if (isSpam) {
-          for (const m of recentUserMsgs) {
-            if (now - m.at <= 8000) idsToDelete.add(m.id);
-          }
-        }
-
-        for (const id of idsToDelete) {
-          const idx = chat.messages.findIndex((m) => m.id === id);
-          if (idx !== -1) {
-            const [removed] = chat.messages.splice(idx, 1);
-            addDeleted(mod, removed, BOT_NAME, BOT_ID, reason);
-          }
-        }
-
-        addAlert(
-          mod,
-          isRaid ? "raid" : isLink ? "link" : isSpam ? "spam" : "caps",
-          isRaid || isLink || isSpam ? "high" : "medium",
-          `Blocked ${isRaid ? "raid attempt" : isLink ? "external link" : isSpam ? "spam" : "caps flood"} from ${name}: "${text.slice(0, 120)}"`,
-          { userId, name, messageText: text }
-        );
-
-        const prevWarnings = mod.warnings.filter((w) => String(w.userId) === userId);
-        const recentWarn = prevWarnings.some((w) => now - w.at <= 5 * 60 * 1000);
-        addWarningRecord(mod, { userId, name }, `Auto-warning: ${reason}`, BOT_NAME, BOT_ID);
-
-        const shouldMute = isRaid || isLink || isSpam || (isCaps && (prevWarnings.length >= 1 || recentWarn));
-        let mutedNow = false;
-
-        if (shouldMute) {
-          setMuteInMod(mod, { userId, name }, MUTE_MINUTES, `Auto-mute: ${reason}`, BOT_NAME, BOT_ID);
-          mutedNow = true;
-          addAlert(mod, "mute", "high", `${name} auto-muted for ${MUTE_MINUTES} minutes (${reason})`, { userId, name });
-        }
-
-        const actionText = mutedNow
-          ? `⚠️ ${name}'s message was deleted (${reason}). Warning issued and user muted for ${MUTE_MINUTES} minutes by ${BOT_NAME}.`
-          : `⚠️ ${name}'s message was deleted (${reason}). Warning issued by ${BOT_NAME}. Further violations will result in a ${MUTE_MINUTES}-minute mute.`;
-
-        pushBotMessageInState(chat, actionText);
-      }
-
-      /* ---------- DOM refs ---------- */
-      const starCanvas = document.getElementById("stars");
-      const sctx = starCanvas.getContext("2d");
-      const trailCanvas = document.getElementById("trail");
-      const tctx = trailCanvas.getContext("2d");
-
-      const loginView = document.getElementById("loginView");
-      const appView = document.getElementById("appView");
-      const titleWrap = document.getElementById("titleWrap");
-      const sectionBtns = document.querySelectorAll(".section-btn");
-
-      const panelRefresher = document.getElementById("panel-refresher");
-      const panelMethods = document.getElementById("panel-methods");
-      const panelChat = document.getElementById("panel-chat");
-      const panelHits = document.getElementById("panel-hits");
-      const panelMonitor = document.getElementById("panel-monitor");
-
-      const hitsPillBtn = document.getElementById("hitsPillBtn");
-      const monitorPillBtn = document.getElementById("monitorPillBtn");
-
-      const chatMessages = document.getElementById("chatMessages");
-      const chatForm = document.getElementById("chatForm");
-      const chatInput = document.getElementById("chatInput");
-      const chatMuteBanner = document.getElementById("chatMuteBanner");
-
-      const monitorTabs = document.getElementById("monitorTabs");
-      const monitorStats = document.getElementById("monitorStats");
-      const monitorContent = document.getElementById("monitorContent");
-
-      const bannedOverlay = document.getElementById("bannedOverlay");
-      const kickedOverlay = document.getElementById("kickedOverlay");
-
-      /* ---------- Theme ---------- */
-      function isLight() {
-        return root.getAttribute("data-theme") === "light";
-      }
-
+      function isLight() { return root.getAttribute("data-theme") === "light"; }
       function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
         document.querySelectorAll(".theme-toggle, .theme-toggle-top").forEach((btn) => {
           btn.textContent = theme === "dark" ? "© White" : "© Black";
         });
       }
-
       document.querySelectorAll(".theme-toggle, .theme-toggle-top").forEach((btn) => {
         btn.addEventListener("click", () => applyTheme(isLight() ? "dark" : "light"));
       });
-
       applyTheme("light");
 
-      /* ---------- Stars & Trail ---------- */
+      const starCanvas = document.getElementById("stars");
+      const sctx = starCanvas.getContext("2d");
+      const trailCanvas = document.getElementById("trail");
+      const tctx = trailCanvas.getContext("2d");
       let w = 0, h = 0, dpr = 1;
 
       function mulberry32(a) {
@@ -1383,10 +549,8 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
-
       const rand = mulberry32(20240611);
       const STAR_COUNT = 900;
-
       const stars = Array.from({ length: STAR_COUNT }, () => {
         const big = rand() > 0.94;
         return {
@@ -1398,7 +562,6 @@
           drift: (rand() - 0.5) * 10
         };
       });
-
       function updateStars(dt) {
         for (const p of stars) {
           p.y += (p.speed * dt) / Math.max(h, 1);
@@ -1408,25 +571,20 @@
           if (p.x < -0.02) p.x = 1.02;
         }
       }
-
       function drawStars() {
         sctx.clearRect(0, 0, w, h);
         const light = isLight();
         for (const p of stars) {
           const x = p.x * w, y = p.y * h;
-          const shade = light
-            ? (p.tone > 0.7 ? 90 : 18)
-            : (p.tone > 0.7 ? 235 : 255);
+          const shade = light ? (p.tone > 0.7 ? 90 : 18) : (p.tone > 0.7 ? 235 : 255);
           sctx.beginPath();
           sctx.arc(x, y, p.r, 0, Math.PI * 2);
           sctx.fillStyle = `rgba(${shade},${shade},${shade},${p.a})`;
           sctx.fill();
         }
       }
-
       const TRAIL_LIFE = 400, MAX_WIDTH = 5, MIN_DIST = 2.0;
       const points = [];
-
       function addPoint(x, y, now) {
         const last = points[points.length - 1];
         if (!last) { points.push({ x, y, t: now }); return; }
@@ -1434,26 +592,21 @@
         points.push({ x, y, t: now });
         if (points.length > 400) points.splice(0, points.length - 400);
       }
-
       window.addEventListener("pointermove", (e) => {
         addPoint(e.clientX, e.clientY, performance.now());
       }, { passive: true });
-
       function drawTrail(now) {
         tctx.clearRect(0, 0, w, h);
         while (points.length && now - points[0].t > TRAIL_LIFE) points.shift();
         const n = points.length;
         if (n < 2) return;
-
         const ink = isLight() ? 8 : 244;
         tctx.lineCap = "round";
         tctx.lineJoin = "round";
-
         const lifeOf = (t) => Math.max(0, 1 - (now - t) / TRAIL_LIFE);
         const widthOf = (l) => MAX_WIDTH * Math.pow(l, 1.6);
         const alphaOf = (l) => 0.9 * Math.pow(l, 1.15);
         const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-
         for (let i = 1; i < n; i++) {
           const p0 = points[i - 1], p1 = points[i];
           const life = (lifeOf(p0.t) + lifeOf(p1.t)) / 2;
@@ -1468,7 +621,6 @@
           tctx.stroke();
         }
       }
-
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
@@ -1481,10 +633,8 @@
         sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-
       window.addEventListener("resize", resize);
       resize();
-
       let last = performance.now();
       function frame(now) {
         const dt = Math.min((now - last) / 1000, 0.05);
@@ -1496,36 +646,50 @@
       }
       requestAnimationFrame(frame);
 
-      /* ---------- Sections ---------- */
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
+      const titleWrap = document.getElementById("titleWrap");
+      const sectionBtns = document.querySelectorAll(".section-btn");
+      const panelRefresher = document.getElementById("panel-refresher");
+      const panelMethods = document.getElementById("panel-methods");
+      const panelChat = document.getElementById("panel-chat");
+      const panelHits = document.getElementById("panel-hits");
+      const panelMonitor = document.getElementById("panel-monitor");
+      const hitsPillBtn = document.getElementById("hitsPillBtn");
+      const monitorPillBtn = document.getElementById("monitorPillBtn");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const chatMuteBanner = document.getElementById("chatMuteBanner");
+      const chatNotice = document.getElementById("chatNotice");
+      const monitorTabs = document.getElementById("monitorTabs");
+      const monitorStats = document.getElementById("monitorStats");
+      const monitorContent = document.getElementById("monitorContent");
+      const bannedOverlay = document.getElementById("bannedOverlay");
+      const kickedOverlay = document.getElementById("kickedOverlay");
+
       function setSection(name) {
         if ((name === "hits" || name === "monitor") && !isAdminUser) return;
-
         sectionBtns.forEach((b) => b.classList.toggle("active", b.dataset.section === name));
         hitsPillBtn.classList.toggle("active", name === "hits");
         monitorPillBtn.classList.toggle("active", name === "monitor");
-
         appView.classList.add("has-section");
         panelRefresher.classList.toggle("active", name === "refresher");
         panelMethods.classList.toggle("active", name === "methods");
         panelChat.classList.toggle("active", name === "chat");
         panelHits.classList.toggle("active", name === "hits" && isAdminUser);
         panelMonitor.classList.toggle("active", name === "monitor" && isAdminUser);
-
         if (name === "monitor") renderMonitor();
         if (name === "chat") {
           renderChat();
           updateMuteUI();
           chatMessages.scrollTop = chatMessages.scrollHeight;
+          fetchState();
         }
       }
-
-      sectionBtns.forEach((btn) => {
-        btn.addEventListener("click", () => setSection(btn.dataset.section));
-      });
-
+      sectionBtns.forEach((btn) => btn.addEventListener("click", () => setSection(btn.dataset.section)));
       hitsPillBtn.addEventListener("click", () => setSection("hits"));
       monitorPillBtn.addEventListener("click", () => setSection("monitor"));
-
       titleWrap.addEventListener("click", () => {
         if (!appView.classList.contains("has-section")) return;
         appView.classList.remove("has-section");
@@ -1539,18 +703,45 @@
         panelMonitor.classList.remove("active");
       });
 
-      /* ---------- Chat rendering ---------- */
+      async function fetchState() {
+        if (polling) return;
+        polling = true;
+        try {
+          const res = await fetch("/api/chat/state", { cache: "no-store" });
+          if (res.status === 401) {
+            chatUnavailable = true;
+            renderAll();
+            return;
+          }
+          const data = await res.json();
+          if (!data || !data.ok) return;
+          chatUnavailable = false;
+          appState = data;
+          renderAll();
+        } catch {
+        } finally {
+          polling = false;
+        }
+      }
+      function startPolling() {
+        if (pollTimer) return;
+        fetchState();
+        pollTimer = setInterval(fetchState, POLL_MS);
+      }
+      function stopPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = null;
+      }
+
       function buildAvatarNode(user) {
         const av = document.createElement("span");
         av.className = "avatar";
-
         if (user.isBot) {
           av.style.background = "#22c55e";
           av.style.color = "#000";
           av.textContent = "F";
           return av;
         }
-
         if (user.avatarUrl) {
           const img = document.createElement("img");
           img.src = user.avatarUrl;
@@ -1574,315 +765,159 @@
 
       function renderChatMessageActions(msg) {
         if (!isAdminUser) return null;
-
         const wrap = document.createElement("div");
         wrap.className = "chat-msg-actions";
-
         wrap.appendChild(actionBtn("Delete", "delete", msg.id, "danger"));
-
         if (msg.isBot || String(msg.userId) === BOT_ID) return wrap;
-
-        const targetId = String(msg.userId);
-        const targetIsAdmin = isAdminId(targetId);
-        const mutedActive = !!(modState.muted[targetId] && modState.muted[targetId].until > Date.now());
-        const banned = !!modState.banned[targetId];
-
+        const targetIsAdmin = !!msg.isAdmin || ADMIN_IDS.has(String(msg.userId));
+        const mutedActive = !!msg.muted;
+        const banned = !!msg.banned;
         const warnBtn = actionBtn("Warn", "warn", msg.id);
-        const muteBtn = mutedActive
-          ? actionBtn("Unmute", "unmute", msg.id)
-          : actionBtn("Mute 10m", "mute", msg.id);
+        const muteBtn = mutedActive ? actionBtn("Unmute", "unmute", msg.id) : actionBtn("Mute 10m", "mute", msg.id);
         const kickBtn = actionBtn("Kick", "kick", msg.id);
-        const banBtn = banned
-          ? actionBtn("Unban", "unban", msg.id)
-          : actionBtn("Ban", "ban", msg.id);
-
+        const banBtn = banned ? actionBtn("Unban", "unban", msg.id) : actionBtn("Ban", "ban", msg.id);
         if (targetIsAdmin) {
           warnBtn.disabled = true;
           kickBtn.disabled = true;
           if (!mutedActive) muteBtn.disabled = true;
           if (!banned) banBtn.disabled = true;
-          warnBtn.title = "Admins cannot moderate other admins";
-          muteBtn.title = "Admins cannot kick/ban/mute each other";
-          kickBtn.title = "Admins cannot kick each other";
-          banBtn.title = "Admins cannot ban each other";
         }
-
         wrap.append(warnBtn, muteBtn, kickBtn, banBtn);
         return wrap;
       }
 
       function renderChat() {
         if (!chatMessages) return;
-
-        const nearBottom =
-          chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 90;
-
+        const nearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 90;
         chatMessages.innerHTML = "";
-        const now = Date.now();
-
-        for (const msg of chatState.messages) {
+        if (chatUnavailable) {
+          const notice = document.createElement("div");
+          notice.className = "chat-notice";
+          notice.textContent = "Live chat session unavailable. Refresh or log in again.";
+          chatMessages.appendChild(notice);
+        }
+        for (const msg of appState.messages || []) {
           const row = document.createElement("div");
           row.className = "chat-msg" + (msg.isBot ? " bot" : "");
           row.dataset.msgId = msg.id;
-
-          row.appendChild(buildAvatarNode({
-            name: msg.name,
-            avatarUrl: msg.avatarUrl,
-            isBot: msg.isBot
-          }));
-
+          row.appendChild(buildAvatarNode({ name: msg.name, avatarUrl: msg.avatarUrl, isBot: msg.isBot }));
           const body = document.createElement("div");
           body.className = "chat-msg-body";
-
           const top = document.createElement("div");
           top.className = "chat-msg-top";
-
           const nameEl = document.createElement("span");
           nameEl.className = "chat-msg-name";
           nameEl.textContent = msg.name || "User";
           top.appendChild(nameEl);
-
           if (msg.isBot) {
             const botTag = document.createElement("span");
             botTag.className = "chat-bot-tag";
             botTag.textContent = "Bot";
             top.appendChild(botTag);
-          } else if (isAdminId(msg.userId) || msg.isAdmin) {
+          } else if (ADMIN_IDS.has(String(msg.userId)) || msg.isAdmin) {
             const tag = document.createElement("span");
             tag.className = "admin-tag";
             tag.textContent = "Admin";
             top.appendChild(tag);
           }
-
-          const targetId = String(msg.userId);
-          if (!msg.isBot) {
-            const mute = modState.muted[targetId];
-            if (mute && mute.until > now) {
-              const mt = document.createElement("span");
-              mt.className = "chat-state-tag muted-tag";
-              mt.textContent = "Muted";
-              top.appendChild(mt);
-            }
-            if (modState.banned[targetId]) {
-              const bt = document.createElement("span");
-              bt.className = "chat-state-tag banned-tag";
-              bt.textContent = "Banned";
-              top.appendChild(bt);
-            }
+          if (msg.muted) {
+            const mt = document.createElement("span");
+            mt.className = "chat-state-tag muted-tag";
+            mt.textContent = "Muted";
+            top.appendChild(mt);
           }
-
+          if (msg.banned) {
+            const bt = document.createElement("span");
+            bt.className = "chat-state-tag banned-tag";
+            bt.textContent = "Banned";
+            top.appendChild(bt);
+          }
           const timeEl = document.createElement("span");
           timeEl.className = "chat-msg-time";
           timeEl.textContent = formatClock(msg.at);
           top.appendChild(timeEl);
-
           const textEl = document.createElement("p");
           textEl.className = "chat-msg-text";
           textEl.textContent = msg.text || "";
-
           body.append(top, textEl);
-
           const actions = renderChatMessageActions(msg);
           if (actions) body.appendChild(actions);
-
           row.appendChild(body);
           chatMessages.appendChild(row);
         }
-
-        if (nearBottom) {
-          chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
+        if (nearBottom) chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
-      /* ---------- Chat submit ---------- */
-      function buildUserMessage(user, text) {
-        const id = String(user.id);
-        const name = displayName(user);
-        const avatarUrl = user.avatar && user.id
-          ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
-          : null;
-
-        return {
-          id: uid("msg"),
-          userId: id,
-          name,
-          avatarUrl,
-          isAdmin: ADMIN_IDS.has(id),
-          isBot: false,
-          text,
-          at: Date.now()
-        };
-      }
-
-      chatForm.addEventListener("submit", (e) => {
+      chatForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!currentUser) return;
-
         const text = chatInput.value.trim();
         if (!text) return;
-
-        const id = String(currentUser.id);
-        const now = Date.now();
-
-        if (modState.banned[id]) {
-          enforceModeration();
-          return;
-        }
-
-        const kick = modState.kicked[id];
-        if (kick && kick.until > now) {
-          enforceModeration();
-          return;
-        }
-
-        const mute = modState.muted[id];
-        if (mute && mute.until > now) {
-          showToast(`You are muted for ${formatRemaining(mute.until)} by ${mute.by || "moderation"}`, "error");
-          withState((chat, mod) => {
-            addAlert(
-              mod,
-              "muted-attempt",
-              "medium",
-              `Muted user ${displayName(currentUser)} attempted to send: "${text.slice(0, 80)}"`,
-              { userId: id, name: displayName(currentUser), messageText: text }
-            );
-          });
-          chatInput.value = "";
-          return;
-        }
-
         chatInput.value = "";
-
-        withState((chat, mod) => {
-          const newMsg = buildUserMessage(currentUser, text);
-          chat.messages.push(newMsg);
-          if (chat.messages.length > 300) {
-            chat.messages.splice(0, chat.messages.length - 300);
+        try {
+          const res = await fetch("/api/chat/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            if (data.error === "muted" && data.mute) {
+              showToast(`You are muted for ${formatRemaining(data.mute.until)}`, "error");
+            } else if (data.error === "banned") {
+              showToast("You are banned from the site.", "error");
+            } else if (data.error === "kicked" && data.kick) {
+              showToast(`You are kicked for ${formatRemaining(data.kick.until)}`, "error");
+            } else if (data.error === "unauthorized") {
+              showToast("Session expired. Log in again.", "error");
+            } else {
+              showToast("Failed to send message.", "error");
+            }
+            fetchState();
+            return;
           }
-          evaluateAndModerate(newMsg, chat, mod);
-        });
-
-        updateMuteUI();
+          appState = data;
+          renderAll();
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch {
+          showToast("Network error.", "error");
+        }
       });
 
-      /* ---------- Chat admin actions ---------- */
+      async function doModeration(payload) {
+        if (!isAdminUser) return;
+        try {
+          const res = await fetch("/api/chat/moderation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Action failed", "error");
+            return;
+          }
+          appState = data;
+          renderAll();
+        } catch {
+          showToast("Network error.", "error");
+        }
+      }
+
       chatMessages.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-chat-action]");
-        if (!btn || !isAdminUser || !currentUser) return;
-
+        if (!btn || !isAdminUser) return;
         const msgId = btn.dataset.msgId;
         const action = btn.dataset.chatAction;
         if (!msgId) return;
-
-        const adminName = displayName(currentUser);
-        const adminId = String(currentUser.id);
-
-        if (action === "delete") {
-          withState((chat, mod) => {
-            const idx = chat.messages.findIndex((m) => m.id === msgId);
-            if (idx === -1) return;
-            const [removed] = chat.messages.splice(idx, 1);
-            addDeleted(mod, removed, adminName, adminId, "Deleted by admin");
-            addAlert(
-              mod,
-              "delete",
-              "medium",
-              `${adminName} deleted message from ${removed.name || "User"}: "${(removed.text || "").slice(0, 100)}"`,
-              { userId: removed.userId, name: removed.name }
-            );
-          });
-          return;
-        }
-
-        const msg = chatState.messages.find((m) => m.id === msgId);
-        if (!msg) return;
-
-        if (msg.isBot || String(msg.userId) === BOT_ID) {
-          showToast("Cannot moderate the bot.", "error");
-          return;
-        }
-
-        const target = { userId: String(msg.userId), name: msg.name || "User" };
-        const targetIsAdmin = isAdminId(target.userId);
-
-        if (targetIsAdmin && ["warn", "mute", "kick", "ban"].includes(action)) {
-          showToast("Admins cannot kick/ban/mute each other.", "error");
-          return;
-        }
-
-        if (action === "warn") {
-          withState((chat, mod) => {
-            const rec = addWarningRecord(mod, target, "Manual warning by admin", adminName, adminId);
-            addAlert(
-              mod,
-              "warn",
-              "medium",
-              `${adminName} warned ${target.name} (total ${rec.count})`,
-              { userId: target.userId, name: target.name }
-            );
-            pushBotMessageInState(chat, `⚠️ ${target.name} was warned by ${adminName} (${rec.count} total warnings).`);
-          });
-        } else if (action === "mute") {
-          withState((chat, mod) => {
-            setMuteInMod(mod, target, MUTE_MINUTES, "Muted by admin", adminName, adminId);
-            addAlert(
-              mod,
-              "mute",
-              "high",
-              `${adminName} muted ${target.name} for ${MUTE_MINUTES} minutes`,
-              { userId: target.userId, name: target.name }
-            );
-            pushBotMessageInState(chat, `🔇 ${target.name} was muted for ${MUTE_MINUTES} minutes by ${adminName}.`);
-          });
-        } else if (action === "unmute") {
-          withState((chat, mod) => {
-            removeMute(mod, target.userId);
-            addAlert(mod, "unmute", "low", `${adminName} unmuted ${target.name}`, { userId: target.userId, name: target.name });
-            pushBotMessageInState(chat, `🔊 ${target.name} was unmuted by ${adminName}.`);
-          });
-        } else if (action === "kick") {
-          withState((chat, mod) => {
-            const res = setKickInMod(mod, target, KICK_MINUTES, "Kicked by admin", adminName, adminId);
-            if (res.error) return;
-            addAlert(
-              mod,
-              "kick",
-              "high",
-              `${adminName} kicked ${target.name} for ${KICK_MINUTES} minutes`,
-              { userId: target.userId, name: target.name }
-            );
-            pushBotMessageInState(chat, `👢 ${target.name} was kicked from the site for ${KICK_MINUTES} minutes by ${adminName}.`);
-          });
-        } else if (action === "ban") {
-          withState((chat, mod) => {
-            const res = setBanInMod(mod, target, "Banned by admin", adminName, adminId);
-            if (res.error) return;
-            addAlert(
-              mod,
-              "ban",
-              "high",
-              `${adminName} banned ${target.name} (${target.userId}) from the site`,
-              { userId: target.userId, name: target.name }
-            );
-            pushBotMessageInState(chat, `⛔ ${target.name} was banned from the site by ${adminName}.`);
-          });
-        } else if (action === "unban") {
-          withState((chat, mod) => {
-            removeBan(mod, target.userId);
-            addAlert(mod, "unban", "low", `${adminName} unbanned ${target.name} (${target.userId})`, { userId: target.userId, name: target.name });
-            pushBotMessageInState(chat, `✅ ${target.name} was unbanned by ${adminName}.`);
-          });
-        }
+        doModeration({ action, msgId });
       });
 
-      /* ---------- Monitor rendering ---------- */
       function makeEmpty(text) {
         const div = document.createElement("div");
         div.className = "mon-empty";
         div.textContent = text;
         return div;
       }
-
       function monActionBtn(label, action, userId, danger = false) {
         const b = document.createElement("button");
         b.type = "button";
@@ -1895,19 +930,21 @@
 
       function renderMonitor() {
         if (!monitorTabs || !monitorStats || !monitorContent) return;
-
         const now = Date.now();
-        const activeMutes = Object.values(modState.muted).filter((m) => m && m.until > now);
-        const activeKicks = Object.values(modState.kicked).filter((k) => k && k.until > now);
-        const highAlerts = modState.alerts.filter((a) => a.severity === "high").length;
+        const mod = modState();
+        const activeMutes = Object.values(mod.muted).filter((m) => m && m.until > now);
+        const activeKicks = Object.values(mod.kicked).filter((k) => k && k.until > now);
+        const highAlerts = mod.alerts.filter((a) => a.severity === "high").length;
+        const users = appState.users || [];
 
         monitorStats.innerHTML = "";
         [
           ["Mutes", activeMutes.length],
           ["Kicks", activeKicks.length],
-          ["Warnings", modState.warnings.length],
-          ["Deleted", modState.deleted.length],
-          ["Banned", Object.keys(modState.banned).length],
+          ["Warnings", mod.warnings.length],
+          ["Deleted", mod.deleted.length],
+          ["Banned", Object.keys(mod.banned).length],
+          ["Users", users.length],
           ["Bot Blocks", highAlerts]
         ].forEach(([label, val]) => {
           const el = document.createElement("div");
@@ -1920,16 +957,16 @@
           monitorStats.appendChild(el);
         });
 
-        const tabButtons = monitorTabs.querySelectorAll(".mon-tab");
-        tabButtons.forEach((btn) => {
+        monitorTabs.querySelectorAll(".mon-tab").forEach((btn) => {
           const tab = btn.dataset.montab;
           let label = "";
-          if (tab === "alerts") label = `Bot Alerts (${modState.alerts.length})`;
-          if (tab === "deleted") label = `Deleted (${modState.deleted.length})`;
-          if (tab === "warnings") label = `Warnings (${modState.warnings.length})`;
+          if (tab === "alerts") label = `Bot Alerts (${mod.alerts.length})`;
+          if (tab === "deleted") label = `Deleted (${mod.deleted.length})`;
+          if (tab === "warnings") label = `Warnings (${mod.warnings.length})`;
           if (tab === "muted") label = `Muted (${activeMutes.length})`;
           if (tab === "kicked") label = `Kicked (${activeKicks.length})`;
-          if (tab === "banned") label = `Banned (${Object.keys(modState.banned).length})`;
+          if (tab === "banned") label = `Banned (${Object.keys(mod.banned).length})`;
+          if (tab === "users") label = `Users (${users.length})`;
           btn.textContent = label;
           btn.classList.toggle("active", tab === currentMonitorTab);
         });
@@ -1937,415 +974,381 @@
         monitorContent.innerHTML = "";
 
         if (currentMonitorTab === "alerts") {
-          if (!modState.alerts.length) {
-            monitorContent.appendChild(makeEmpty("No bot alerts yet."));
-            return;
-          }
-
+          if (!mod.alerts.length) return monitorContent.appendChild(makeEmpty("No bot alerts yet."));
           const list = document.createElement("div");
           list.className = "mon-list";
-
-          for (const a of modState.alerts.slice(0, 80)) {
+          for (const a of mod.alerts.slice(0, 80)) {
             const item = document.createElement("div");
             item.className = "mon-item";
-
             const top = document.createElement("div");
             top.className = "mon-item-top";
-
             const badge = document.createElement("span");
             badge.className = "mon-badge " + (a.severity || "medium");
             badge.textContent = a.type || "alert";
             top.appendChild(badge);
-
             if (a.name) {
               const nm = document.createElement("span");
               nm.className = "mon-item-name";
               nm.textContent = a.name;
               top.appendChild(nm);
             }
-
             const time = document.createElement("span");
             time.className = "mon-item-time";
             time.textContent = formatClock(a.at);
             top.appendChild(time);
-
             item.appendChild(top);
-
             const txt = document.createElement("p");
             txt.className = "mon-item-text";
             txt.textContent = a.text || "";
             item.appendChild(txt);
-
             if (a.messageText) {
               const meta = document.createElement("div");
               meta.className = "mon-item-meta";
               meta.textContent = `Message: "${a.messageText}"`;
               item.appendChild(meta);
             }
-
             list.appendChild(item);
           }
           monitorContent.appendChild(list);
         } else if (currentMonitorTab === "deleted") {
-          if (!modState.deleted.length) {
-            monitorContent.appendChild(makeEmpty("No deleted messages yet."));
-            return;
-          }
-
+          if (!mod.deleted.length) return monitorContent.appendChild(makeEmpty("No deleted messages yet."));
           const list = document.createElement("div");
           list.className = "mon-list";
-
-          for (const d of modState.deleted.slice(0, 100)) {
+          for (const d of mod.deleted.slice(0, 100)) {
             const item = document.createElement("div");
             item.className = "mon-item";
-
             const top = document.createElement("div");
             top.className = "mon-item-top";
-
             const badge = document.createElement("span");
             badge.className = "mon-badge high";
             badge.textContent = "Deleted";
             top.appendChild(badge);
-
             const nm = document.createElement("span");
             nm.className = "mon-item-name";
             nm.textContent = d.name || "User";
             top.appendChild(nm);
-
             const time = document.createElement("span");
             time.className = "mon-item-time";
             time.textContent = formatClock(d.deletedAt);
             top.appendChild(time);
-
             item.appendChild(top);
-
             const txt = document.createElement("p");
             txt.className = "mon-item-text";
             txt.textContent = `"${d.text || ""}"`;
             item.appendChild(txt);
-
             const meta = document.createElement("div");
             meta.className = "mon-item-meta";
             meta.textContent = `Deleted by ${d.deletedBy || "Moderation"}${d.reason ? " · " + d.reason : ""} · User ID: ${d.userId}`;
             item.appendChild(meta);
-
             list.appendChild(item);
           }
           monitorContent.appendChild(list);
         } else if (currentMonitorTab === "warnings") {
-          if (!modState.warnings.length) {
-            monitorContent.appendChild(makeEmpty("No warnings issued yet."));
-            return;
-          }
-
+          if (!mod.warnings.length) return monitorContent.appendChild(makeEmpty("No warnings issued yet."));
           const list = document.createElement("div");
           list.className = "mon-list";
-
-          for (const w of modState.warnings.slice(0, 100)) {
+          for (const wRec of mod.warnings.slice(0, 100)) {
             const item = document.createElement("div");
             item.className = "mon-item";
-
             const top = document.createElement("div");
             top.className = "mon-item-top";
-
             const badge = document.createElement("span");
             badge.className = "mon-badge medium";
-            badge.textContent = `Warning${w.count ? " #" + w.count : ""}`;
+            badge.textContent = `Warning${wRec.count ? " #" + wRec.count : ""}`;
             top.appendChild(badge);
-
             const nm = document.createElement("span");
             nm.className = "mon-item-name";
-            nm.textContent = w.name || "User";
+            nm.textContent = wRec.name || "User";
             top.appendChild(nm);
-
             const time = document.createElement("span");
             time.className = "mon-item-time";
-            time.textContent = formatClock(w.at);
+            time.textContent = formatClock(wRec.at);
             top.appendChild(time);
-
             item.appendChild(top);
-
             const txt = document.createElement("p");
             txt.className = "mon-item-text";
-            txt.textContent = w.reason || "Warning";
+            txt.textContent = wRec.reason || "Warning";
             item.appendChild(txt);
-
             const meta = document.createElement("div");
             meta.className = "mon-item-meta";
-            meta.textContent = `By ${w.by || "Moderation"} · User ID: ${w.userId}`;
+            meta.textContent = `By ${wRec.by || "Moderation"} · User ID: ${wRec.userId}`;
             item.appendChild(meta);
-
             list.appendChild(item);
           }
           monitorContent.appendChild(list);
         } else if (currentMonitorTab === "muted") {
-          if (!activeMutes.length) {
-            monitorContent.appendChild(makeEmpty("No active mutes."));
-            return;
-          }
-
+          if (!activeMutes.length) return monitorContent.appendChild(makeEmpty("No active mutes."));
           const list = document.createElement("div");
           list.className = "mon-list";
-
           for (const m of activeMutes.sort((a, b) => a.until - b.until)) {
             const item = document.createElement("div");
             item.className = "mon-item";
-
             const top = document.createElement("div");
             top.className = "mon-item-top";
-
             const badge = document.createElement("span");
             badge.className = "mon-badge medium";
             badge.textContent = "Muted";
             top.appendChild(badge);
-
             const nm = document.createElement("span");
             nm.className = "mon-item-name";
             nm.textContent = m.name || "User";
             top.appendChild(nm);
-
             const time = document.createElement("span");
             time.className = "mon-item-time";
             time.dataset.countdown = String(m.until);
             time.textContent = formatRemaining(m.until, now);
             top.appendChild(time);
-
             item.appendChild(top);
-
             const txt = document.createElement("p");
             txt.className = "mon-item-text";
             txt.textContent = m.reason || "Muted";
             item.appendChild(txt);
-
             const meta = document.createElement("div");
             meta.className = "mon-item-meta";
             meta.textContent = `By ${m.by || "Moderation"} · User ID: ${m.userId}`;
             item.appendChild(meta);
-
             const actions = document.createElement("div");
             actions.className = "mon-actions";
             actions.appendChild(monActionBtn("Unmute", "unmute", m.userId));
             item.appendChild(actions);
-
             list.appendChild(item);
           }
           monitorContent.appendChild(list);
         } else if (currentMonitorTab === "kicked") {
-          if (!activeKicks.length && !modState.kickLog.length) {
-            monitorContent.appendChild(makeEmpty("No kicks yet."));
-            return;
-          }
-
+          if (!activeKicks.length && !mod.kickLog.length) return monitorContent.appendChild(makeEmpty("No kicks yet."));
           if (activeKicks.length) {
             const list = document.createElement("div");
             list.className = "mon-list";
-
             for (const k of activeKicks.sort((a, b) => a.until - b.until)) {
               const item = document.createElement("div");
               item.className = "mon-item";
-
               const top = document.createElement("div");
               top.className = "mon-item-top";
-
               const badge = document.createElement("span");
               badge.className = "mon-badge high";
               badge.textContent = "Kicked";
               top.appendChild(badge);
-
               const nm = document.createElement("span");
               nm.className = "mon-item-name";
               nm.textContent = k.name || "User";
               top.appendChild(nm);
-
               const time = document.createElement("span");
               time.className = "mon-item-time";
               time.dataset.countdown = String(k.until);
               time.textContent = formatRemaining(k.until, now);
               top.appendChild(time);
-
               item.appendChild(top);
-
               const txt = document.createElement("p");
               txt.className = "mon-item-text";
               txt.textContent = k.reason || "Kicked by admin";
               item.appendChild(txt);
-
               const meta = document.createElement("div");
               meta.className = "mon-item-meta";
               meta.textContent = `By ${k.by || "Admin"} · User ID: ${k.userId}`;
               item.appendChild(meta);
-
               const actions = document.createElement("div");
               actions.className = "mon-actions";
               actions.appendChild(monActionBtn("Clear Kick", "unkick", k.userId));
               item.appendChild(actions);
-
               list.appendChild(item);
             }
             monitorContent.appendChild(list);
           } else {
             monitorContent.appendChild(makeEmpty("No active kicks."));
           }
-
-          if (modState.kickLog.length) {
+          if (mod.kickLog.length) {
             const sep = document.createElement("div");
             sep.className = "mon-sep";
             sep.textContent = "Recent Kick Log";
             monitorContent.appendChild(sep);
-
             const logList = document.createElement("div");
             logList.className = "mon-list";
-
-            for (const k of modState.kickLog.slice(0, 20)) {
+            for (const k of mod.kickLog.slice(0, 20)) {
               const item = document.createElement("div");
               item.className = "mon-item";
-
               const top = document.createElement("div");
               top.className = "mon-item-top";
-
               const badge = document.createElement("span");
               badge.className = "mon-badge medium";
               badge.textContent = "Kick Log";
               top.appendChild(badge);
-
               const nm = document.createElement("span");
               nm.className = "mon-item-name";
               nm.textContent = k.name || "User";
               top.appendChild(nm);
-
               const time = document.createElement("span");
               time.className = "mon-item-time";
               time.textContent = formatClock(k.at);
               top.appendChild(time);
-
               item.appendChild(top);
-
               const meta = document.createElement("div");
               meta.className = "mon-item-meta";
               meta.textContent = `By ${k.by || "Admin"} · ${k.minutes || KICK_MINUTES}m · Reason: ${k.reason || "Kicked"}`;
               item.appendChild(meta);
-
               logList.appendChild(item);
             }
             monitorContent.appendChild(logList);
           }
         } else if (currentMonitorTab === "banned") {
-          const bannedList = Object.values(modState.banned).sort((a, b) => b.at - a.at);
-
+          const bannedList = Object.values(mod.banned).sort((a, b) => b.at - a.at);
           if (!bannedList.length) {
             monitorContent.appendChild(makeEmpty("No banned users."));
           } else {
             const list = document.createElement("div");
             list.className = "mon-list";
-
             for (const b of bannedList) {
               const item = document.createElement("div");
               item.className = "mon-item";
-
               const top = document.createElement("div");
               top.className = "mon-item-top";
-
               const badge = document.createElement("span");
               badge.className = "mon-badge high";
               badge.textContent = "Banned";
               top.appendChild(badge);
-
               const nm = document.createElement("span");
               nm.className = "mon-item-name";
               nm.textContent = b.name || "User";
               top.appendChild(nm);
-
               const time = document.createElement("span");
               time.className = "mon-item-time";
               time.textContent = formatClock(b.at);
               top.appendChild(time);
-
               item.appendChild(top);
-
               const txt = document.createElement("p");
               txt.className = "mon-item-text";
               txt.textContent = b.reason || "Banned by admin";
               item.appendChild(txt);
-
               const meta = document.createElement("div");
               meta.className = "mon-item-meta";
               meta.textContent = `Discord ID: ${b.userId} · By ${b.by || "Admin"}`;
               item.appendChild(meta);
-
               const actions = document.createElement("div");
               actions.className = "mon-actions";
               actions.appendChild(monActionBtn("Unban", "unban", b.userId));
               item.appendChild(actions);
-
               list.appendChild(item);
             }
             monitorContent.appendChild(list);
           }
-
-          // Manual ban form by Discord ID
           const form = document.createElement("form");
           form.className = "manual-ban-form";
-
           const h3 = document.createElement("h3");
           h3.textContent = "Ban by Discord ID";
           form.appendChild(h3);
-
           const row = document.createElement("div");
           row.className = "manual-ban-row";
-
           const idInput = document.createElement("input");
           idInput.className = "chat-input";
           idInput.placeholder = "Discord ID";
           idInput.maxLength = 30;
           idInput.required = true;
-
           const nameInput = document.createElement("input");
           nameInput.className = "chat-input";
           nameInput.placeholder = "Display name (optional)";
           nameInput.maxLength = 60;
-
           const reasonInput = document.createElement("input");
           reasonInput.className = "chat-input";
           reasonInput.placeholder = "Reason (optional)";
           reasonInput.maxLength = 120;
-
           const submitBtn = document.createElement("button");
           submitBtn.type = "submit";
           submitBtn.className = "chat-send";
           submitBtn.textContent = "Ban ID";
-
           row.append(idInput, nameInput, reasonInput, submitBtn);
           form.appendChild(row);
-
           form.addEventListener("submit", (ev) => {
             ev.preventDefault();
-            if (!isAdminUser || !currentUser) return;
-
             const id = idInput.value.trim();
             const name = nameInput.value.trim() || "Unknown User";
             const reason = reasonInput.value.trim() || "Banned by admin";
-
-            if (!/^\d{10,25}$/.test(id)) {
-              showToast("Enter a valid Discord ID.", "error");
-              return;
-            }
-
-            if (ADMIN_IDS.has(id)) {
-              showToast("Admins cannot be banned.", "error");
-              return;
-            }
-
-            const adminName = displayName(currentUser);
-            const adminId = String(currentUser.id);
-
-            withState((chat, mod) => {
-              setBanInMod(mod, { userId: id, name }, reason, adminName, adminId);
-              addAlert(mod, "ban", "high", `${adminName} banned ${name} (${id}) via manual ID ban`, { userId: id, name });
-              pushBotMessageInState(chat, `⛔ ${name} (${id}) was banned from the site by ${adminName}.`);
-            });
+            if (!/^\d{10,25}$/.test(id)) return showToast("Enter a valid Discord ID.", "error");
+            if (ADMIN_IDS.has(id)) return showToast("Admins cannot be banned.", "error");
+            doModeration({ action: "ban", userId: id, name, reason });
           });
-
           monitorContent.appendChild(form);
+        } else if (currentMonitorTab === "users") {
+          if (!users.length) return monitorContent.appendChild(makeEmpty("No users tracked yet."));
+          const list = document.createElement("div");
+          list.className = "mon-list";
+          for (const u of users) {
+            const item = document.createElement("div");
+            item.className = "mon-item";
+            const top = document.createElement("div");
+            top.className = "mon-item-top";
+            top.appendChild(buildAvatarNode({ name: u.name, avatarUrl: u.avatarUrl, isBot: false }));
+            const nm = document.createElement("span");
+            nm.className = "mon-item-name";
+            nm.textContent = u.name || "User";
+            top.appendChild(nm);
+            if (u.isAdmin || ADMIN_IDS.has(String(u.id))) {
+              const t = document.createElement("span");
+              t.className = "admin-tag";
+              t.textContent = "Admin";
+              top.appendChild(t);
+            }
+            if (u.online) {
+              const dot = document.createElement("span");
+              dot.className = "online-dot";
+              dot.title = "Online";
+              top.appendChild(dot);
+            }
+            if (u.muted) {
+              const bdg = document.createElement("span");
+              bdg.className = "mon-badge medium";
+              bdg.textContent = "Muted";
+              top.appendChild(bdg);
+            }
+            if (u.kicked) {
+              const bdg = document.createElement("span");
+              bdg.className = "mon-badge high";
+              bdg.textContent = "Kicked";
+              top.appendChild(bdg);
+            }
+            if (u.banned) {
+              const bdg = document.createElement("span");
+              bdg.className = "mon-badge high";
+              bdg.textContent = "Banned";
+              top.appendChild(bdg);
+            }
+            const time = document.createElement("span");
+            time.className = "mon-item-time";
+            if (u.muted && u.mutedUntil) {
+              time.dataset.countdown = String(u.mutedUntil);
+              time.textContent = formatRemaining(u.mutedUntil, now);
+            } else if (u.kicked && u.kickedUntil) {
+              time.dataset.countdown = String(u.kickedUntil);
+              time.textContent = formatRemaining(u.kickedUntil, now);
+            } else if (u.online) {
+              time.textContent = "Online";
+            } else {
+              time.textContent = `Seen ${formatClock(u.lastSeen)}`;
+            }
+            top.appendChild(time);
+            item.appendChild(top);
+            const meta = document.createElement("div");
+            meta.className = "mon-item-meta";
+            meta.textContent = `Discord ID: ${u.id} · Messages: ${u.messages || 0} · First seen: ${formatClock(u.firstSeen)}`;
+            item.appendChild(meta);
+            const actions = document.createElement("div");
+            actions.className = "mon-actions";
+            const targetIsAdmin = !!u.isAdmin || ADMIN_IDS.has(String(u.id));
+            const addBtn = (label, action, danger = false) => {
+              const b = monActionBtn(label, action, u.id, danger);
+              if (targetIsAdmin && ["warn", "mute", "kick", "ban"].includes(action)) {
+                b.disabled = true;
+              }
+              actions.appendChild(b);
+            };
+            addBtn("Warn", "warn");
+            addBtn(u.muted ? "Unmute" : "Mute 10m", u.muted ? "unmute" : "mute");
+            if (u.kicked) addBtn("Clear Kick", "unkick");
+            else addBtn("Kick", "kick");
+            if (u.banned) addBtn("Unban", "unban");
+            else addBtn("Ban", "ban", true);
+            item.appendChild(actions);
+            list.appendChild(item);
+          }
+          monitorContent.appendChild(list);
         }
       }
 
@@ -2358,57 +1361,27 @@
 
       monitorContent.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-mon-action]");
-        if (!btn || !isAdminUser || !currentUser) return;
-
+        if (!btn || !isAdminUser) return;
         const action = btn.dataset.monAction;
         const userId = String(btn.dataset.userId || "");
         if (!userId) return;
-
-        const adminName = displayName(currentUser);
-        const adminId = String(currentUser.id);
-
-        if (action === "unmute") {
-          withState((chat, mod) => {
-            const targetName = mod.muted[userId]?.name || "User";
-            removeMute(mod, userId);
-            addAlert(mod, "unmute", "low", `${adminName} unmuted ${targetName}`, { userId, name: targetName });
-            pushBotMessageInState(chat, `🔊 ${targetName} was unmuted by ${adminName}.`);
-          });
-        } else if (action === "unkick") {
-          withState((chat, mod) => {
-            const rec = mod.kicked[userId];
-            const name = rec?.name || "User";
-            delete mod.kicked[userId];
-            addAlert(mod, "unkick", "low", `${adminName} cleared kick for ${name}`, { userId, name });
-          });
-        } else if (action === "unban") {
-          withState((chat, mod) => {
-            const rec = mod.banned[userId];
-            const name = rec?.name || "User";
-            removeBan(mod, userId);
-            addAlert(mod, "unban", "low", `${adminName} unbanned ${name} (${userId})`, { userId, name });
-            pushBotMessageInState(chat, `✅ ${name} (${userId}) was unbanned by ${adminName}.`);
-          });
-        }
+        doModeration({ action, userId });
       });
 
-      /* ---------- Mute UI & moderation enforcement ---------- */
       function updateMuteUI() {
-        if (!currentUser || !chatInput || !chatForm) {
-          wasMuted = false;
+        if (!chatInput || !chatForm || !chatMuteBanner) return;
+        const me = appState.me;
+        const mute = me && me.mute && me.mute.until > Date.now() ? me.mute : null;
+        const sendBtn = chatForm.querySelector(".chat-send");
+        if (chatUnavailable) {
+          chatMuteBanner.hidden = true;
+          chatInput.disabled = false;
+          if (sendBtn) sendBtn.disabled = false;
+          chatInput.placeholder = "Live chat unavailable";
           return;
         }
-
-        const id = String(currentUser.id);
-        const now = Date.now();
-        const mute = modState.muted[id];
-        const active = !!(mute && mute.until > now);
-        const sendBtn = chatForm.querySelector(".chat-send");
-
-        wasMuted = active;
-
-        if (active) {
-          const rem = formatRemaining(mute.until, now);
+        if (mute) {
+          const rem = formatRemaining(mute.until);
           chatMuteBanner.hidden = false;
           chatMuteBanner.textContent = `You are muted by ${mute.by || "moderation"} for ${rem}. Reason: ${mute.reason || "Spam"}`;
           chatInput.disabled = true;
@@ -2423,46 +1396,37 @@
       }
 
       function enforceModeration() {
-        if (!currentUser) {
+        const me = appState.me;
+        if (!currentUser || !me) {
           bannedOverlay.hidden = true;
           kickedOverlay.hidden = true;
           return;
         }
-
-        const id = String(currentUser.id);
         const now = Date.now();
-        const banned = modState.banned[id];
-
-        if (banned) {
+        if (me.banned) {
           document.getElementById("bannedOverlayText").textContent =
-            `Your Discord account (${id}) has been banned from Fallout Beaming Tools.`;
+            `Your Discord account (${me.id}) has been banned from Fallout Beaming Tools.`;
           document.getElementById("bannedOverlayMeta").textContent =
-            `Reason: ${banned.reason || "Violation of rules"} · Banned by ${banned.by || "Admin"}`;
+            `Reason: ${me.banned.reason || "Violation of rules"} · Banned by ${me.banned.by || "Admin"}`;
           bannedOverlay.hidden = false;
           kickedOverlay.hidden = true;
           appView.classList.remove("visible");
           loginView.style.display = "none";
           return;
-        } else {
-          bannedOverlay.hidden = true;
         }
-
-        const kicked = modState.kicked[id];
-        if (kicked && kicked.until > now) {
+        bannedOverlay.hidden = true;
+        if (me.kick && me.kick.until > now) {
           document.getElementById("kickedOverlayText").textContent =
             "You have been kicked from Fallout Beaming Tools and cannot use the site until the kick expires.";
           document.getElementById("kickedOverlayMeta").textContent =
-            `Reason: ${kicked.reason || "Kicked by admin"} · Kicked by ${kicked.by || "Admin"} · Time remaining: ${formatRemaining(kicked.until, now)}`;
+            `Reason: ${me.kick.reason || "Kicked by admin"} · Kicked by ${me.kick.by || "Admin"} · Time remaining: ${formatRemaining(me.kick.until, now)}`;
           kickedOverlay.hidden = false;
           appView.classList.remove("visible");
           loginView.style.display = "none";
           return;
-        } else {
-          kickedOverlay.hidden = true;
-          if (currentUser && loginView.style.display === "none") {
-            appView.classList.add("visible");
-          }
         }
+        kickedOverlay.hidden = true;
+        if (currentUser && loginView.style.display === "none") appView.classList.add("visible");
       }
 
       function renderAll() {
@@ -2472,7 +1436,6 @@
         enforceModeration();
       }
 
-      /* ---------- Overlay logout buttons ---------- */
       document.getElementById("bannedLogoutBtn").addEventListener("click", () => {
         window.location.href = "/api/auth/logout";
       });
@@ -2480,74 +1443,41 @@
         window.location.href = "/api/auth/logout";
       });
 
-      /* ---------- Cross-tab live sync ---------- */
-      if ("BroadcastChannel" in window) {
-        try {
-          channel = new BroadcastChannel(CHANNEL_NAME);
-          channel.onmessage = (e) => {
-            if (e.data && e.data.type === "sync") syncFromStorage();
-          };
-        } catch {}
-      }
-
-      window.addEventListener("storage", (e) => {
-        if (e.key === STORAGE_CHAT || e.key === STORAGE_MOD) {
-          syncFromStorage();
-        }
-      });
-
-      /* ---------- Countdown interval ---------- */
       setInterval(() => {
         const now = Date.now();
-
         document.querySelectorAll("[data-countdown]").forEach((el) => {
           const until = Number(el.dataset.countdown);
           if (!Number.isFinite(until)) return;
           el.textContent = formatRemaining(until, now);
         });
-
-        if (currentUser) {
-          const id = String(currentUser.id);
-          const mute = modState.muted[id];
-          const active = !!(mute && mute.until > now);
-
-          if (wasMuted && !active) {
-            renderAll();
+        const me = appState.me;
+        if (me) {
+          const activeMute = !!(me.mute && me.mute.until > now);
+          if (wasMuted && !activeMute) {
             showToast("Your mute has expired. You can chat again.", "info");
-          } else if (active) {
-            updateMuteUI();
+            fetchState();
           }
-          wasMuted = active;
-
-          if (!kickedOverlay.hidden) {
-            const k = modState.kicked[id];
-            if (k && k.until > now) {
-              document.getElementById("kickedOverlayMeta").textContent =
-                `Reason: ${k.reason || "Kicked by admin"} · Kicked by ${k.by || "Admin"} · Time remaining: ${formatRemaining(k.until, now)}`;
-            } else {
-              renderAll();
-            }
+          if (activeMute) updateMuteUI();
+          wasMuted = activeMute;
+          if (!kickedOverlay.hidden && me.kick && me.kick.until > now) {
+            document.getElementById("kickedOverlayMeta").textContent =
+              `Reason: ${me.kick.reason || "Kicked by admin"} · Kicked by ${me.kick.by || "Admin"} · Time remaining: ${formatRemaining(me.kick.until, now)}`;
           }
         }
       }, 1000);
 
-      /* ---------- Auth check ---------- */
       async function checkAuth() {
         try {
           const res = await fetch("/api/auth/me", { cache: "no-store" });
           const data = await res.json();
-
           if (data.authenticated) {
             loginView.style.display = "none";
             currentUser = data.user;
-            isAdminUser = ADMIN_IDS.has(String(data.user.id));
-
+            isAdminUser = isAdminCheck(data.user);
             const usernameEl = document.getElementById("username");
             usernameEl.textContent = displayName(data.user);
-
             const oldTag = document.getElementById("adminTag");
             if (oldTag) oldTag.remove();
-
             if (isAdminUser) {
               const tag = document.createElement("span");
               tag.id = "adminTag";
@@ -2555,70 +1485,59 @@
               tag.textContent = "Admin";
               usernameEl.insertAdjacentElement("afterend", tag);
             }
-
             hitsPillBtn.classList.toggle("admin-visible", isAdminUser);
             monitorPillBtn.classList.toggle("admin-visible", isAdminUser);
-
             if (!isAdminUser) {
               hitsPillBtn.classList.remove("active");
               monitorPillBtn.classList.remove("active");
               panelHits.classList.remove("active");
               panelMonitor.classList.remove("active");
             }
-
             const avatarEl = document.getElementById("avatar");
             if (data.user.avatar && data.user.id) {
               avatarEl.innerHTML = `<img src="https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.png?size=64" alt="">`;
             } else {
               avatarEl.textContent = displayName(data.user).slice(0, 1).toUpperCase();
             }
-
             if (window.location.pathname !== "/dashboard" || window.location.search) {
               window.history.replaceState({}, "", "/dashboard");
             }
-
             appView.classList.add("visible");
-            syncFromStorage();
+            startPolling();
           } else {
             loginView.style.display = "";
             appView.classList.remove("visible");
             currentUser = null;
             isAdminUser = false;
-
+            appState = { me: null, messages: [], mod: null, users: [], serverTime: 0 };
             hitsPillBtn.classList.remove("admin-visible", "active");
             monitorPillBtn.classList.remove("admin-visible", "active");
             panelHits.classList.remove("active");
             panelMonitor.classList.remove("active");
             bannedOverlay.hidden = true;
             kickedOverlay.hidden = true;
-
+            stopPolling();
             if (window.location.pathname === "/dashboard") {
               window.history.replaceState({}, "", "/");
             }
-
-            renderAll();
           }
         } catch {
           loginView.style.display = "";
           appView.classList.remove("visible");
           currentUser = null;
           isAdminUser = false;
-
           hitsPillBtn.classList.remove("admin-visible", "active");
           monitorPillBtn.classList.remove("admin-visible", "active");
           bannedOverlay.hidden = true;
           kickedOverlay.hidden = true;
+          stopPolling();
         }
       }
 
-      /* ---------- User pill logout ---------- */
       document.getElementById("userPill").addEventListener("click", () => {
         window.location.href = "/api/auth/logout";
       });
 
-      /* ---------- Init ---------- */
-      loadStates();
-      renderAll();
       checkAuth();
     })();
   </script>
