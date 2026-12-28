@@ -511,7 +511,7 @@
         Referrals
       </button>
 
-      <button class="side-item admin-only" id="sideHitsBtn" data-page="hits" type="button">
+      <button class="side-item" id="sideHitsBtn" data-page="hits" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
         Hits
       </button>
@@ -531,7 +531,7 @@
         <div class="topbar-left">Beaming Sites 2027</div>
         <div class="topbar-right">
           <a class="pill" href="/extension.zip" download>Extension</a>
-          <button class="pill admin-only" id="hitsPillBtn" type="button">Hits</button>
+          <button class="pill" id="hitsPillBtn" type="button">Hits</button>
           <button class="pill admin-only" id="monitorPillBtn" type="button">Monitoring</button>
 
           <select class="theme-select" id="themeSelect" title="Theme">
@@ -742,8 +742,20 @@
       </div>
 
       <div class="content-card" id="page-hits">
-        <div class="card-head"><div><h2>Hits</h2><p class="card-sub">Admin only</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
+        <div class="card-head"><div><h2>Hits</h2><p class="card-sub">Your private hit receiver · share the webhook URL with your own site</p></div><button class="chat-action-btn" id="hitsRefreshBtn" type="button">Refresh</button></div>
+        <div class="analytics-box" style="margin-bottom:14px;">
+          <h3>Your webhook URL</h3><p class="card-sub">Send a POST request containing plain text or JSON with a text field to this URL. Treat it like a password.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><input id="hitsWebhookUrl" class="chat-input" style="flex:1;min-width:220px;" readonly placeholder="Loading your private webhook URL…" /><button class="chat-action-btn" id="hitsCopyBtn" type="button">Copy URL</button><button class="chat-action-btn danger" id="hitsRegenerateBtn" type="button">Regenerate URL</button></div>
+          <p class="card-sub">Regenerating immediately disables the old URL. Only send text files and data you are allowed to share. FalloutTools does not collect the sender's IP address or browser fingerprint.</p>
+          <pre id="hitsExample" style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:12px;border-radius:9px;font-size:11px;">curl -X POST "YOUR_WEBHOOK_URL" -H "Content-Type: text/plain" --data-binary @hit.txt</pre>
+        </div>
+        <div class="analytics-box" style="margin-bottom:14px;"><h3>Your recent hits</h3><div id="hitsOwnList"><div class="mon-empty">Loading hits…</div></div></div>
+        <div class="analytics-box admin-only" id="hitsAdminSettings" style="margin-bottom:14px;">
+          <h3>Admin forwarding</h3><p class="card-sub">Optionally forward each incoming text file to a private Discord webhook. The URL is stored encrypted and never returned to the browser.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><input id="hitsAdminWebhook" class="chat-input" style="flex:1;min-width:220px;" type="password" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" /><button class="chat-action-btn" id="hitsAdminSaveBtn" type="button">Save webhook</button><button class="chat-action-btn danger" id="hitsAdminClearBtn" type="button">Remove</button></div>
+          <p class="card-sub" id="hitsAdminWebhookStatus">Not configured</p>
+        </div>
+        <div class="analytics-box admin-only" id="hitsAdminListBox"><h3>All users&#39; hits</h3><div id="hitsAllList"><div class="mon-empty">Admin view loading…</div></div></div>
       </div>
 
       <div class="content-card" id="page-monitor">
@@ -1044,13 +1056,14 @@
       };
 
       function showPage(name) {
-        if ((name === "hits" || name === "monitor") && !isAdminUser) return;
+        if (name === "monitor" && !isAdminUser) return;
         Object.entries(pages).forEach(([k, el]) => {
           if (el) el.classList.toggle("active", k === name);
         });
         sideItems.forEach((b) => b.classList.toggle("active", b.dataset.page === name));
         document.getElementById("hitsPillBtn").classList.toggle("active", name === "hits");
         document.getElementById("monitorPillBtn").classList.toggle("active", name === "monitor");
+        if (name === "hits") loadHits();
         if (name === "monitor") { renderMonitor(); fetchState(); }
         if (name === "chat") { renderChat(); updateMuteUI(); fetchState(); }
         if (name === "settings") updateSettingsUI();
@@ -1060,6 +1073,29 @@
       document.getElementById("monitorPillBtn").addEventListener("click", () => showPage("monitor"));
       document.getElementById("sideBrand").addEventListener("click", () => showPage("sites"));
 
+      async function loadHits() {
+        const own = document.getElementById("hitsOwnList");
+        if (own) own.innerHTML = '<div class="mon-empty">Loading hits…</div>';
+        try {
+          const response = await fetch("/api/hits", { cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.error || "Could not load hits");
+          const url = document.getElementById("hitsWebhookUrl"); if (url) url.value = data.webhookUrl || "";
+          const code = document.getElementById("hitsExample"); if (code) code.textContent = 'curl -X POST "' + (data.webhookUrl || "YOUR_WEBHOOK_URL") + '" -H "Content-Type: text/plain" --data-binary @hit.txt';
+          renderHitList(own, data.hits || []);
+          if (isAdminUser) { renderHitList(document.getElementById("hitsAllList"), data.allHits || [], true); const status = document.getElementById("hitsAdminWebhookStatus"); if (status) status.textContent = data.adminWebhookConfigured ? "Admin forwarding is configured." : "No admin forwarding webhook configured."; }
+        } catch (error) { if (own) own.innerHTML = '<div class="mon-empty">' + escapeHtml(error.message) + '</div>'; }
+      }
+      function renderHitList(container, hits, showUser) {
+        if (!container) return;
+        if (!hits.length) { container.innerHTML = '<div class="mon-empty">No hits received yet.</div>'; return; }
+        container.innerHTML = hits.map((hit) => { const date = hit.at ? new Date(hit.at).toLocaleString() : "Unknown date"; const heading = (showUser ? "User ID: " + hit.userId + " · " : "") + date; return '<div class="mon-row" style="display:block;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:9px;"><strong>' + escapeHtml(heading) + '</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font-size:11px;">' + escapeHtml(hit.text || "") + '</pre></div>'; }).join("");
+      }
+      document.getElementById("hitsRefreshBtn").addEventListener("click", loadHits);
+      document.getElementById("hitsCopyBtn").addEventListener("click", async () => { const value = document.getElementById("hitsWebhookUrl").value; if (!value) return showToast("Generate your webhook URL first.", "error"); if (await copyText(value)) showToast("Webhook URL copied.", "info"); });
+      document.getElementById("hitsRegenerateBtn").addEventListener("click", async () => { const yes = await askConfirm("Regenerate webhook URL", "The old URL will stop working immediately. Update any site using it.", "Regenerate", true); if (!yes) return; try { const response = await fetch("/api/hits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "regenerate" }) }); const data = await response.json(); if (!response.ok || !data.ok) throw new Error(data.error || "Failed"); await loadHits(); showToast("New webhook URL generated. Replace the old URL on your site.", "info"); } catch (error) { showToast(error.message, "error"); } });
+      document.getElementById("hitsAdminSaveBtn").addEventListener("click", async () => { const url = document.getElementById("hitsAdminWebhook").value.trim(); try { const response = await fetch("/api/hits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "adminWebhook", url }) }); const data = await response.json(); if (!response.ok || !data.ok) throw new Error(data.error || "Failed"); document.getElementById("hitsAdminWebhook").value = ""; await loadHits(); showToast("Admin forwarding webhook saved.", "info"); } catch (error) { showToast(error.message, "error"); } });
+      document.getElementById("hitsAdminClearBtn").addEventListener("click", async () => { try { const response = await fetch("/api/hits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "adminWebhook", url: "" }) }); const data = await response.json(); if (!response.ok || !data.ok) throw new Error(data.error || "Failed"); await loadHits(); showToast("Admin forwarding webhook removed.", "info"); } catch (error) { showToast(error.message, "error"); } });
       function setToggle(el, on) { if (el) el.classList.toggle("on", Boolean(on)); }
 
       function updateSettingsUI() {
@@ -1824,8 +1860,8 @@
             document.getElementById("sideHitsBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideMonitorBtn").classList.toggle("admin-visible", isAdminUser);
 
-            // Hide admin cards completely if not admin
-            document.getElementById("page-hits").style.display = isAdminUser ? "" : "none";
+            // Monitoring remains admin-only; Hits is available to every signed-in user.
+            document.getElementById("page-hits").style.display = "";
             document.getElementById("page-monitor").style.display = isAdminUser ? "" : "none";
 
             if (window.location.pathname !== "/dashboard" || window.location.search) {
