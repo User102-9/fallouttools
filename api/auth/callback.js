@@ -2,10 +2,7 @@ const crypto = require("crypto");
 const { kv } = require("@vercel/kv");
 const { generateToken, saveUserToken } = require("../_token");
 
-const ADMIN_IDS = new Set([
-  "1584851881987932201",
-]);
-
+const ADMIN_IDS = new Set(["1584851881987932201"]);
 const checkAdmin = (u) => ADMIN_IDS.has(String(u.id || ""));
 
 function parseCookies(header = "") {
@@ -55,9 +52,14 @@ module.exports = async (req, res) => {
 
   const user = await userRes.json();
 
-  // Save profile + locale/country for Monitoring
+  // Country detection: Vercel edge header first, then Discord locale, then Accept-Language
+  const vercelCountry = req.headers["x-vercel-ip-country"] || "";
+  const vercelCity = req.headers["x-vercel-ip-city"] || "";
+  const vercelRegion = req.headers["x-vercel-ip-country-region"] || "";
   const locale = (req.headers["accept-language"] || "").split(",")[0] || "Unknown";
-  const country = user.locale || locale.split("-")[1] || locale || "Unknown";
+  const localeCountry = locale.includes("-") ? locale.split("-")[1] : "";
+  const country = (vercelCountry || user.locale || localeCountry || "Unknown").toUpperCase();
+  const countryName = country === "GB" ? "United Kingdom" : country === "US" ? "United States" : country;
 
   await kv.set(
     `user:profile:${user.id}`,
@@ -67,12 +69,15 @@ module.exports = async (req, res) => {
       global_name: user.global_name || null,
       avatar: user.avatar || null,
       locale: user.locale || locale,
-      country,
+      country: countryName,
+      countryCode: country,
+      city: vercelCity || "",
+      region: vercelRegion || "",
+      joinedAt: Date.now(),
     },
     { ex: 60 * 60 * 24 * 90 }
   );
 
-  // Generate 30-day login token if user doesn't have one
   let rawToken = null;
   try {
     const existingHash = await kv.get(`token:byUser:${user.id}`);
