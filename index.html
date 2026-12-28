@@ -97,25 +97,37 @@
     .login-token-btn:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
     .login-token-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-    #tokenModal {
-      position: fixed; inset: 0; z-index: 10001;
+    /* Custom Modal (replaces browser confirm/alert) */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 10002;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.45); padding: 20px;
+      background: rgba(0,0,0,0.55); padding: 20px;
+      backdrop-filter: blur(4px);
     }
-    .token-modal-card {
-      width: min(460px, 100%); padding: 24px; border-radius: 16px;
+    .modal-card {
+      width: min(420px, 100%); padding: 24px; border-radius: 16px;
       border: 1px solid var(--border); background: var(--panel);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
       text-align: left;
     }
-    .token-modal-card h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
-    .token-modal-card p { margin: 0 0 14px; font-size: 11px; color: var(--muted); }
-    .token-modal-input {
+    .modal-card h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+    .modal-card p { margin: 0 0 18px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .modal-input {
       width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg); color: var(--fg); padding: 0 12px;
-      font-family: ui-monospace, monospace; font-size: 12px; outline: none; margin-bottom: 12px;
+      font-family: ui-monospace, monospace; font-size: 12px; outline: none; margin-bottom: 14px;
     }
-    .token-modal-input:focus { border-color: var(--fg); }
-    .token-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-input:focus { border-color: var(--fg); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-btn {
+      height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg); font-family: inherit; font-size: 10px;
+      font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    }
+    .modal-btn:hover { background: var(--card); border-color: var(--fg); }
+    .modal-btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .modal-btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .modal-btn.danger:hover { opacity: .9; }
 
     #appView {
       position: relative; z-index: 2;
@@ -134,7 +146,6 @@
       overflow-y: auto;
     }
 
-    /* Sidebar top brand area filling top space */
     .side-top-brand {
       position: sticky; top: 0; z-index: 3;
       background: var(--sidebar);
@@ -145,30 +156,18 @@
       cursor: pointer;
     }
     .side-top-title {
-      margin: 0;
-      font-size: 17px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--fg);
+      margin: 0; font-size: 17px; line-height: 1.15; font-weight: 800;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--fg);
     }
     .side-top-sub {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--muted);
+      font-size: 9px; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--muted);
     }
     .side-top-user {
-      margin-top: 4px;
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 11px;
-      font-weight: 700;
+      margin-top: 4px; display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card);
+      font-size: 11px; font-weight: 700;
     }
     .side-top-user .name {
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -228,6 +227,7 @@
       font-size: 10px; font-weight: 700; color: var(--bg); overflow: hidden; flex: 0 0 auto;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar.lg { width: 44px; height: 44px; font-size: 16px; }
 
     .admin-tag {
       display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
@@ -257,11 +257,7 @@
     .card-sub { margin: 0; font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 
     /* Settings */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 850px) { .settings-grid { grid-template-columns: 1fr; } }
     .ref-box { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 14px; }
     .ref-label { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
@@ -327,7 +323,7 @@
       background: var(--bg);
       margin-bottom: 14px;
     }
-    .chat-msg { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
+    .chat-msg { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); position: relative; }
     .chat-msg.bot { border-color: rgba(88,101,242,.45); }
     .chat-msg-body { min-width: 0; flex: 1; }
     .chat-msg-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
@@ -335,12 +331,17 @@
     .chat-msg-time { font-size: 10px; color: var(--muted); margin-left: auto; }
     .chat-bot-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: #22c55e; color: #000; font-size: 9px; font-weight: 800; text-transform: uppercase; }
     .chat-msg-text { margin: 0; font-size: 13px; line-height: 1.5; word-break: break-word; }
+    .chat-msg-del {
+      position: absolute; top: 8px; right: 8px; height: 24px; padding: 0 8px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--panel);
+      color: var(--muted); font-family: inherit; font-size: 9px; font-weight: 700;
+      text-transform: uppercase; cursor: pointer; opacity: .7;
+    }
+    .chat-msg-del:hover { opacity: 1; border-color: #ef4444; color: #ef4444; }
     .chat-input-row { display: flex; gap: 10px; align-items: center; }
     .chat-input { flex: 1; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px; outline: none; }
     .chat-send { height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
-    .chat-actions {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
-    }
+    .chat-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .chat-action-btn {
       height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
       background: transparent; color: var(--fg); font-family: inherit; font-size: 10px;
@@ -350,27 +351,52 @@
     .chat-action-btn.danger { border-color: #ef4444; color: #ef4444; }
     .chat-action-btn.danger:hover { background: rgba(239,68,68,.12); }
 
-    /* Monitoring */
-    .monitor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    /* Monitoring Analytics + Leaderboard + Profile */
+    .monitor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .monitor-stats { display: flex; gap: 8px; flex-wrap: wrap; }
-    .mon-stat { min-width: 72px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: center; }
+    .mon-stat { min-width: 78px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: center; }
     .mon-stat b { display: block; font-size: 15px; }
     .mon-stat span { font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+    .analytics-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+    .analytics-box {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 12px;
+    }
+    .analytics-box h3 { margin: 0 0 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+    .leader-row {
+      display: flex; align-items: center; gap: 10px; padding: 7px 0;
+      border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .leader-row:last-child { border-bottom: 0; }
+    .leader-rank { width: 20px; font-weight: 800; color: var(--muted); }
+    .leader-count { margin-left: auto; font-weight: 800; }
+
+    .country-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 11px;
+    }
+    .country-row:last-child { border-bottom: 0; }
+
+    .profile-card {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+      margin-bottom: 10px;
+    }
+    .profile-meta { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .profile-meta b { color: var(--fg); }
+
     .monitor-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .mon-tab { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--fg); font-family: inherit; font-size: 10px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
     .mon-tab.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
     .mon-empty { padding: 28px 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
     .mon-list { display: flex; flex-direction: column; gap: 8px; }
-    .mon-item {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); font-size: 12px; line-height: 1.45;
-    }
+    .mon-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12px; line-height: 1.45; }
     .mon-item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
-    .mon-badge {
-      display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
-      border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase;
-      background: var(--fg); color: var(--bg);
-    }
+    .mon-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; background: var(--fg); color: var(--bg); }
     .mon-badge.warn { background: #f59e0b; color: #111; }
     .mon-badge.danger { background: #ef4444; color: #fff; }
     .mon-badge.ok { background: #22c55e; color: #000; }
@@ -419,21 +445,32 @@
   </main>
 
   <!-- Token Login Modal -->
-  <div id="tokenModal" hidden>
-    <div class="token-modal-card">
+  <div class="modal-overlay" id="tokenModal" hidden>
+    <div class="modal-card">
       <h2>Login with Token</h2>
-      <p>Enter your 64-character login token.</p>
-      <input class="token-modal-input" id="tokenInput" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64-character token" />
-      <div class="token-modal-actions">
-        <button class="chat-action-btn" id="tokenCancelBtn" type="button">Cancel</button>
-        <button class="chat-action-btn" id="tokenSubmitBtn" type="button">Login</button>
+      <p>Enter your 64-character login token. Tokens stay valid for 30 days across devices.</p>
+      <input class="modal-input" id="tokenInput" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64-character token" />
+      <div class="modal-actions">
+        <button class="modal-btn" id="tokenCancelBtn" type="button">Cancel</button>
+        <button class="modal-btn primary" id="tokenSubmitBtn" type="button">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirm Modal (replaces ugly browser confirm) -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal-card">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p id="confirmText">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="modal-btn" id="confirmCancelBtn" type="button">Cancel</button>
+        <button class="modal-btn danger" id="confirmOkBtn" type="button">OK</button>
       </div>
     </div>
   </div>
 
   <div id="appView">
     <aside class="sidebar">
-      <!-- Sidebar top brand filling the empty top space -->
       <div class="side-top-brand" id="sideBrand" title="Go to Sites">
         <div class="side-top-sub">Fallout Tools</div>
         <h2 class="side-top-title">Beaming<br>Sites 2027</h2>
@@ -469,7 +506,6 @@
         Referrals
       </button>
 
-      <!-- Admin-only items (completely hidden unless admin) -->
       <button class="side-item admin-only" id="sideHitsBtn" data-page="hits" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
         Hits
@@ -542,7 +578,6 @@
         </div>
 
         <div class="settings-grid">
-          <!-- Appearance -->
           <div class="ref-box">
             <div class="ref-label">Appearance</div>
             <div class="setting-row">
@@ -563,18 +598,17 @@
                 Starfield motion
                 <small>Falling background particles</small>
               </div>
-              <button class="toggle on" id="toggleStars" type="button" title="Toggle stars"></button>
+              <button class="toggle on" id="toggleStars" type="button"></button>
             </div>
             <div class="setting-row">
               <div>
                 Mouse ink trail
                 <small>Smooth pointer ribbon</small>
               </div>
-              <button class="toggle on" id="toggleTrail" type="button" title="Toggle trail"></button>
+              <button class="toggle on" id="toggleTrail" type="button"></button>
             </div>
           </div>
 
-          <!-- Account -->
           <div class="ref-box">
             <div class="ref-label">Account</div>
             <div class="setting-row">
@@ -601,13 +635,13 @@
 
           <!-- Login Token -->
           <div class="ref-box" style="grid-column: 1 / -1;">
-            <div class="ref-label">Login Token</div>
+            <div class="ref-label">Login Token (30-Day Secure)</div>
             <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
-              Your private 64-character login token. Only you can see this — it is never shared or shown to other users or admins.
+              Your private 64-character token is stored securely (hashed) on the server for 30 days, so you can log in even after turning off your PC or switching devices. It is only shown once when generated — copy it now.
             </p>
             <div class="setting-row">
               <div style="flex:1;min-width:0;">
-                <div class="token-display" id="settingsTokenDisplay">—</div>
+                <div class="token-display" id="settingsTokenDisplay">Hidden — click Regenerate to get a new token.</div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="chat-action-btn" id="copyTokenBtn" type="button">Copy</button>
@@ -616,7 +650,6 @@
             </div>
           </div>
 
-          <!-- Preferences -->
           <div class="ref-box">
             <div class="ref-label">Chat & Preferences</div>
             <div class="setting-row">
@@ -633,16 +666,8 @@
               </div>
               <button class="toggle on" id="toggleAutoscroll" type="button"></button>
             </div>
-            <div class="setting-row">
-              <div>
-                Compact sidebar
-                <small>Reduce spacing in navigation</small>
-              </div>
-              <button class="toggle" id="toggleCompact" type="button"></button>
-            </div>
           </div>
 
-          <!-- Data -->
           <div class="ref-box">
             <div class="ref-label">Data & Cache</div>
             <div class="setting-row">
@@ -651,13 +676,6 @@
                 <small>Resets saved theme & toggles</small>
               </div>
               <button class="danger-btn" id="clearLocalBtn" type="button">Clear</button>
-            </div>
-            <div class="setting-row">
-              <div>
-                Reload app
-                <small>Refresh page and re-sync state</small>
-              </div>
-              <button class="chat-action-btn" id="reloadAppBtn" type="button">Reload</button>
             </div>
             <div class="setting-row">
               <div>
@@ -681,7 +699,8 @@
         </div>
 
         <div class="chat-actions">
-          <button class="chat-action-btn danger" id="clearChatBtn" type="button">Delete Chat</button>
+          <button class="chat-action-btn danger" id="clearChatBtn" type="button">Delete All Chat</button>
+          <button class="chat-action-btn danger" id="deleteOwnBtn" type="button">Delete My Messages</button>
           <button class="chat-action-btn danger" id="deleteBotBtn" type="button">Delete Bot Messages</button>
           <button class="chat-action-btn" id="toggleBotBtn" type="button">Disable Bot</button>
           <button class="chat-action-btn" id="refreshChatBtn" type="button">Refresh</button>
@@ -735,13 +754,30 @@
         <div class="monitor-header">
           <div>
             <h2 style="margin:0 0 4px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Admin Monitoring</h2>
-            <p class="card-sub">Fallout Anti raid bot · live moderation log</p>
+            <p class="card-sub">Fallout Anti raid bot · live moderation log & analytics</p>
           </div>
           <div class="monitor-stats" id="monitorStats"></div>
         </div>
+
+        <!-- Analytics + Leaderboard -->
+        <div class="analytics-grid">
+          <div class="analytics-box">
+            <h3>Most Active Users</h3>
+            <div id="leaderboardBox"><div class="mon-empty">No activity yet.</div></div>
+          </div>
+          <div class="analytics-box">
+            <h3>User Countries / Locales</h3>
+            <div id="countryBox"><div class="mon-empty">No locale data yet.</div></div>
+          </div>
+          <div class="analytics-box">
+            <h3>Online Users Profile</h3>
+            <div id="onlineProfileBox"><div class="mon-empty">No users online.</div></div>
+          </div>
+        </div>
+
         <div class="monitor-tabs" id="monitorTabs">
           <button class="mon-tab active" data-montab="alerts" type="button">Bot Alerts</button>
-          <button class="mon-tab" data-montab="deleted" type="button">Deleted</button>
+          <button class="mon-tab" data-montab="deleted" type="button">Deleted Chat</button>
           <button class="mon-tab" data-montab="warnings" type="button">Warnings</button>
           <button class="mon-tab" data-montab="muted" type="button">Muted</button>
           <button class="mon-tab" data-montab="kicked" type="button">Kicked</button>
@@ -790,17 +826,14 @@
 
       const root = document.documentElement;
 
-      /* Local prefs */
       const PREF_KEYS = {
         theme: "bs27_theme",
         stars: "bs27_stars",
         trail: "bs27_trail",
         timestamps: "bs27_timestamps",
         autoscroll: "bs27_autoscroll",
-        compact: "bs27_compact",
         botDisabled: "bs27_bot_disabled",
-        localMessages: "bs27_local_messages",
-        userToken: "bs27_user_token"
+        ephemeralToken: "bs27_ephemeral_token"
       };
 
       function getPref(key, fallback) {
@@ -813,30 +846,35 @@
         try { localStorage.setItem(key, value); } catch {}
       }
 
-      /* Secure 64-char token generation (a-zA-Z0-9) */
-      const TOKEN_LEN = 64;
-      const TOKEN_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      function generateToken() {
-        const arr = new Uint32Array(TOKEN_LEN);
-        if (window.crypto && window.crypto.getRandomValues) {
-          window.crypto.getRandomValues(arr);
-        } else {
-          for (let i = 0; i < TOKEN_LEN; i++) arr[i] = Math.floor(Math.random() * 0xffffffff);
-        }
-        let out = "";
-        for (let i = 0; i < TOKEN_LEN; i++) {
-          out += TOKEN_CHARS[arr[i] % TOKEN_CHARS.length];
-        }
-        return out;
+      /* Custom confirm modal */
+      let confirmResolver = null;
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmTitle = document.getElementById("confirmTitle");
+      const confirmText = document.getElementById("confirmText");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+
+      function askConfirm(title, text, okLabel = "OK", danger = true) {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          confirmTitle.textContent = title;
+          confirmText.textContent = text;
+          confirmOkBtn.textContent = okLabel;
+          confirmOkBtn.className = "modal-btn " + (danger ? "danger" : "primary");
+          confirmModal.hidden = false;
+        });
       }
-      function ensureUserToken() {
-        let tok = getPref(PREF_KEYS.userToken, "");
-        if (!new RegExp(`^[a-zA-Z0-9]{${TOKEN_LEN}}$`).test(tok)) {
-          tok = generateToken();
-          setPref(PREF_KEYS.userToken, tok);
+      function closeConfirm(result) {
+        confirmModal.hidden = true;
+        if (confirmResolver) {
+          const r = confirmResolver;
+          confirmResolver = null;
+          r(result);
         }
-        return tok;
       }
+      confirmOkBtn.addEventListener("click", () => closeConfirm(true));
+      confirmCancelBtn.addEventListener("click", () => closeConfirm(false));
+      confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirm(false); });
 
       function isAdminCheck(user) {
         if (!user) return false;
@@ -846,7 +884,7 @@
         return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(un);
       }
       function defaultMod() {
-        return { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [], kickLog: [] };
+        return { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [] };
       }
       function modState() { return appState.mod || defaultMod(); }
       function displayName(user) {
@@ -872,6 +910,14 @@
         t.hidden = false;
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
+      }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
       }
 
       /* Theme */
@@ -922,9 +968,7 @@
         const dt = Math.min((now - last) / 1000, 0.05); last = now;
         sctx.clearRect(0, 0, w, h);
         const theme = root.getAttribute("data-theme") || "light";
-        const isLightTheme = theme === "light";
-        const shade = isLightTheme ? 40 : (theme === "crimson" ? 255 : 230);
-
+        const shade = theme === "light" ? 40 : (theme === "crimson" ? 255 : 230);
         if (starsEnabled) {
           for (const p of stars) {
             p.y += (p.speed * dt) / Math.max(h, 1);
@@ -933,7 +977,6 @@
             sctx.fillStyle = `rgba(${shade},${shade},${shade},${p.a})`; sctx.fill();
           }
         }
-
         tctx.clearRect(0, 0, w, h);
         if (trailEnabled && pts.length > 1) {
           const nowT = performance.now();
@@ -947,9 +990,7 @@
             tctx.strokeStyle = `rgba(${shade},${shade},${shade},${0.6 * life})`;
             tctx.stroke();
           }
-        } else {
-          pts.length = 0;
-        }
+        } else pts.length = 0;
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
@@ -965,8 +1006,8 @@
       document.getElementById("tokenCancelBtn").addEventListener("click", () => { tokenModal.hidden = true; });
       document.getElementById("tokenSubmitBtn").addEventListener("click", async () => {
         const tok = tokenInput.value.trim();
-        if (!new RegExp(`^[a-zA-Z0-9]{${TOKEN_LEN}}$`).test(tok)) {
-          showToast(`Token must be ${TOKEN_LEN} letters/numbers.`, "error");
+        if (!/^[a-zA-Z0-9]{64}$/.test(tok)) {
+          showToast("Token must be 64 letters/numbers.", "error");
           return;
         }
         try {
@@ -1019,21 +1060,21 @@
       document.getElementById("sideBrand").addEventListener("click", () => showPage("sites"));
 
       /* Settings UI */
-      function setToggle(el, on) {
-        if (!el) return;
-        el.classList.toggle("on", Boolean(on));
-      }
+      function setToggle(el, on) { if (el) el.classList.toggle("on", Boolean(on)); }
+
       function updateSettingsUI() {
         document.getElementById("settingsUsername").textContent = currentUser ? displayName(currentUser) : "—";
         document.getElementById("settingsUserId").textContent = currentUser ? String(currentUser.id || "—") : "—";
         document.getElementById("settingsRole").textContent = isAdminUser ? "Administrator" : "Member";
-        document.getElementById("settingsTokenDisplay").textContent = ensureUserToken();
+
+        const tok = sessionStorage.getItem(PREF_KEYS.ephemeralToken) || "";
+        document.getElementById("settingsTokenDisplay").textContent =
+          tok || "Hidden — only shown once after generation. Click Regenerate to get a new token.";
 
         setToggle(document.getElementById("toggleStars"), starsEnabled);
         setToggle(document.getElementById("toggleTrail"), trailEnabled);
         setToggle(document.getElementById("toggleTimestamps"), getPref(PREF_KEYS.timestamps, "1") !== "0");
         setToggle(document.getElementById("toggleAutoscroll"), getPref(PREF_KEYS.autoscroll, "1") !== "0");
-        setToggle(document.getElementById("toggleCompact"), getPref(PREF_KEYS.compact, "0") === "1");
       }
 
       document.getElementById("toggleStars").addEventListener("click", (e) => {
@@ -1057,31 +1098,43 @@
         setPref(PREF_KEYS.autoscroll, on ? "1" : "0");
         setToggle(e.currentTarget, on);
       });
-      document.getElementById("toggleCompact").addEventListener("click", (e) => {
-        const on = getPref(PREF_KEYS.compact, "0") !== "1";
-        setPref(PREF_KEYS.compact, on ? "1" : "0");
-        setToggle(e.currentTarget, on);
-        document.body.classList.toggle("compact", on);
-      });
 
       document.getElementById("copyTokenBtn").addEventListener("click", async () => {
-        const tok = ensureUserToken();
+        const tok = sessionStorage.getItem(PREF_KEYS.ephemeralToken) || "";
+        if (!tok) { showToast("Token hidden — regenerate first", "error"); return; }
         const ok = await copyText(tok);
         showToast(ok ? "Token copied" : "Copy failed", ok ? "info" : "error");
       });
+
       document.getElementById("regenTokenBtn").addEventListener("click", async () => {
-        if (!confirm("Regenerate your login token? Your old token will stop working.")) return;
-        const newTok = generateToken();
-        setPref(PREF_KEYS.userToken, newTok);
-        document.getElementById("settingsTokenDisplay").textContent = newTok;
+        const yes = await askConfirm(
+          "Regenerate Token",
+          "Your old token will stop working immediately. Continue?",
+          "Regenerate",
+          true
+        );
+        if (!yes) return;
         try {
-          await fetch("/api/auth/token", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: newTok })
-          });
-        } catch {}
-        showToast("Token regenerated");
+          const res = await fetch("/api/auth/token", { method: "PUT" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showToast(data.message || "Failed to regenerate", "error");
+            return;
+          }
+          // Fetch /me to get newToken handed once
+          const meRes = await fetch("/api/auth/me", { cache: "no-store" });
+          const meData = await meRes.json().catch(() => ({}));
+          if (meData.newToken) {
+            sessionStorage.setItem(PREF_KEYS.ephemeralToken, meData.newToken);
+            document.getElementById("settingsTokenDisplay").textContent = meData.newToken;
+            const ok = await copyText(meData.newToken);
+            showToast(ok ? "New token copied!" : "New token generated", "info");
+          } else {
+            showToast("Token regenerated", "info");
+          }
+        } catch {
+          showToast("Network error.", "error");
+        }
       });
 
       document.getElementById("settingsLogoutBtn").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
@@ -1093,14 +1146,13 @@
       });
       document.getElementById("clearLocalBtn").addEventListener("click", () => {
         Object.values(PREF_KEYS).forEach((k) => {
-          if (k !== PREF_KEYS.userToken) { try { localStorage.removeItem(k); } catch {} }
+          if (k !== PREF_KEYS.ephemeralToken) { try { localStorage.removeItem(k); } catch {} }
         });
         showToast("Local preferences cleared");
         applyTheme("light");
         starsEnabled = true; trailEnabled = true;
         updateSettingsUI();
       });
-      document.getElementById("reloadAppBtn").addEventListener("click", () => window.location.reload());
 
       async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -1149,7 +1201,7 @@
         if (copied) showToast("Referral link copied!", "info");
       });
 
-      /* Chat */
+      /* Chat & Monitoring */
       const chatMessages = document.getElementById("chatMessages");
       const chatForm = document.getElementById("chatForm");
       const chatInput = document.getElementById("chatInput");
@@ -1162,20 +1214,9 @@
       const bannedOverlay = document.getElementById("bannedOverlay");
       const kickedOverlay = document.getElementById("kickedOverlay");
 
-      function localMessages() {
-        try {
-          const arr = JSON.parse(localStorage.getItem(PREF_KEYS.localMessages) || "[]");
-          return Array.isArray(arr) ? arr : [];
-        } catch { return []; }
-      }
-      function saveLocalMessages(arr) {
-        setPref(PREF_KEYS.localMessages, JSON.stringify(arr.slice(-200)));
-      }
-
       function botIsDisabled() {
         return getPref(PREF_KEYS.botDisabled, "0") === "1" || Boolean(appState.botDisabled);
       }
-
       function updateBotUI() {
         const disabled = botIsDisabled();
         if (chatBotDot) chatBotDot.classList.toggle("off", disabled);
@@ -1201,9 +1242,9 @@
       function startPolling() { if (!pollTimer) { fetchState(); pollTimer = setInterval(fetchState, 2500); } }
       function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
-      function buildAvatarNode(user) {
+      function buildAvatarNode(user, large = false) {
         const av = document.createElement("span");
-        av.className = "avatar";
+        av.className = "avatar" + (large ? " lg" : "");
         if (user.isBot) { av.style.background = "#22c55e"; av.style.color = "#000"; av.textContent = "F"; return av; }
         if (user.avatarUrl) {
           const img = document.createElement("img"); img.src = user.avatarUrl; img.alt = "";
@@ -1221,7 +1262,6 @@
         const disabled = botIsDisabled();
 
         let msgs = Array.isArray(appState.messages) ? [...appState.messages] : [];
-        if (!msgs.length) msgs = localMessages();
         if (disabled) msgs = msgs.filter((m) => !m.isBot);
 
         chatMessages.innerHTML = "";
@@ -1254,41 +1294,86 @@
           }
 
           const tx = document.createElement("p"); tx.className = "chat-msg-text"; tx.textContent = msg.text || "";
-          body.append(top, tx); row.appendChild(body); chatMessages.appendChild(row);
+          body.append(top, tx); row.appendChild(body);
+
+          // Delete own message button (or admin can delete any)
+          const canDelete = msg.id && (
+            isAdminUser ||
+            (currentUser && String(msg.userId) === String(currentUser.id))
+          );
+          if (canDelete) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "chat-msg-del";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", async () => {
+              const yes = await askConfirm("Delete Message", "Delete this message? It will be logged in Monitoring.", "Delete", true);
+              if (!yes) return;
+              try {
+                const r = await fetch("/api/chat/delete", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ messageId: msg.id })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok || !d.ok) {
+                  showToast(d.message || "Failed to delete", "error");
+                  return;
+                }
+                appState = d;
+                renderAll();
+                showToast("Message deleted", "info");
+              } catch {
+                showToast("Network error.", "error");
+              }
+            });
+            row.appendChild(delBtn);
+          }
+
+          chatMessages.appendChild(row);
         }
 
         if (autoScroll) chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
-      async function deleteServerChat(onlyBot = false) {
+      async function deleteServerChat(payload) {
         try {
           const res = await fetch("/api/chat/delete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ onlyBot })
+            body: JSON.stringify(payload)
           });
           const data = await res.json().catch(() => ({}));
-          if (res.ok && data && data.ok) return true;
+          if (res.ok && data && data.ok) {
+            appState = data;
+            return true;
+          }
         } catch {}
         return false;
       }
 
       document.getElementById("clearChatBtn").addEventListener("click", async () => {
-        if (!confirm("Delete all chat messages?")) return;
-        const okServer = await deleteServerChat(false);
-        saveLocalMessages([]);
-        if (Array.isArray(appState.messages)) appState.messages = [];
-        renderChat();
-        showToast(okServer ? "Chat deleted" : "Local chat cleared", "info");
+        const yes = await askConfirm("Delete All Chat", "Delete ALL chat messages? All deleted messages will be logged in Monitoring.", "Delete All", true);
+        if (!yes) return;
+        const ok = await deleteServerChat({ all: true });
+        renderAll();
+        showToast(ok ? "All chat deleted (logged)" : "Failed to delete", ok ? "info" : "error");
+      });
+
+      document.getElementById("deleteOwnBtn").addEventListener("click", async () => {
+        const yes = await askConfirm("Delete My Messages", "Delete all of your own chat messages?", "Delete Mine", true);
+        if (!yes) return;
+        const ok = await deleteServerChat({ own: true });
+        renderAll();
+        showToast(ok ? "Your messages deleted (logged)" : "Failed to delete", ok ? "info" : "error");
       });
 
       document.getElementById("deleteBotBtn").addEventListener("click", async () => {
-        const okServer = await deleteServerChat(true);
-        const filtered = (Array.isArray(appState.messages) ? appState.messages : localMessages()).filter((m) => !m.isBot);
-        saveLocalMessages(filtered);
-        if (Array.isArray(appState.messages)) appState.messages = filtered;
-        renderChat();
-        showToast(okServer ? "Bot messages deleted" : "Bot messages removed locally", "info");
+        const yes = await askConfirm("Delete Bot Messages", "Delete all bot messages?", "Delete Bots", true);
+        if (!yes) return;
+        const ok = await deleteServerChat({ onlyBot: true });
+        renderAll();
+        showToast(ok ? "Bot messages deleted" : "Failed to delete", ok ? "info" : "error");
       });
 
       document.getElementById("toggleBotBtn").addEventListener("click", async () => {
@@ -1316,17 +1401,6 @@
         const text = chatInput.value.trim(); if (!text) return;
         chatInput.value = "";
 
-        const localMsg = {
-          name: displayName(currentUser || {}),
-          userId: currentUser ? currentUser.id : null,
-          avatarUrl: currentUser && currentUser.avatar && currentUser.id
-            ? `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png?size=64`
-            : null,
-          text,
-          at: Date.now(),
-          isBot: false
-        };
-
         try {
           const res = await fetch("/api/chat/send", {
             method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
@@ -1340,44 +1414,121 @@
           appState = data;
           renderAll();
         } catch {
-          const arr = [...localMessages(), localMsg];
-          saveLocalMessages(arr);
-          renderChat();
-          showToast("Saved locally (offline)", "info");
+          showToast("Network error.", "error");
         }
       });
 
-      /* Monitoring */
+      /* Monitoring analytics + leaderboard + profile + deleted log */
       function toEntries(objOrArr) {
         if (!objOrArr) return [];
         if (Array.isArray(objOrArr)) return objOrArr;
         return Object.values(objOrArr);
       }
 
-      function renderMonitor() {
-        if (!monitorStats || !monitorContent) return;
-        const mod = modState();
+      function renderMonitorAnalytics() {
         const users = Array.isArray(appState.users) ? appState.users : [];
+        const mod = modState();
+        const msgs = Array.isArray(appState.messages) ? appState.messages : [];
 
+        // 1. Most Active Users leaderboard (count by userId or name)
+        const counts = new Map();
+        for (const m of msgs) {
+          if (m.isBot) continue;
+          const key = m.userId ? String(m.userId) : (m.name || "Unknown");
+          const cur = counts.get(key) || { name: m.name || "User", id: m.userId || null, count: 0 };
+          cur.count += 1;
+          counts.set(key, cur);
+        }
+        const sorted = [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+        const lbBox = document.getElementById("leaderboardBox");
+        lbBox.innerHTML = "";
+        if (!sorted.length) {
+          lbBox.innerHTML = `<div class="mon-empty">No activity yet.</div>`;
+        } else {
+          sorted.forEach((u, i) => {
+            const row = document.createElement("div");
+            row.className = "leader-row";
+            row.innerHTML = `
+              <span class="leader-rank">#${i + 1}</span>
+              <strong>${escapeHtml(u.name)}</strong>
+              <span class="leader-count">${u.count} msgs</span>
+            `;
+            lbBox.appendChild(row);
+          });
+        }
+
+        // 2. Countries / Locales from users
+        const countries = new Map();
+        for (const u of users) {
+          const c = u.country || u.locale || u.countryCode || "Unknown";
+          countries.set(c, (countries.get(c) || 0) + 1);
+        }
+        const cBox = document.getElementById("countryBox");
+        cBox.innerHTML = "";
+        const cEntries = [...countries.entries()].sort((a, b) => b[1] - a[1]);
+        if (!cEntries.length) {
+          cBox.innerHTML = `<div class="mon-empty">No locale data yet.</div>`;
+        } else {
+          cEntries.forEach(([c, n]) => {
+            const row = document.createElement("div");
+            row.className = "country-row";
+            row.innerHTML = `<span>${escapeHtml(c)}</span><strong>${n} user${n > 1 ? "s" : ""}</strong>`;
+            cBox.appendChild(row);
+          });
+        }
+
+        // 3. Online/Users Profile cards
+        const profBox = document.getElementById("onlineProfileBox");
+        profBox.innerHTML = "";
+        const sample = users.slice(0, 3);
+        if (!sample.length) {
+          profBox.innerHTML = `<div class="mon-empty">No users online.</div>`;
+        } else {
+          sample.forEach((u) => {
+            const name = u.global_name || u.username || u.name || "User";
+            const avatarUrl = u.avatar && u.id
+              ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`
+              : (u.avatarUrl || null);
+            const card = document.createElement("div");
+            card.className = "profile-card";
+            card.appendChild(buildAvatarNode({ name, avatarUrl, isBot: false }, true));
+            const meta = document.createElement("div");
+            meta.className = "profile-meta";
+            meta.innerHTML = `
+              <b>${escapeHtml(name)}</b><br>
+              ID: ${escapeHtml(String(u.id || "—"))}<br>
+              Country/Locale: ${escapeHtml(String(u.country || u.locale || "Unknown"))}
+            `;
+            card.appendChild(meta);
+            profBox.appendChild(card);
+          });
+        }
+
+        // Stats strip
         monitorStats.innerHTML = "";
         [
-          ["Mutes", Object.keys(mod.muted || {}).length],
-          ["Kicks", Object.keys(mod.kicked || {}).length],
-          ["Warnings", (mod.warnings || []).length],
-          ["Deleted", (mod.deleted || []).length],
-          ["Banned", Object.keys(mod.banned || {}).length],
-          ["Alerts", (mod.alerts || []).length],
-          ["Users", users.length]
+          ["Users", users.length],
+          ["Messages", msgs.filter((m) => !m.isBot).length],
+          ["Deleted", toEntries(mod.deleted).length],
+          ["Alerts", toEntries(mod.alerts).length],
+          ["Muted", Object.keys(mod.muted || {}).length],
+          ["Banned", Object.keys(mod.banned || {}).length]
         ].forEach(([l, v]) => {
           const el = document.createElement("div");
           el.className = "mon-stat";
           el.innerHTML = `<b>${v}</b><span>${l}</span>`;
           monitorStats.appendChild(el);
         });
+      }
+
+      function renderMonitor() {
+        if (!monitorStats || !monitorContent) return;
+        const mod = modState();
+        const users = Array.isArray(appState.users) ? appState.users : [];
+        renderMonitorAnalytics();
 
         const tab = currentMonitorTab || "alerts";
         let items = [];
-
         if (tab === "alerts") items = toEntries(mod.alerts);
         else if (tab === "deleted") items = toEntries(mod.deleted);
         else if (tab === "warnings") items = toEntries(mod.warnings);
@@ -1387,12 +1538,8 @@
         else if (tab === "users") items = users;
 
         monitorContent.innerHTML = "";
-
         if (!items.length) {
-          const empty = document.createElement("div");
-          empty.className = "mon-empty";
-          empty.textContent = `No ${tab} records yet.`;
-          monitorContent.appendChild(empty);
+          monitorContent.innerHTML = `<div class="mon-empty">No ${escapeHtml(tab)} records yet.</div>`;
           return;
         }
 
@@ -1406,53 +1553,55 @@
           if (tab === "users") {
             const name = item.name || item.username || displayName(item) || "User";
             const id = item.id || item.userId || "—";
+            const country = item.country || item.locale || "Unknown";
             const isAdmin = item.isAdmin || isAdminCheck(item);
             row.innerHTML = `
               <div class="mon-item-top">
                 <span class="mon-badge ${isAdmin ? "" : "ok"}">${isAdmin ? "Admin" : "User"}</span>
                 <strong>${escapeHtml(name)}</strong>
                 <span class="mon-meta">ID: ${escapeHtml(String(id))}</span>
+                <span class="mon-meta">Country: ${escapeHtml(String(country))}</span>
               </div>
             `;
+          } else if (tab === "deleted") {
+            const who = item.name || item.username || "Unknown";
+            const whoId = item.userId || "—";
+            const by = item.deletedBy || item.by || "User";
+            const text = item.text || item.message || "";
+            const at = item.at || item.deletedAt || item.ts || null;
+            row.innerHTML = `
+              <div class="mon-item-top">
+                <span class="mon-badge danger">Deleted</span>
+                <strong>${escapeHtml(String(who))}</strong>
+                <span class="mon-meta">ID: ${escapeHtml(String(whoId))}</span>
+                ${at ? `<span class="mon-meta">${formatClock(at)}</span>` : ""}
+                <span class="mon-meta">Deleted by: ${escapeHtml(String(by))}</span>
+              </div>
+              <div>"${escapeHtml(String(text))}"</div>
+            `;
           } else {
-            const badgeCls = tab === "banned" || tab === "deleted" ? "danger"
+            const badgeCls = tab === "banned" ? "danger"
               : tab === "muted" || tab === "kicked" || tab === "warnings" ? "warn" : "ok";
             const badgeLabel = tab === "alerts" ? "Alert"
-              : tab === "deleted" ? "Deleted"
               : tab === "warnings" ? "Warn"
               : tab === "muted" ? "Muted"
               : tab === "kicked" ? "Kicked"
               : "Banned";
-
             const who = item.name || item.username || item.user || item.target || "Unknown";
             const reason = item.reason || item.message || item.text || "";
             const at = item.at || item.ts || item.time || null;
-            const until = item.until || null;
-
             row.innerHTML = `
               <div class="mon-item-top">
                 <span class="mon-badge ${badgeCls}">${badgeLabel}</span>
                 <strong>${escapeHtml(String(who))}</strong>
                 ${at ? `<span class="mon-meta">${formatClock(at)}</span>` : ""}
-                ${until ? `<span class="mon-meta">Remaining: ${formatRemaining(until)}</span>` : ""}
               </div>
               ${reason ? `<div>${escapeHtml(String(reason))}</div>` : ""}
             `;
           }
-
           list.appendChild(row);
         }
-
         monitorContent.appendChild(list);
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
       }
 
       monitorTabs.addEventListener("click", (e) => {
@@ -1514,7 +1663,10 @@
             loginView.style.display = "none";
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
-            ensureUserToken();
+
+            if (data.newToken) {
+              sessionStorage.setItem(PREF_KEYS.ephemeralToken, data.newToken);
+            }
 
             const name = displayName(data.user);
             document.getElementById("username").textContent = name;
@@ -1532,7 +1684,6 @@
               sideAvatarEl.textContent = initial;
             }
 
-            // Only show admin items if admin
             document.getElementById("hitsPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("monitorPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideHitsBtn").classList.toggle("admin-visible", isAdminUser);
