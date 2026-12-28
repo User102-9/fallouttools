@@ -1642,10 +1642,45 @@
               ${reason ? `<div>${escapeHtml(String(reason))}</div>` : ""}
             `;
           }
+          if (tab === "banned" && item.userId) {
+            const actions = document.createElement("div");
+            actions.style.marginTop = "10px";
+            const unbanBtn = document.createElement("button");
+            unbanBtn.type = "button";
+            unbanBtn.className = "login";
+            unbanBtn.textContent = "Unban user";
+            unbanBtn.dataset.unbanUserId = String(item.userId);
+            unbanBtn.dataset.unbanName = String(item.name || "User");
+            actions.appendChild(unbanBtn);
+            row.appendChild(actions);
+          }
           list.appendChild(row);
         }
         monitorContent.appendChild(list);
       }
+
+      monitorContent.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-unban-user-id]");
+        if (!btn || !isAdminUser) return;
+        const userId = btn.dataset.unbanUserId;
+        btn.disabled = true;
+        btn.textContent = "Unbanning...";
+        try {
+          const res = await fetch("/api/chat/moderation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "unban", userId, name: btn.dataset.unbanName })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || data.message || "Could not unban user");
+          showToast("User unbanned successfully.", "success");
+          await fetchState(true);
+        } catch (err) {
+          showToast(err.message || "Could not unban user.", "error");
+          btn.disabled = false;
+          btn.textContent = "Unban user";
+        }
+      });
 
       monitorTabs.addEventListener("click", (e) => {
         const btn = e.target.closest(".mon-tab"); if (!btn) return;
