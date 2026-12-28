@@ -1657,10 +1657,13 @@
             const who = item.name || item.username || item.user || item.target || "Unknown";
             const reason = item.reason || item.message || item.text || "";
             const at = item.at || item.ts || item.time || null;
+            const issuer = item.by || item.deletedBy || "";
             row.innerHTML = `
               <div class="mon-item-top">
                 <span class="mon-badge ${badgeCls}">${badgeLabel}</span>
                 <strong>${escapeHtml(String(who))}</strong>
+                ${item.userId ? `<span class="mon-meta">ID: ${escapeHtml(String(item.userId))}</span>` : ""}
+                ${issuer ? `<span class="mon-meta">By: ${escapeHtml(String(issuer))}</span>` : ""}
                 ${at ? `<span class="mon-meta">${formatClock(at)}</span>` : ""}
               </div>
               ${reason ? `<div>${escapeHtml(String(reason))}</div>` : ""}
