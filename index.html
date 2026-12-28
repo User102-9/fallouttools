@@ -103,16 +103,16 @@
       background: rgba(0,0,0,0.45); padding: 20px;
     }
     .token-modal-card {
-      width: min(420px, 100%); padding: 24px; border-radius: 16px;
+      width: min(460px, 100%); padding: 24px; border-radius: 16px;
       border: 1px solid var(--border); background: var(--panel);
       text-align: left;
     }
     .token-modal-card h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
     .token-modal-card p { margin: 0 0 14px; font-size: 11px; color: var(--muted); }
     .token-modal-input {
-      width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+      width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg); color: var(--fg); padding: 0 12px;
-      font-family: ui-monospace, monospace; font-size: 13px; outline: none; margin-bottom: 12px;
+      font-family: ui-monospace, monospace; font-size: 12px; outline: none; margin-bottom: 12px;
     }
     .token-modal-input:focus { border-color: var(--fg); }
     .token-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
@@ -121,7 +121,7 @@
       position: relative; z-index: 2;
       height: 100vh; width: 100%;
       display: none;
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 240px 1fr;
       background: var(--bg);
     }
     #appView.visible { display: grid; }
@@ -129,9 +129,50 @@
     .sidebar {
       background: var(--sidebar);
       border-right: 1px solid var(--border);
-      padding: 14px 10px;
+      padding: 0 10px 14px;
       display: flex; flex-direction: column; gap: 6px;
       overflow-y: auto;
+    }
+
+    /* Sidebar top brand area filling top space */
+    .side-top-brand {
+      position: sticky; top: 0; z-index: 3;
+      background: var(--sidebar);
+      padding: 18px 8px 16px;
+      margin: 0 -10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer;
+    }
+    .side-top-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+    .side-top-sub {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .side-top-user {
+      margin-top: 4px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .side-top-user .name {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      flex: 1; min-width: 0;
     }
 
     .side-item {
@@ -248,9 +289,10 @@
     }
     .danger-btn:hover { background: rgba(239,68,68,.12); }
     .token-display {
-      font-family: ui-monospace, monospace; font-size: 12px; letter-spacing: .06em;
-      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: .04em;
+      padding: 10px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg); color: var(--fg); word-break: break-all;
+      user-select: all;
     }
 
     /* Referrals */
@@ -266,7 +308,7 @@
 
     .coming-soon { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
-    /* Chat — way bigger */
+    /* Chat */
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .chat-bot-status { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .chat-bot-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
@@ -347,7 +389,8 @@
 
     @media (max-width: 780px) {
       #appView { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-      .sidebar { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); }
+      .sidebar { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); padding-top: 10px; }
+      .side-top-brand { position: static; width: 100%; margin: 0 0 8px; padding: 10px 8px; }
       .side-section-label { display: none; }
       .side-item { width: auto; }
       .chat-input-row { flex-direction: column; }
@@ -379,8 +422,8 @@
   <div id="tokenModal" hidden>
     <div class="token-modal-card">
       <h2>Login with Token</h2>
-      <p>Enter your 18-character login token.</p>
-      <input class="token-modal-input" id="tokenInput" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="18-character token" />
+      <p>Enter your 64-character login token.</p>
+      <input class="token-modal-input" id="tokenInput" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64-character token" />
       <div class="token-modal-actions">
         <button class="chat-action-btn" id="tokenCancelBtn" type="button">Cancel</button>
         <button class="chat-action-btn" id="tokenSubmitBtn" type="button">Login</button>
@@ -390,6 +433,16 @@
 
   <div id="appView">
     <aside class="sidebar">
+      <!-- Sidebar top brand filling the empty top space -->
+      <div class="side-top-brand" id="sideBrand" title="Go to Sites">
+        <div class="side-top-sub">Fallout Tools</div>
+        <h2 class="side-top-title">Beaming<br>Sites 2027</h2>
+        <div class="side-top-user">
+          <span class="avatar" id="sideAvatar"></span>
+          <span class="name" id="sideUsername">User</span>
+        </div>
+      </div>
+
       <button class="side-item active" data-page="sites" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v5h-8zM3 13h8v8H3zm10 3h8v5h-8z"/></svg></span>
         Sites
@@ -416,7 +469,7 @@
         Referrals
       </button>
 
-      <!-- Admin-only items (hidden by default) -->
+      <!-- Admin-only items (completely hidden unless admin) -->
       <button class="side-item admin-only" id="sideHitsBtn" data-page="hits" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
         Hits
@@ -550,7 +603,7 @@
           <div class="ref-box" style="grid-column: 1 / -1;">
             <div class="ref-label">Login Token</div>
             <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
-              Your personal 18-character login token (auto-generated). Keep it secret — anyone with this token can log in as you.
+              Your private 64-character login token. Only you can see this — it is never shared or shown to other users or admins.
             </p>
             <div class="setting-row">
               <div style="flex:1;min-width:0;">
@@ -760,24 +813,25 @@
         try { localStorage.setItem(key, value); } catch {}
       }
 
-      /* Secure 18-char token generation (a-zA-Z0-9) */
+      /* Secure 64-char token generation (a-zA-Z0-9) */
+      const TOKEN_LEN = 64;
       const TOKEN_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
       function generateToken() {
-        const arr = new Uint32Array(18);
+        const arr = new Uint32Array(TOKEN_LEN);
         if (window.crypto && window.crypto.getRandomValues) {
           window.crypto.getRandomValues(arr);
         } else {
-          for (let i = 0; i < 18; i++) arr[i] = Math.floor(Math.random() * 0xffffffff);
+          for (let i = 0; i < TOKEN_LEN; i++) arr[i] = Math.floor(Math.random() * 0xffffffff);
         }
         let out = "";
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < TOKEN_LEN; i++) {
           out += TOKEN_CHARS[arr[i] % TOKEN_CHARS.length];
         }
         return out;
       }
       function ensureUserToken() {
         let tok = getPref(PREF_KEYS.userToken, "");
-        if (!/^[a-zA-Z0-9]{18}$/.test(tok)) {
+        if (!new RegExp(`^[a-zA-Z0-9]{${TOKEN_LEN}}$`).test(tok)) {
           tok = generateToken();
           setPref(PREF_KEYS.userToken, tok);
         }
@@ -911,8 +965,8 @@
       document.getElementById("tokenCancelBtn").addEventListener("click", () => { tokenModal.hidden = true; });
       document.getElementById("tokenSubmitBtn").addEventListener("click", async () => {
         const tok = tokenInput.value.trim();
-        if (!/^[a-zA-Z0-9]{18}$/.test(tok)) {
-          showToast("Token must be 18 letters/numbers.", "error");
+        if (!new RegExp(`^[a-zA-Z0-9]{${TOKEN_LEN}}$`).test(tok)) {
+          showToast(`Token must be ${TOKEN_LEN} letters/numbers.`, "error");
           return;
         }
         try {
@@ -962,6 +1016,7 @@
       sideItems.forEach((btn) => btn.addEventListener("click", () => showPage(btn.dataset.page)));
       document.getElementById("hitsPillBtn").addEventListener("click", () => showPage("hits"));
       document.getElementById("monitorPillBtn").addEventListener("click", () => showPage("monitor"));
+      document.getElementById("sideBrand").addEventListener("click", () => showPage("sites"));
 
       /* Settings UI */
       function setToggle(el, on) {
@@ -1292,7 +1347,7 @@
         }
       });
 
-      /* Monitoring — fully working renderer */
+      /* Monitoring */
       function toEntries(objOrArr) {
         if (!objOrArr) return [];
         if (Array.isArray(objOrArr)) return objOrArr;
@@ -1460,17 +1515,29 @@
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
             ensureUserToken();
-            document.getElementById("username").textContent = displayName(data.user);
+
+            const name = displayName(data.user);
+            document.getElementById("username").textContent = name;
+            document.getElementById("sideUsername").textContent = name;
+
             const avatarEl = document.getElementById("avatar");
+            const sideAvatarEl = document.getElementById("sideAvatar");
             if (data.user.avatar && data.user.id) {
-              avatarEl.innerHTML = `<img src="https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.png?size=64" alt="">`;
+              const imgHtml = `<img src="https://cdn.discordapp.com/avatars/${data.user.id}/${data.user.avatar}.png?size=64" alt="">`;
+              avatarEl.innerHTML = imgHtml;
+              sideAvatarEl.innerHTML = imgHtml;
             } else {
-              avatarEl.textContent = displayName(data.user).slice(0, 1).toUpperCase();
+              const initial = name.slice(0, 1).toUpperCase();
+              avatarEl.textContent = initial;
+              sideAvatarEl.textContent = initial;
             }
+
+            // Only show admin items if admin
             document.getElementById("hitsPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("monitorPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideHitsBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideMonitorBtn").classList.toggle("admin-visible", isAdminUser);
+
             if (window.location.pathname !== "/dashboard" || window.location.search) {
               window.history.replaceState({}, "", "/dashboard");
             }
