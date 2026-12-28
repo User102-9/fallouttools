@@ -24,20 +24,20 @@ module.exports = async (req, res) => {
 
     if (text.startsWith("/")) {
       if (!isAdmin) return res.status(403).json({ ok: false, message: "Bot commands are admin-only." });
-      const parts = text.trim().split(/\\s+/);
+      const parts = text.trim().split(/\s+/);
       const command = (parts[0] || "").toLowerCase();
       const targetId = String(parts[1] || "");
       const users = await chatLib.loadUsers();
       const targetName = mod.names[targetId] || (users[targetId] && users[targetId].name) || "User";
       const rest = parts.slice(2);
       const say = (message) => chat.messages.push(chatLib.makeBotMessage(message));
-      const validId = /^\\d{5,25}$/.test(targetId);
+      const validId = /^\d{5,25}$/.test(targetId);
       const cannotModerateAdmin = isAdminId(targetId);
 
       if (command === "/help") {
         say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /delete <messageId>.");
       } else if (command === "/name") {
-        const newName = text.trim().split(/\\s+/).slice(2).join(" ").trim().slice(0, 40);
+        const newName = text.trim().split(/\s+/).slice(2).join(" ").trim().slice(0, 40);
         if (!validId || !newName) return res.status(400).json({ ok: false, message: "Usage: /name <userId> <new name>" });
         mod.names[targetId] = newName;
         if (users[targetId]) { users[targetId].name = newName; await chatLib.saveUsers(users); }
