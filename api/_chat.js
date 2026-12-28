@@ -292,23 +292,14 @@ function runBot(chat, mod, newMsg) {
     { userId, name, messageText: text, flaggedHosts: suspiciousHosts.slice(0, 4) }
   );
 
-  const previousWarnings = mod.warnings.filter((w) =>
-    String(w.userId) === userId && now - Number(w.at || 0) <= 10 * 60 * 1000
-  );
   addWarningRecord(mod, { userId, name }, "Auto-warning: " + reason, BOT_NAME, BOT_ID);
 
-  let mutedNow = false;
-  if (severe || (spam && previousWarnings.length >= 1)) {
-    const minutes = severe ? 5 : 2;
-    setMute(mod, { userId, name }, minutes, "Auto-mute: " + reason, BOT_NAME, BOT_ID);
-    mutedNow = true;
-    addAlert(mod, "mute", "high", name + " auto-muted for " + minutes + " minutes (" + reason + ")", { userId, name });
-  }
+  // Automatic moderation never bans users: detected spam/phishing gets a 15-minute mute.
+  const minutes = 15;
+  setMute(mod, { userId, name }, minutes, "Auto-mute: " + reason, BOT_NAME, BOT_ID);
+  addAlert(mod, "mute", "high", name + " auto-muted for " + minutes + " minutes (" + reason + ")", { userId, name });
 
-  const actionText = mutedNow
-    ? "⚠️ " + name + "'s message was removed (" + reason + "). The anti-raid bot issued a warning and a temporary " + (severe ? "5" : "2") + "-minute mute."
-    : "⚠️ " + name + "'s message was removed (" + reason + "). Warning issued by " + BOT_NAME + "; repeated violations may result in a temporary mute.";
-  chat.messages.push(makeBotMessage(actionText));
+  chat.messages.push(makeBotMessage("⚠️ " + name + "'s message was removed (" + reason + "). The anti-raid bot issued a 15-minute mute. It does not automatically ban users."));
 }
 
 async function buildState(session) {
