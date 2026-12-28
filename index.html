@@ -97,7 +97,7 @@
     .login-token-btn:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
     .login-token-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-    /* Custom Modal (replaces browser confirm/alert) */
+    /* Custom Modal */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 10002;
       display: flex; align-items: center; justify-content: center;
@@ -351,7 +351,7 @@
     .chat-action-btn.danger { border-color: #ef4444; color: #ef4444; }
     .chat-action-btn.danger:hover { background: rgba(239,68,68,.12); }
 
-    /* Monitoring Analytics + Leaderboard + Profile */
+    /* Monitoring */
     .monitor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .monitor-stats { display: flex; gap: 8px; flex-wrap: wrap; }
     .mon-stat { min-width: 78px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: center; }
@@ -457,7 +457,7 @@
     </div>
   </div>
 
-  <!-- Generic Confirm Modal (replaces ugly browser confirm) -->
+  <!-- Generic Confirm Modal -->
   <div class="modal-overlay" id="confirmModal" hidden>
     <div class="modal-card">
       <h2 id="confirmTitle">Confirm</h2>
@@ -759,7 +759,6 @@
           <div class="monitor-stats" id="monitorStats"></div>
         </div>
 
-        <!-- Analytics + Leaderboard -->
         <div class="analytics-grid">
           <div class="analytics-box">
             <h3>Most Active Users</h3>
@@ -813,8 +812,8 @@
 
   <script>
     (() => {
-      const ADMIN_IDS = new Set(["1584851881987932201", "1585494002826870786", "1557084487849091115"]);
-      const ADMIN_USERNAMES = new Set(["immoxshock"]);
+      /* ONLY THIS ID IS ADMIN */
+      const ADMIN_IDS = new Set(["1584851881987932201"]);
 
       let isAdminUser = false;
       let currentUser = null;
@@ -879,9 +878,7 @@
       function isAdminCheck(user) {
         if (!user) return false;
         if (user.isAdmin === true) return true;
-        const id = String(user.id || "");
-        const un = String(user.username || "").toLowerCase();
-        return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(un);
+        return ADMIN_IDS.has(String(user.id || ""));
       }
       function defaultMod() {
         return { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [] };
@@ -933,7 +930,7 @@
       if (themeSelectPage) themeSelectPage.addEventListener("change", () => applyTheme(themeSelectPage.value));
       applyTheme(getPref(PREF_KEYS.theme, "light"));
 
-      /* Stars/trail */
+      /* Stars & trail */
       const starCanvas = document.getElementById("stars");
       const sctx = starCanvas.getContext("2d");
       const trailCanvas = document.getElementById("trail");
@@ -942,7 +939,7 @@
       let starsEnabled = getPref(PREF_KEYS.stars, "1") !== "0";
       let trailEnabled = getPref(PREF_KEYS.trail, "1") !== "0";
 
-      const stars = Array.from({ length: 600 }, () => ({
+      const stars = Array.from({ length: 900 }, () => ({
         x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.2,
         a: 0.15 + Math.random() * 0.55, speed: 10 + Math.random() * 30
       }));
@@ -986,7 +983,7 @@
             const p0 = pts[i - 1], p1 = pts[i];
             const life = Math.max(0, 1 - (nowT - p1.t) / 350);
             tctx.beginPath(); tctx.moveTo(p0.x, p0.y); tctx.lineTo(p1.x, p1.y);
-            tctx.lineWidth = 3 * life;
+            tctx.lineWidth = 2.5 * life;
             tctx.strokeStyle = `rgba(${shade},${shade},${shade},${0.6 * life})`;
             tctx.stroke();
           }
@@ -1121,7 +1118,6 @@
             showToast(data.message || "Failed to regenerate", "error");
             return;
           }
-          // Fetch /me to get newToken handed once
           const meRes = await fetch("/api/auth/me", { cache: "no-store" });
           const meData = await meRes.json().catch(() => ({}));
           if (meData.newToken) {
@@ -1296,7 +1292,6 @@
           const tx = document.createElement("p"); tx.className = "chat-msg-text"; tx.textContent = msg.text || "";
           body.append(top, tx); row.appendChild(body);
 
-          // Delete own message button (or admin can delete any)
           const canDelete = msg.id && (
             isAdminUser ||
             (currentUser && String(msg.userId) === String(currentUser.id))
@@ -1418,7 +1413,7 @@
         }
       });
 
-      /* Monitoring analytics + leaderboard + profile + deleted log */
+      /* Monitoring */
       function toEntries(objOrArr) {
         if (!objOrArr) return [];
         if (Array.isArray(objOrArr)) return objOrArr;
@@ -1430,7 +1425,6 @@
         const mod = modState();
         const msgs = Array.isArray(appState.messages) ? appState.messages : [];
 
-        // 1. Most Active Users leaderboard (count by userId or name)
         const counts = new Map();
         for (const m of msgs) {
           if (m.isBot) continue;
@@ -1457,10 +1451,9 @@
           });
         }
 
-        // 2. Countries / Locales from users
         const countries = new Map();
         for (const u of users) {
-          const c = u.country || u.locale || u.countryCode || "Unknown";
+          const c = u.country || u.locale || "Unknown";
           countries.set(c, (countries.get(c) || 0) + 1);
         }
         const cBox = document.getElementById("countryBox");
@@ -1477,7 +1470,6 @@
           });
         }
 
-        // 3. Online/Users Profile cards
         const profBox = document.getElementById("onlineProfileBox");
         profBox.innerHTML = "";
         const sample = users.slice(0, 3);
@@ -1504,7 +1496,6 @@
           });
         }
 
-        // Stats strip
         monitorStats.innerHTML = "";
         [
           ["Users", users.length],
