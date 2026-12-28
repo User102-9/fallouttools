@@ -37,6 +37,13 @@ module.exports = async (req, res) => {
   try {
     const userKey = "hits:user:" + user.id;
     let config = await getJSON(userKey, {});
+    if (req.method === "GET" && !config.tokenHash) {
+      const token = crypto.randomBytes(32).toString("base64url");
+      const tokenHash = hash(token);
+      config = { tokenHash, tokenEncrypted: encrypt(token), createdAt: Date.now() };
+      await setJSON(userKey, config);
+      await setJSON("hits:token:" + tokenHash, String(user.id));
+    }
     if (req.method === "POST") {
       const action = String((req.body && req.body.action) || "");
       if (action === "regenerate") {
