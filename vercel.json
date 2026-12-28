@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/dashboard", "destination": "/index.html" }
+    {
+      "source": "/api/auth/me",
+      "destination": "/api/auth-session?route=me"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth-session?route=logout"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    }
   ]
 }
