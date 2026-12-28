@@ -35,7 +35,7 @@ module.exports = async (req, res) => {
       const cannotModerateAdmin = isAdminId(targetId);
 
       if (command === "/help") {
-        say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /delete <messageId>.");
+        say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /userinfo <userId> | /warnings <userId> | /delete <messageId>.");
       } else if (command === "/name") {
         const newName = text.trim().split(/\s+/).slice(2).join(" ").trim().slice(0, 40);
         if (!validId || !newName) return res.status(400).json({ ok: false, message: "Usage: /name <userId> <new name>" });
@@ -50,13 +50,21 @@ module.exports = async (req, res) => {
         const [removed] = chat.messages.splice(index, 1);
         chatLib.addDeleted(mod, removed, displayName(session), userId, "Deleted by admin command");
         say("🗑️ Message deleted.");
-      } else if (["/warn", "/mute", "/unmute", "/kick", "/unkick", "/ban", "/unban"].includes(command)) {
+      } else if (["/warn", "/mute", "/unmute", "/kick", "/unkick", "/ban", "/unban", "/userinfo", "/warnings"].includes(command)) {
         if (!validId) return res.status(400).json({ ok: false, message: "Enter a valid user ID. Usage: " + command + " <userId>" });
         if (cannotModerateAdmin && ["/warn", "/mute", "/kick", "/ban"].includes(command)) {
           return res.status(403).json({ ok: false, message: "You cannot warn, mute, kick, or ban another admin." });
         }
         const reason = rest.join(" ").slice(0, 200);
-        if (command === "/warn") {
+        if (command === "/userinfo") {
+          const profile = users[targetId] || {};
+          const status = mod.banned[targetId] ? "banned" : mod.kicked[targetId] && mod.kicked[targetId].until > now ? "kicked" : mod.muted[targetId] && mod.muted[targetId].until > now ? "muted" : "normal";
+          say("ℹ️ " + targetName + " (" + targetId + ") — messages: " + (profile.messages || 0) + ", status: " + status + ".");
+        } else if (command === "/warnings") {
+          const records = mod.warnings.filter((w) => String(w.userId) === targetId);
+          const latest = records[0];
+          say("⚠️ " + targetName + " has " + records.length + " warning(s)." + (latest ? " Latest: " + String(latest.reason || "No reason") : ""));
+        } else if (command === "/warn") {
           const warning = chatLib.addWarningRecord(mod, { userId: targetId, name: targetName }, reason || "Warning issued by admin", displayName(session), userId);
           chatLib.addAlert(mod, "warn", "medium", displayName(session) + " warned " + targetName, { userId: targetId, name: targetName });
           say("⚠️ Warning issued to " + targetName + " (warning " + warning.count + ").");
