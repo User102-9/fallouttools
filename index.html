@@ -84,6 +84,39 @@
       background: #fff; color: #000; border-color: #fff;
     }
 
+    .login-token-btn {
+      margin-top: 12px; min-width: 260px; height: 42px; padding: 0 22px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border-radius: 999px;
+      background: transparent; color: var(--fg);
+      border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer; font-family: inherit;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease;
+    }
+    .login-token-btn:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
+    .login-token-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+    #tokenModal {
+      position: fixed; inset: 0; z-index: 10001;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.45); padding: 20px;
+    }
+    .token-modal-card {
+      width: min(420px, 100%); padding: 24px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--panel);
+      text-align: left;
+    }
+    .token-modal-card h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+    .token-modal-card p { margin: 0 0 14px; font-size: 11px; color: var(--muted); }
+    .token-modal-input {
+      width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); padding: 0 12px;
+      font-family: ui-monospace, monospace; font-size: 13px; outline: none; margin-bottom: 12px;
+    }
+    .token-modal-input:focus { border-color: var(--fg); }
+    .token-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
     #appView {
       position: relative; z-index: 2;
       height: 100vh; width: 100%;
@@ -214,6 +247,11 @@
       font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
     }
     .danger-btn:hover { background: rgba(239,68,68,.12); }
+    .token-display {
+      font-family: ui-monospace, monospace; font-size: 12px; letter-spacing: .06em;
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); word-break: break-all;
+    }
 
     /* Referrals */
     .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -228,7 +266,7 @@
 
     .coming-soon { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
-    /* Chat — WAY bigger */
+    /* Chat — way bigger */
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .chat-bot-status { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .chat-bot-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
@@ -330,7 +368,25 @@
       <svg viewBox="0 0 24 24"><path d="M20.317 4.369a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.53 18.53 0 0 0-5.487 0 12.766 12.766 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       <span>Login With Discord</span>
     </a>
+
+    <button class="login-token-btn" id="openTokenLoginBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 3.8-5h11.2v2h-2v2h-2v-2h-2v2h-2v-2h-3.2A4 4 0 0 1 7 14zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+      <span>Login with Token</span>
+    </button>
   </main>
+
+  <!-- Token Login Modal -->
+  <div id="tokenModal" hidden>
+    <div class="token-modal-card">
+      <h2>Login with Token</h2>
+      <p>Enter your 18-character login token.</p>
+      <input class="token-modal-input" id="tokenInput" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="18-character token" />
+      <div class="token-modal-actions">
+        <button class="chat-action-btn" id="tokenCancelBtn" type="button">Cancel</button>
+        <button class="chat-action-btn" id="tokenSubmitBtn" type="button">Login</button>
+      </div>
+    </div>
+  </div>
 
   <div id="appView">
     <aside class="sidebar">
@@ -354,41 +410,20 @@
         Settings
       </button>
 
-      <div class="side-section-label">CREATE</div>
-      <button class="side-item" data-page="logs" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
-        Logs
-      </button>
-
-      <button class="side-item" data-page="filter" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span>
-        Filter
-      </button>
-
-      <button class="side-item" data-page="bypass" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l7 3v6c0 5-3 9-7 11-4-2-7-6-7-11V5z"/></svg></span>
-        Bypass
-      </button>
-
-      <button class="side-item" data-page="controller" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 .1-1 7.5 7.5 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.3 2.6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.3-2.6a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>
-        Controller
-      </button>
-
-      <button class="side-item" data-page="visits" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg></span>
-        Visits
-      </button>
-
       <div class="side-section-label">OTHER</div>
       <button class="side-item" data-page="referral" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 15v-4H8l4-6 4 6h-3v4z"/></svg></span>
         Referrals
       </button>
 
-      <button class="side-item" data-page="docs" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
-        Docs
+      <!-- Admin-only items (hidden by default) -->
+      <button class="side-item admin-only" id="sideHitsBtn" data-page="hits" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
+        Hits
+      </button>
+      <button class="side-item admin-only" id="sideMonitorBtn" data-page="monitor" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span>
+        Monitoring
       </button>
 
       <a class="side-item" href="https://discord.gg/" target="_blank" rel="noreferrer">
@@ -511,6 +546,23 @@
             </div>
           </div>
 
+          <!-- Login Token -->
+          <div class="ref-box" style="grid-column: 1 / -1;">
+            <div class="ref-label">Login Token</div>
+            <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
+              Your personal 18-character login token (auto-generated). Keep it secret — anyone with this token can log in as you.
+            </p>
+            <div class="setting-row">
+              <div style="flex:1;min-width:0;">
+                <div class="token-display" id="settingsTokenDisplay">—</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="chat-action-btn" id="copyTokenBtn" type="button">Copy</button>
+                <button class="chat-action-btn danger" id="regenTokenBtn" type="button">Regenerate</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Preferences -->
           <div class="ref-box">
             <div class="ref-label">Chat & Preferences</div>
@@ -562,25 +614,6 @@
               <button class="danger-btn" id="logoutSettingsBtn" type="button">Sign Out</button>
             </div>
           </div>
-
-          <!-- Admin -->
-          <div class="ref-box" id="settingsAdminBox" hidden>
-            <div class="ref-label">Admin</div>
-            <div class="setting-row">
-              <div>
-                Admin Monitoring
-                <small>Open live moderation log</small>
-              </div>
-              <button class="chat-action-btn" id="openMonitorFromSettings" type="button">Open</button>
-            </div>
-            <div class="setting-row">
-              <div>
-                Hits panel
-                <small>Open admin hits page</small>
-              </div>
-              <button class="chat-action-btn" id="openHitsFromSettings" type="button">Open</button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -612,36 +645,6 @@
         </form>
       </div>
 
-      <!-- LOGS -->
-      <div class="content-card" id="page-logs">
-        <div class="card-head"><div><h2>Logs</h2><p class="card-sub">Activity log</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- FILTER -->
-      <div class="content-card" id="page-filter">
-        <div class="card-head"><div><h2>Filter</h2><p class="card-sub">Filter tools & items</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- BYPASS -->
-      <div class="content-card" id="page-bypass">
-        <div class="card-head"><div><h2>Bypass</h2><p class="card-sub">Bypass utilities</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- CONTROLLER -->
-      <div class="content-card" id="page-controller">
-        <div class="card-head"><div><h2>Controller</h2><p class="card-sub">Create · Controller</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- VISITS -->
-      <div class="content-card" id="page-visits">
-        <div class="card-head"><div><h2>Visits</h2><p class="card-sub">Create · Visits</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
       <!-- REFERRALS -->
       <div class="content-card" id="page-referral">
         <div class="card-head">
@@ -668,19 +671,13 @@
         </div>
       </div>
 
-      <!-- DOCS -->
-      <div class="content-card" id="page-docs">
-        <div class="card-head"><div><h2>Docs</h2><p class="card-sub">Documentation</p></div></div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- HITS -->
+      <!-- HITS (Admin only) -->
       <div class="content-card" id="page-hits">
         <div class="card-head"><div><h2>Hits</h2><p class="card-sub">Admin only</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
-      <!-- MONITORING -->
+      <!-- MONITORING (Admin only) -->
       <div class="content-card" id="page-monitor">
         <div class="monitor-header">
           <div>
@@ -749,7 +746,8 @@
         autoscroll: "bs27_autoscroll",
         compact: "bs27_compact",
         botDisabled: "bs27_bot_disabled",
-        localMessages: "bs27_local_messages"
+        localMessages: "bs27_local_messages",
+        userToken: "bs27_user_token"
       };
 
       function getPref(key, fallback) {
@@ -760,6 +758,30 @@
       }
       function setPref(key, value) {
         try { localStorage.setItem(key, value); } catch {}
+      }
+
+      /* Secure 18-char token generation (a-zA-Z0-9) */
+      const TOKEN_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      function generateToken() {
+        const arr = new Uint32Array(18);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < 18; i++) arr[i] = Math.floor(Math.random() * 0xffffffff);
+        }
+        let out = "";
+        for (let i = 0; i < 18; i++) {
+          out += TOKEN_CHARS[arr[i] % TOKEN_CHARS.length];
+        }
+        return out;
+      }
+      function ensureUserToken() {
+        let tok = getPref(PREF_KEYS.userToken, "");
+        if (!/^[a-zA-Z0-9]{18}$/.test(tok)) {
+          tok = generateToken();
+          setPref(PREF_KEYS.userToken, tok);
+        }
+        return tok;
       }
 
       function isAdminCheck(user) {
@@ -878,6 +900,39 @@
       }
       requestAnimationFrame(frame);
 
+      /* Token login modal */
+      const tokenModal = document.getElementById("tokenModal");
+      const tokenInput = document.getElementById("tokenInput");
+      document.getElementById("openTokenLoginBtn").addEventListener("click", () => {
+        tokenInput.value = "";
+        tokenModal.hidden = false;
+        tokenInput.focus();
+      });
+      document.getElementById("tokenCancelBtn").addEventListener("click", () => { tokenModal.hidden = true; });
+      document.getElementById("tokenSubmitBtn").addEventListener("click", async () => {
+        const tok = tokenInput.value.trim();
+        if (!/^[a-zA-Z0-9]{18}$/.test(tok)) {
+          showToast("Token must be 18 letters/numbers.", "error");
+          return;
+        }
+        try {
+          const res = await fetch("/api/auth/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: tok })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showToast(data.message || "Invalid token", "error");
+            return;
+          }
+          tokenModal.hidden = true;
+          checkAuth();
+        } catch {
+          showToast("Network error.", "error");
+        }
+      });
+
       /* Navigation */
       const loginView = document.getElementById("loginView");
       const appView = document.getElementById("appView");
@@ -887,13 +942,7 @@
         tools: document.getElementById("page-tools"),
         settings: document.getElementById("page-settings"),
         chat: document.getElementById("page-chat"),
-        logs: document.getElementById("page-logs"),
-        filter: document.getElementById("page-filter"),
-        bypass: document.getElementById("page-bypass"),
-        controller: document.getElementById("page-controller"),
-        visits: document.getElementById("page-visits"),
         referral: document.getElementById("page-referral"),
-        docs: document.getElementById("page-docs"),
         hits: document.getElementById("page-hits"),
         monitor: document.getElementById("page-monitor")
       };
@@ -923,15 +972,13 @@
         document.getElementById("settingsUsername").textContent = currentUser ? displayName(currentUser) : "—";
         document.getElementById("settingsUserId").textContent = currentUser ? String(currentUser.id || "—") : "—";
         document.getElementById("settingsRole").textContent = isAdminUser ? "Administrator" : "Member";
+        document.getElementById("settingsTokenDisplay").textContent = ensureUserToken();
 
         setToggle(document.getElementById("toggleStars"), starsEnabled);
         setToggle(document.getElementById("toggleTrail"), trailEnabled);
         setToggle(document.getElementById("toggleTimestamps"), getPref(PREF_KEYS.timestamps, "1") !== "0");
         setToggle(document.getElementById("toggleAutoscroll"), getPref(PREF_KEYS.autoscroll, "1") !== "0");
         setToggle(document.getElementById("toggleCompact"), getPref(PREF_KEYS.compact, "0") === "1");
-
-        const adminBox = document.getElementById("settingsAdminBox");
-        if (adminBox) adminBox.hidden = !isAdminUser;
       }
 
       document.getElementById("toggleStars").addEventListener("click", (e) => {
@@ -962,6 +1009,26 @@
         document.body.classList.toggle("compact", on);
       });
 
+      document.getElementById("copyTokenBtn").addEventListener("click", async () => {
+        const tok = ensureUserToken();
+        const ok = await copyText(tok);
+        showToast(ok ? "Token copied" : "Copy failed", ok ? "info" : "error");
+      });
+      document.getElementById("regenTokenBtn").addEventListener("click", async () => {
+        if (!confirm("Regenerate your login token? Your old token will stop working.")) return;
+        const newTok = generateToken();
+        setPref(PREF_KEYS.userToken, newTok);
+        document.getElementById("settingsTokenDisplay").textContent = newTok;
+        try {
+          await fetch("/api/auth/token", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: newTok })
+          });
+        } catch {}
+        showToast("Token regenerated");
+      });
+
       document.getElementById("settingsLogoutBtn").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
       document.getElementById("logoutSettingsBtn").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
       document.getElementById("settingsCopyIdBtn").addEventListener("click", async () => {
@@ -970,15 +1037,15 @@
         showToast(ok ? "Discord ID copied" : "Copy failed", ok ? "info" : "error");
       });
       document.getElementById("clearLocalBtn").addEventListener("click", () => {
-        Object.values(PREF_KEYS).forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+        Object.values(PREF_KEYS).forEach((k) => {
+          if (k !== PREF_KEYS.userToken) { try { localStorage.removeItem(k); } catch {} }
+        });
         showToast("Local preferences cleared");
         applyTheme("light");
         starsEnabled = true; trailEnabled = true;
         updateSettingsUI();
       });
       document.getElementById("reloadAppBtn").addEventListener("click", () => window.location.reload());
-      document.getElementById("openMonitorFromSettings").addEventListener("click", () => showPage("monitor"));
-      document.getElementById("openHitsFromSettings").addEventListener("click", () => showPage("hits"));
 
       async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -1099,13 +1166,8 @@
         const disabled = botIsDisabled();
 
         let msgs = Array.isArray(appState.messages) ? [...appState.messages] : [];
-        // Merge local messages if server doesn't have them
         if (!msgs.length) msgs = localMessages();
-
-        // Filter out bot messages if bot disabled
-        if (disabled) {
-          msgs = msgs.filter((m) => !m.isBot);
-        }
+        if (disabled) msgs = msgs.filter((m) => !m.isBot);
 
         chatMessages.innerHTML = "";
         if (!msgs.length) {
@@ -1177,7 +1239,6 @@
       document.getElementById("toggleBotBtn").addEventListener("click", async () => {
         const next = !botIsDisabled();
         setPref(PREF_KEYS.botDisabled, next ? "1" : "0");
-        // Try to tell server too (optional endpoint)
         try {
           await fetch("/api/chat/bot", {
             method: "POST",
@@ -1200,7 +1261,6 @@
         const text = chatInput.value.trim(); if (!text) return;
         chatInput.value = "";
 
-        // Optimistic local message
         const localMsg = {
           name: displayName(currentUser || {}),
           userId: currentUser ? currentUser.id : null,
@@ -1225,7 +1285,6 @@
           appState = data;
           renderAll();
         } catch {
-          // Offline fallback: save locally
           const arr = [...localMessages(), localMsg];
           saveLocalMessages(arr);
           renderChat();
@@ -1400,6 +1459,7 @@
             loginView.style.display = "none";
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
+            ensureUserToken();
             document.getElementById("username").textContent = displayName(data.user);
             const avatarEl = document.getElementById("avatar");
             if (data.user.avatar && data.user.id) {
@@ -1409,6 +1469,8 @@
             }
             document.getElementById("hitsPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("monitorPillBtn").classList.toggle("admin-visible", isAdminUser);
+            document.getElementById("sideHitsBtn").classList.toggle("admin-visible", isAdminUser);
+            document.getElementById("sideMonitorBtn").classList.toggle("admin-visible", isAdminUser);
             if (window.location.pathname !== "/dashboard" || window.location.search) {
               window.history.replaceState({}, "", "/dashboard");
             }
