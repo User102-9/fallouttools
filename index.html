@@ -97,7 +97,6 @@
     .login-token-btn:hover { background: var(--card); border-color: var(--fg); transform: translateY(-1px); }
     .login-token-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-    /* Custom Modal */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 10002;
       display: flex; align-items: center; justify-content: center;
@@ -256,7 +255,6 @@
     .card-head h2 { margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
     .card-sub { margin: 0; font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 
-    /* Settings */
     .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 850px) { .settings-grid { grid-template-columns: 1fr; } }
     .ref-box { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 14px; }
@@ -291,7 +289,6 @@
       user-select: all;
     }
 
-    /* Referrals */
     .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 850px) { .ref-grid { grid-template-columns: 1fr; } }
     .ref-row { display: flex; gap: 8px; }
@@ -304,7 +301,6 @@
 
     .coming-soon { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
-    /* Chat */
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .chat-bot-status { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .chat-bot-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
@@ -351,7 +347,6 @@
     .chat-action-btn.danger { border-color: #ef4444; color: #ef4444; }
     .chat-action-btn.danger:hover { background: rgba(239,68,68,.12); }
 
-    /* Monitoring */
     .monitor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .monitor-stats { display: flex; gap: 8px; flex-wrap: wrap; }
     .mon-stat { min-width: 78px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: center; }
@@ -444,7 +439,6 @@
     </button>
   </main>
 
-  <!-- Token Login Modal -->
   <div class="modal-overlay" id="tokenModal" hidden>
     <div class="modal-card">
       <h2>Login with Token</h2>
@@ -457,7 +451,6 @@
     </div>
   </div>
 
-  <!-- Generic Confirm Modal -->
   <div class="modal-overlay" id="confirmModal" hidden>
     <div class="modal-card">
       <h2 id="confirmTitle">Confirm</h2>
@@ -546,7 +539,6 @@
         </div>
       </div>
 
-      <!-- SITES -->
       <div class="content-card active" id="page-sites">
         <div class="card-head">
           <div>
@@ -557,7 +549,6 @@
         <p class="coming-soon">Select a page from the sidebar</p>
       </div>
 
-      <!-- TOOLS -->
       <div class="content-card" id="page-tools">
         <div class="card-head">
           <div>
@@ -568,7 +559,6 @@
         <p class="coming-soon">Coming Soon</p>
       </div>
 
-      <!-- SETTINGS -->
       <div class="content-card" id="page-settings">
         <div class="card-head">
           <div>
@@ -633,11 +623,10 @@
             </div>
           </div>
 
-          <!-- Login Token -->
           <div class="ref-box" style="grid-column: 1 / -1;">
             <div class="ref-label">Login Token (30-Day Secure)</div>
             <p style="margin:0 0 10px;font-size:11px;color:var(--muted);">
-              Your private 64-character token is stored securely (hashed) on the server for 30 days, so you can log in even after turning off your PC or switching devices. It is only shown once when generated — copy it now.
+              Your private 64-character token is stored securely (hashed) on the server for 30 days.
             </p>
             <div class="setting-row">
               <div style="flex:1;min-width:0;">
@@ -688,7 +677,6 @@
         </div>
       </div>
 
-      <!-- CHAT -->
       <div class="content-card" id="page-chat">
         <div class="chat-header">
           <div><h2 style="margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Live Chat</h2></div>
@@ -708,7 +696,6 @@
 
         <div class="chat-notice" id="chatNotice" hidden></div>
         <div class="chat-mute-banner" id="chatMuteBanner" hidden></div>
-
         <div class="chat-messages" id="chatMessages"></div>
 
         <form class="chat-input-row" id="chatForm">
@@ -717,7 +704,6 @@
         </form>
       </div>
 
-      <!-- REFERRALS -->
       <div class="content-card" id="page-referral">
         <div class="card-head">
           <div><h2>Referrals</h2><p class="card-sub">Invite 10 friends → VIP Tag</p></div>
@@ -743,13 +729,11 @@
         </div>
       </div>
 
-      <!-- HITS (Admin only) -->
       <div class="content-card" id="page-hits">
         <div class="card-head"><div><h2>Hits</h2><p class="card-sub">Admin only</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
-      <!-- MONITORING (Admin only) -->
       <div class="content-card" id="page-monitor">
         <div class="monitor-header">
           <div>
@@ -765,12 +749,12 @@
             <div id="leaderboardBox"><div class="mon-empty">No activity yet.</div></div>
           </div>
           <div class="analytics-box">
-            <h3>User Countries / Locales</h3>
-            <div id="countryBox"><div class="mon-empty">No locale data yet.</div></div>
+            <h3>User Countries / Locations</h3>
+            <div id="countryBox"><div class="mon-empty">No location data yet.</div></div>
           </div>
           <div class="analytics-box">
-            <h3>Online Users Profile</h3>
-            <div id="onlineProfileBox"><div class="mon-empty">No users online.</div></div>
+            <h3>Users Profile & Joined From</h3>
+            <div id="onlineProfileBox"><div class="mon-empty">No users yet.</div></div>
           </div>
         </div>
 
@@ -812,7 +796,6 @@
 
   <script>
     (() => {
-      /* ONLY THIS ID IS ADMIN */
       const ADMIN_IDS = new Set(["1584851881987932201"]);
 
       let isAdminUser = false;
@@ -845,7 +828,6 @@
         try { localStorage.setItem(key, value); } catch {}
       }
 
-      /* Custom confirm modal */
       let confirmResolver = null;
       const confirmModal = document.getElementById("confirmModal");
       const confirmTitle = document.getElementById("confirmTitle");
@@ -917,7 +899,6 @@
           .replace(/'/g, "&#039;");
       }
 
-      /* Theme */
       const themeSelect = document.getElementById("themeSelect");
       const themeSelectPage = document.getElementById("themeSelectPage");
       function applyTheme(theme) {
@@ -930,7 +911,6 @@
       if (themeSelectPage) themeSelectPage.addEventListener("change", () => applyTheme(themeSelectPage.value));
       applyTheme(getPref(PREF_KEYS.theme, "light"));
 
-      /* Stars & trail */
       const starCanvas = document.getElementById("stars");
       const sctx = starCanvas.getContext("2d");
       const trailCanvas = document.getElementById("trail");
@@ -992,7 +972,6 @@
       }
       requestAnimationFrame(frame);
 
-      /* Token login modal */
       const tokenModal = document.getElementById("tokenModal");
       const tokenInput = document.getElementById("tokenInput");
       document.getElementById("openTokenLoginBtn").addEventListener("click", () => {
@@ -1025,7 +1004,6 @@
         }
       });
 
-      /* Navigation */
       const loginView = document.getElementById("loginView");
       const appView = document.getElementById("appView");
       const sideItems = document.querySelectorAll(".side-item[data-page]");
@@ -1056,7 +1034,6 @@
       document.getElementById("monitorPillBtn").addEventListener("click", () => showPage("monitor"));
       document.getElementById("sideBrand").addEventListener("click", () => showPage("sites"));
 
-      /* Settings UI */
       function setToggle(el, on) { if (el) el.classList.toggle("on", Boolean(on)); }
 
       function updateSettingsUI() {
@@ -1118,12 +1095,10 @@
             showToast(data.message || "Failed to regenerate", "error");
             return;
           }
-          const meRes = await fetch("/api/auth/me", { cache: "no-store" });
-          const meData = await meRes.json().catch(() => ({}));
-          if (meData.newToken) {
-            sessionStorage.setItem(PREF_KEYS.ephemeralToken, meData.newToken);
-            document.getElementById("settingsTokenDisplay").textContent = meData.newToken;
-            const ok = await copyText(meData.newToken);
+          if (data.token) {
+            sessionStorage.setItem(PREF_KEYS.ephemeralToken, data.token);
+            document.getElementById("settingsTokenDisplay").textContent = data.token;
+            const ok = await copyText(data.token);
             showToast(ok ? "New token copied!" : "New token generated", "info");
           } else {
             showToast("Token regenerated", "info");
@@ -1160,7 +1135,6 @@
         } catch { return false; }
       }
 
-      /* Referrals */
       function updateReferralUI() {
         const linkInput = document.getElementById("refLinkInput");
         if (!linkInput) return;
@@ -1197,7 +1171,6 @@
         if (copied) showToast("Referral link copied!", "info");
       });
 
-      /* Chat & Monitoring */
       const chatMessages = document.getElementById("chatMessages");
       const chatForm = document.getElementById("chatForm");
       const chatInput = document.getElementById("chatInput");
@@ -1413,7 +1386,6 @@
         }
       });
 
-      /* Monitoring */
       function toEntries(objOrArr) {
         if (!objOrArr) return [];
         if (Array.isArray(objOrArr)) return objOrArr;
@@ -1425,6 +1397,7 @@
         const mod = modState();
         const msgs = Array.isArray(appState.messages) ? appState.messages : [];
 
+        // Most Active Users
         const counts = new Map();
         for (const m of msgs) {
           if (m.isBot) continue;
@@ -1451,6 +1424,7 @@
           });
         }
 
+        // Countries / Locations
         const countries = new Map();
         for (const u of users) {
           const c = u.country || u.locale || "Unknown";
@@ -1460,7 +1434,7 @@
         cBox.innerHTML = "";
         const cEntries = [...countries.entries()].sort((a, b) => b[1] - a[1]);
         if (!cEntries.length) {
-          cBox.innerHTML = `<div class="mon-empty">No locale data yet.</div>`;
+          cBox.innerHTML = `<div class="mon-empty">No location data yet.</div>`;
         } else {
           cEntries.forEach(([c, n]) => {
             const row = document.createElement("div");
@@ -1470,14 +1444,15 @@
           });
         }
 
+        // Users Profile & Joined From
         const profBox = document.getElementById("onlineProfileBox");
         profBox.innerHTML = "";
-        const sample = users.slice(0, 3);
+        const sample = users.slice(0, 4);
         if (!sample.length) {
-          profBox.innerHTML = `<div class="mon-empty">No users online.</div>`;
+          profBox.innerHTML = `<div class="mon-empty">No users yet.</div>`;
         } else {
           sample.forEach((u) => {
-            const name = u.global_name || u.username || u.name || "User";
+            const name = u.name || u.global_name || u.username || "User";
             const avatarUrl = u.avatar && u.id
               ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`
               : (u.avatarUrl || null);
@@ -1489,7 +1464,7 @@
             meta.innerHTML = `
               <b>${escapeHtml(name)}</b><br>
               ID: ${escapeHtml(String(u.id || "—"))}<br>
-              Country/Locale: ${escapeHtml(String(u.country || u.locale || "Unknown"))}
+              Country: ${escapeHtml(String(u.country || u.locale || "Unknown"))} ${u.city ? "· " + escapeHtml(String(u.city)) : ""}
             `;
             card.appendChild(meta);
             profBox.appendChild(card);
@@ -1679,6 +1654,10 @@
             document.getElementById("monitorPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideHitsBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("sideMonitorBtn").classList.toggle("admin-visible", isAdminUser);
+
+            // Hide admin cards completely if not admin
+            document.getElementById("page-hits").style.display = isAdminUser ? "" : "none";
+            document.getElementById("page-monitor").style.display = isAdminUser ? "" : "none";
 
             if (window.location.pathname !== "/dashboard" || window.location.search) {
               window.history.replaceState({}, "", "/dashboard");
