@@ -1,36 +1,50 @@
-const REST_URL =
-  process.env.KV_REST_API_URL ||
-  process.env.UPSTASH_REDIS_REST_URL ||
-  "";
+const { createClient } = require("redis");
 
-const REST_TOKEN =
-  process.env.KV_REST_API_TOKEN ||
-  process.env.UPSTASH_REDIS_REST_TOKEN ||
-  "";
+const REDIS_URL = process.env.REDIS_URL || "";
+const client = REDIS_URL
+  ? createClient({
+      url: REDIS_URL,
+      socket: { connectTimeout: 5000 }
+    })
+  : null;
 
-const remote = Boolean(REST_URL && REST_TOKEN);
-const mem = new Map();
-
-async function cmd(args) {
-  const res = await fetch(REST_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${REST_TOKEN}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(args)
+if (client) {
+  // Avoid unhandled EventEmitter "error" events in serverless environments.
+  client.on("error", (error) => {
+    console.error("Redis connection error:", error.message);
   });
-  if (!res.ok) throw new Error(`KV HTTP ${res.status}`);
-  const data = await res.json();
-  if (data && data.error) throw new Error(String(data.error));
-  return data ? data.result : null;
 }
+
+let connectPromise = null;
+
+async function ensureConnected() {
+  if (!client) return false;
+
+  if (!client.isOpen) {
+    if (!connectPromise) {
+      connectPromise = client.connect().catch((error) => {
+        connectPromise = null;
+        throw error;
+      });
+    }
+    await connectPromise;
+  }
+
+  return true;
+}
+
+const mem = new Map();
 
 async function getJSON(key, fallback) {
   try {
     let raw;
-    if (remote) raw = await cmd(["GET", key]);
-    else raw = mem.has(key) ? mem.get(key) : null;
+
+    if (client) {
+      await ensureConnected();
+      raw = await client.get(key);
+    } else {
+      raw = mem.has(key) ? mem.get(key) : null;
+    }
 
     if (raw == null) return fallback;
     const parsed = JSON.parse(raw);
@@ -42,11 +56,14 @@ async function getJSON(key, fallback) {
 
 async function setJSON(key, value) {
   const raw = JSON.stringify(value);
-  if (remote) {
-    await cmd(["SET", key, raw]);
+
+  if (client) {
+    await ensureConnected();
+    await client.set(key, raw);
     return;
   }
+
   mem.set(key, raw);
 }
 
-module.exports = { getJSON, setJSON, remote };
+module.exports = { getJSON, setJSON, remote: Boolean(client) };
