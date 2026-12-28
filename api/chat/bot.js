@@ -1,19 +1,15 @@
-let kv = null;
-try { kv = require("@vercel/kv").kv; } catch {}
+const kv = require("../_kv");
+const { getSession, isAdminId, isAdminUser } = require("../_auth");
 
 module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false });
-  if (!kv) return res.status(500).json({ ok: false, message: "KV not configured" });
+  const session = getSession(req);
+  if (!session || !(isAdminUser(session) || isAdminId(session.id))) {
+    return res.status(403).json({ ok: false, message: "Admin only" });
+  }
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const disabled = Boolean(body.disabled);
-
-  let state = (await kv.get("chat:state")) || {
-    messages: [],
-    mod: { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [] },
-    users: [],
-    botDisabled: false,
-  };
-  state.botDisabled = disabled;
-  await kv.set("chat:state", state);
-  res.status(200).json({ ok: true, botDisabled: disabled });
+  await kv.setJSON("fallout:chat:botDisabled", disabled);
+  return res.status(200).json({ ok: true, botDisabled: disabled });
 };
