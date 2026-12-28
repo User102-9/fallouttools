@@ -321,6 +321,8 @@
     }
     .chat-msg { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); position: relative; }
     .chat-msg.bot { border-color: rgba(88,101,242,.45); }
+    .chat-msg.pending { opacity: .78; }
+    .chat-send:disabled { opacity: .55; cursor: wait; }
     .chat-msg-body { min-width: 0; flex: 1; }
     .chat-msg-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
     .chat-msg-name { font-size: 13px; font-weight: 700; }
@@ -805,6 +807,9 @@
       let pollTimer = null;
       let polling = false;
       let toastTimer = null;
+      let lastMessagesHash = "";
+      let optimisticMsgs = [];
+      let sendInProgress = false;
 
       const root = document.documentElement;
 
@@ -897,6 +902,17 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#039;");
+      }
+      // Display only a masked network identifier in the admin UI.
+      function maskIp(value) {
+        const ip = String(value || "").trim();
+        if (!ip || ip === "Unknown") return "Unknown";
+        if (ip.includes(":")) {
+          const parts = ip.split(":").filter(Boolean);
+          return parts.length > 2 ? `${parts.slice(0, 2).join(":")}::…` : `${parts.join(":")}::…`;
+        }
+        const parts = ip.split(".");
+        return parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.×` : "Available";
       }
 
       const themeSelect = document.getElementById("themeSelect");
@@ -1196,19 +1212,34 @@
         if (btn) btn.textContent = disabled ? "Enable Bot" : "Disable Bot";
       }
 
-      async function fetchState() {
+      async function fetchState(force = false) {
         if (polling) return;
         polling = true;
         try {
           const res = await fetch("/api/chat/state", { cache: "no-store" });
-          if (res.status === 401) { renderAll(); return; }
-          const data = await res.json();
-          if (!data || !data.ok) return;
-          appState = data;
-          renderAll();
-        } catch {} finally { polling = false; }
+          if (res.status === 401) {
+            stopPolling();
+            loginView.style.display = "";
+            appView.classList.remove("visible");
+            return;
+          }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data || !data.ok) return;
+
+          const serverMessages = Array.isArray(data.messages) ? data.messages : [];
+          const serverIds = new Set(serverMessages.map((m) => String(m.id)));
+          // Keep local pending messages until the server confirms or rejects them.
+          optimisticMsgs = optimisticMsgs.filter((m) => !m.serverId && !serverIds.has(String(m.id)));
+          const mergedMessages = [...serverMessages, ...optimisticMsgs];
+          mergedMessages.sort((a, b) => Number(a.at || 0) - Number(b.at || 0));
+
+          appState = { ...data, messages: mergedMessages };
+          renderAll({ forceChat: force });
+        } catch {
+          // Keep the currently displayed messages during temporary network failures.
+        } finally { polling = false; }
       }
-      function startPolling() { if (!pollTimer) { fetchState(); pollTimer = setInterval(fetchState, 2500); } }
+      function startPolling() { if (!pollTimer) { fetchState(true); pollTimer = setInterval(() => fetchState(false), 3000); } }
       function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
       function buildAvatarNode(user, large = false) {
@@ -1224,7 +1255,7 @@
         return av;
       }
 
-      function renderChat() {
+      function renderChat(force = false) {
         if (!chatMessages) return;
         const showTimestamps = getPref(PREF_KEYS.timestamps, "1") !== "0";
         const autoScroll = getPref(PREF_KEYS.autoscroll, "1") !== "0";
@@ -1232,18 +1263,26 @@
 
         let msgs = Array.isArray(appState.messages) ? [...appState.messages] : [];
         if (disabled) msgs = msgs.filter((m) => !m.isBot);
+        const nextHash = JSON.stringify({
+          timestamps: showTimestamps, disabled,
+          messages: msgs.map((m) => [m.id, m.userId, m.name, m.text, m.at, !!m.isBot, !!m.pending])
+        });
+        if (!force && nextHash === lastMessagesHash) return;
 
-        chatMessages.innerHTML = "";
+        const wasNearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 80;
+        const previousScrollTop = chatMessages.scrollTop;
+        const fragment = document.createDocumentFragment();
+
         if (!msgs.length) {
           const empty = document.createElement("div");
           empty.className = "mon-empty";
           empty.textContent = "No messages yet.";
-          chatMessages.appendChild(empty);
+          fragment.appendChild(empty);
         }
 
         for (const msg of msgs) {
           const row = document.createElement("div");
-          row.className = "chat-msg" + (msg.isBot ? " bot" : "");
+          row.className = "chat-msg" + (msg.isBot ? " bot" : "") + (msg.pending ? " pending" : "");
           row.appendChild(buildAvatarNode({ name: msg.name, avatarUrl: msg.avatarUrl, isBot: msg.isBot }));
 
           const body = document.createElement("div"); body.className = "chat-msg-body";
@@ -1256,7 +1295,9 @@
           } else if (ADMIN_IDS.has(String(msg.userId)) || msg.isAdmin) {
             const t = document.createElement("span"); t.className = "admin-tag"; t.textContent = "Admin"; top.appendChild(t);
           }
-
+          if (msg.pending) {
+            const pending = document.createElement("span"); pending.className = "mon-meta"; pending.textContent = "Sending…"; top.appendChild(pending);
+          }
           if (showTimestamps) {
             const tm = document.createElement("span"); tm.className = "chat-msg-time"; tm.textContent = formatClock(msg.at);
             top.appendChild(tm);
@@ -1265,43 +1306,38 @@
           const tx = document.createElement("p"); tx.className = "chat-msg-text"; tx.textContent = msg.text || "";
           body.append(top, tx); row.appendChild(body);
 
-          const canDelete = msg.id && (
-            isAdminUser ||
-            (currentUser && String(msg.userId) === String(currentUser.id))
+          const canDelete = !msg.pending && msg.id && (
+            isAdminUser || (currentUser && String(msg.userId) === String(currentUser.id))
           );
           if (canDelete) {
             const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "chat-msg-del";
-            delBtn.textContent = "Delete";
+            delBtn.type = "button"; delBtn.className = "chat-msg-del"; delBtn.textContent = "Delete";
             delBtn.addEventListener("click", async () => {
               const yes = await askConfirm("Delete Message", "Delete this message? It will be logged in Monitoring.", "Delete", true);
               if (!yes) return;
               try {
                 const r = await fetch("/api/chat/delete", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
+                  method: "POST", headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ messageId: msg.id })
                 });
                 const d = await r.json().catch(() => ({}));
-                if (!r.ok || !d.ok) {
-                  showToast(d.message || "Failed to delete", "error");
-                  return;
-                }
-                appState = d;
-                renderAll();
+                if (!r.ok || !d.ok) { showToast(d.message || "Failed to delete", "error"); return; }
+                appState = { ...appState, ...d };
+                lastMessagesHash = "";
+                renderAll({ forceChat: true });
                 showToast("Message deleted", "info");
-              } catch {
-                showToast("Network error.", "error");
-              }
+              } catch { showToast("Network error.", "error"); }
             });
             row.appendChild(delBtn);
           }
-
-          chatMessages.appendChild(row);
+          fragment.appendChild(row);
         }
 
-        if (autoScroll) chatMessages.scrollTop = chatMessages.scrollHeight;
+        // One DOM replacement per actual message change; never clear on every poll.
+        chatMessages.replaceChildren(fragment);
+        lastMessagesHash = nextHash;
+        if (autoScroll && (wasNearBottom || force)) chatMessages.scrollTop = chatMessages.scrollHeight;
+        else chatMessages.scrollTop = previousScrollTop;
       }
 
       async function deleteServerChat(payload) {
@@ -1355,34 +1391,72 @@
           });
         } catch {}
         updateBotUI();
-        renderChat();
+        lastMessagesHash = "";
+        renderChat(true);
         showToast(next ? "Bot disabled" : "Bot enabled", "info");
       });
 
       document.getElementById("refreshChatBtn").addEventListener("click", () => {
-        fetchState();
+        fetchState(true);
         showToast("Chat refreshed", "info");
       });
 
       chatForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const text = chatInput.value.trim(); if (!text) return;
+        if (sendInProgress) return;
+        const text = chatInput.value.trim().slice(0, 300);
+        if (!text) return;
+
+        const tempId = `pending-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        const pendingMessage = {
+          id: tempId, userId: currentUser && currentUser.id,
+          name: displayName(currentUser), text, at: Date.now(),
+          avatarUrl: currentUser && currentUser.avatar && currentUser.id
+            ? `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png?size=64` : null,
+          isBot: false, isAdmin: isAdminUser, pending: true
+        };
+        optimisticMsgs.push(pendingMessage);
+        appState.messages = [...(Array.isArray(appState.messages) ? appState.messages : []), pendingMessage];
         chatInput.value = "";
+        sendInProgress = true;
+        const sendBtn = chatForm.querySelector(".chat-send");
+        if (sendBtn) sendBtn.disabled = true;
+        renderChat(true);
 
         try {
           const res = await fetch("/api/chat/send", {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {
+            optimisticMsgs = optimisticMsgs.filter((m) => m.id !== tempId);
+            appState.messages = (appState.messages || []).filter((m) => m.id !== tempId);
+            lastMessagesHash = "";
+            renderChat(true);
             showToast(data.message || data.error || "Failed to send", "error");
-            fetchState();
             return;
           }
-          appState = data;
-          renderAll();
+
+          optimisticMsgs = optimisticMsgs.filter((m) => m.id !== tempId);
+          if (Array.isArray(data.messages)) {
+            appState = { ...appState, ...data, messages: data.messages };
+          } else {
+            appState.messages = (appState.messages || []).filter((m) => m.id !== tempId);
+            await fetchState(true);
+          }
+          lastMessagesHash = "";
+          renderAll({ forceChat: true });
         } catch {
-          showToast("Network error.", "error");
+          optimisticMsgs = optimisticMsgs.filter((m) => m.id !== tempId);
+          appState.messages = (appState.messages || []).filter((m) => m.id !== tempId);
+          lastMessagesHash = "";
+          renderChat(true);
+          chatInput.value = text;
+          showToast("Network error. Message was not sent.", "error");
+        } finally {
+          sendInProgress = false;
+          if (sendBtn) sendBtn.disabled = false;
         }
       });
 
@@ -1464,7 +1538,8 @@
             meta.innerHTML = `
               <b>${escapeHtml(name)}</b><br>
               ID: ${escapeHtml(String(u.id || "—"))}<br>
-              Country: ${escapeHtml(String(u.country || u.locale || "Unknown"))} ${u.city ? "· " + escapeHtml(String(u.city)) : ""}
+              Country: ${escapeHtml(String(u.country || u.locale || "Unknown"))} ${u.city ? "· " + escapeHtml(String(u.city)) : ""}<br>
+              IP: ${escapeHtml(maskIp(u.ip))}
             `;
             card.appendChild(meta);
             profBox.appendChild(card);
@@ -1527,6 +1602,8 @@
                 <strong>${escapeHtml(name)}</strong>
                 <span class="mon-meta">ID: ${escapeHtml(String(id))}</span>
                 <span class="mon-meta">Country: ${escapeHtml(String(country))}</span>
+                <span class="mon-meta">IP: ${escapeHtml(maskIp(item.ip))}</span>
+                ${item.city ? `<span class="mon-meta">City: ${escapeHtml(String(item.city))}</span>` : ""}
               </div>
             `;
           } else if (tab === "deleted") {
@@ -1612,9 +1689,9 @@
         if (currentUser && loginView.style.display === "none") appView.classList.add("visible");
       }
 
-      function renderAll() {
+      function renderAll(options = {}) {
         updateBotUI();
-        renderChat();
+        renderChat(Boolean(options.forceChat));
         renderMonitor();
         updateMuteUI();
         enforceModeration();
