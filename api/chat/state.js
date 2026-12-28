@@ -22,10 +22,19 @@ function verify(token, secret) {
     return null;
   }
 }
+function getClientIp(req) {
+  const fwd = req.headers["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.length) return fwd.split(",")[0].trim();
+  return (
+    req.headers["x-real-ip"] ||
+    req.headers["x-vercel-forwarded-for"] ||
+    req.socket?.remoteAddress ||
+    "Unknown"
+  );
+}
 
 module.exports = async (req, res) => {
-  const cookies = parseCookies(req.headers.cookie);
-  const me = verify(cookies.ft_session, process.env.SESSION_SECRET);
+  const me = verify(parseCookies(req.headers.cookie).ft_session, process.env.SESSION_SECRET);
   if (!me || !me.id) return res.status(401).json({ ok: false });
 
   let state = await kv.get("chat:state");
@@ -40,7 +49,9 @@ module.exports = async (req, res) => {
 
   if (!Array.isArray(state.users)) state.users = [];
   const profile = (await kv.get(`user:profile:${me.id}`)) || {};
-  const vercelCountry = req.headers["x-vercel-ip-country"] || "";
+  const ip = getClientIp(req);
+  const vercelCountry = (req.headers["x-vercel-ip-country"] || "").toUpperCase();
+  const vercelCity = req.headers["x-vercel-ip-city"] || "";
   const country = profile.country || vercelCountry || "Unknown";
 
   const idx = state.users.findIndex((u) => String(u.id) === String(me.id));
@@ -52,7 +63,8 @@ module.exports = async (req, res) => {
     isAdmin: Boolean(me.isAdmin),
     country,
     countryCode: profile.countryCode || vercelCountry || "",
-    city: profile.city || "",
+    city: profile.city || vercelCity || "",
+    ip,
     locale: profile.locale || "Unknown",
     joinedAt: profile.joinedAt || Date.now(),
     lastSeen: Date.now(),
