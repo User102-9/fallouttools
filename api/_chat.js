@@ -21,7 +21,8 @@ function defaultMod() {
     kicked: {},
     banned: {},
     alerts: [],
-    kickLog: []
+    kickLog: [],
+    names: {}
   };
 }
 
@@ -35,7 +36,8 @@ function normalizeMod(raw) {
     kicked: raw.kicked && typeof raw.kicked === "object" ? raw.kicked : {},
     banned: raw.banned && typeof raw.banned === "object" ? raw.banned : {},
     alerts: Array.isArray(raw.alerts) ? raw.alerts : [],
-    kickLog: Array.isArray(raw.kickLog) ? raw.kickLog : []
+    kickLog: Array.isArray(raw.kickLog) ? raw.kickLog : [],
+    names: raw.names && typeof raw.names === "object" ? raw.names : {}
   };
 }
 
@@ -317,7 +319,7 @@ async function buildState(session) {
     users[id] = {
       ...existing,
       id,
-      name: displayName(session),
+      name: mod.names[id] || displayName(session),
       avatarUrl: avatarUrl(session),
       isAdmin: isAdminUser(session) || isAdminId(id),
       firstSeen: existing.firstSeen || now,
@@ -333,7 +335,7 @@ async function buildState(session) {
     const uid = String(m.userId);
     const muted = !m.isBot && !!mod.muted[uid] && mod.muted[uid].until > now;
     const banned = !m.isBot && !!mod.banned[uid];
-    return { ...m, muted, banned };
+    return { ...m, name: mod.names[uid] || m.name, muted, banned };
   });
 
   const mute = mod.muted[id] && mod.muted[id].until > now ? mod.muted[id] : null;
@@ -347,6 +349,7 @@ async function buildState(session) {
       const kickedRec = mod.kicked[uid] && mod.kicked[uid].until > now ? mod.kicked[uid] : null;
       return {
         ...u,
+        name: mod.names[uid] || u.name,
         muted: !!mutedRec,
         mutedUntil: mutedRec ? mutedRec.until : null,
         kicked: !!kickedRec,
@@ -362,9 +365,10 @@ async function buildState(session) {
     serverTime: now,
     me: {
       id,
-      name: displayName(session),
+      name: mod.names[id] || displayName(session),
       avatarUrl: avatarUrl(session),
       isAdmin: admin,
+      warningNotification: mod.warnings.find((w) => String(w.userId) === id) || null,
       mute,
       kick,
       banned
