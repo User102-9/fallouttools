@@ -1,29 +1,16 @@
 const crypto = require("crypto");
 
 let kv = null;
-try {
-  const mod = require("@vercel/kv");
-  kv = mod.kv || null;
-} catch {}
-
-let tokenHelpers = null;
-try {
-  tokenHelpers = require("../_token");
-} catch {}
+try { kv = require("@vercel/kv").kv; } catch {}
 
 const ADMIN_IDS = new Set(["1584851881987932201"]);
 const checkAdmin = (u) => ADMIN_IDS.has(String(u.id || ""));
 
 function parseCookies(header = "") {
   return Object.fromEntries(
-    header
-      .split(";")
-      .map((c) => c.trim().split("="))
-      .filter(([k]) => k)
-      .map(([k, ...v]) => [k, v.join("=")])
+    header.split(";").map((c) => c.trim().split("=")).filter(([k]) => k).map(([k, ...v]) => [k, v.join("=")])
   );
 }
-
 function sign(payload, secret) {
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto.createHmac("sha256", secret).update(data).digest("base64url");
@@ -36,9 +23,7 @@ module.exports = async (req, res) => {
     if (!code) return res.status(400).send("Missing code");
 
     const cookies = parseCookies(req.headers.cookie);
-    if (!state || state !== cookies.oauth_state) {
-      return res.status(400).send("Invalid OAuth state");
-    }
+    if (!state || state !== cookies.oauth_state) return res.status(400).send("Invalid OAuth state");
 
     const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
       method: "POST",
@@ -51,6 +36,7 @@ module.exports = async (req, res) => {
         redirect_uri: process.env.DISCORD_REDIRECT_URI,
       }),
     });
+
     if (!tokenRes.ok) {
       const txt = await tokenRes.text().catch(() => "");
       return res.status(502).send("Discord token exchange failed: " + txt);
@@ -65,15 +51,13 @@ module.exports = async (req, res) => {
 
     const user = await userRes.json();
 
-    // KV is OPTIONAL for login — never block redirect if KV fails
-    let rawToken = null;
+    // KV is optional — never block login if KV fails
     if (kv) {
       try {
         const vercelCountry = req.headers["x-vercel-ip-country"] || "";
         const vercelCity = req.headers["x-vercel-ip-city"] || "";
         const locale = (req.headers["accept-language"] || "").split(",")[0] || "Unknown";
-        const localeCountry = locale.includes("-") ? locale.split("-")[1] : "";
-        const country = (vercelCountry || user.locale || localeCountry || "Unknown").toUpperCase();
+        const country = (vercelCountry || user.locale || locale.split("-")[1] || "Unknown").toUpperCase();
 
         await kv.set(
           `user:profile:${user.id}`,
@@ -90,17 +74,7 @@ module.exports = async (req, res) => {
           },
           { ex: 60 * 60 * 24 * 90 }
         );
-
-        if (tokenHelpers) {
-          const existingHash = await kv.get(`token:byUser:${user.id}`);
-          if (!existingHash) {
-            rawToken = tokenHelpers.generateToken();
-            await tokenHelpers.saveUserToken(user.id, rawToken);
-          }
-        }
-      } catch (e) {
-        // ignore KV errors so login still works
-      }
+      } catch {}
     }
 
     const session = sign(
@@ -119,9 +93,6 @@ module.exports = async (req, res) => {
       `ft_session=${session}; HttpOnly; Path=/; Max-Age=2592000; SameSite=Lax${secure}`,
       `oauth_state=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax${secure}`,
     ];
-    if (rawToken) {
-      out.push(`ft_new_token=${rawToken}; HttpOnly; Path=/; Max-Age=60; SameSite=Lax${secure}`);
-    }
 
     res.setHeader("Set-Cookie", out);
     res.redirect(302, "/dashboard");
