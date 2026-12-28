@@ -35,7 +35,7 @@ module.exports = async (req, res) => {
       const cannotModerateAdmin = isAdminId(targetId);
 
       if (command === "/help") {
-        say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /userinfo <userId> | /warnings <userId> | /delete <messageId>.");
+        say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /userinfo <userId> | /warnings <userId> | /showstats <userId> | /clearchat | /delete <messageId>.");
       } else if (command === "/name") {
         const newName = text.trim().split(/\s+/).slice(2).join(" ").trim().slice(0, 40);
         if (!validId || !newName) return res.status(400).json({ ok: false, message: "Usage: /name <userId> <new name>" });
@@ -43,6 +43,12 @@ module.exports = async (req, res) => {
         if (users[targetId]) { users[targetId].name = newName; await chatLib.saveUsers(users); }
         chatLib.addAlert(mod, "rename", "low", displayName(session) + " changed " + targetId + "'s display name to " + newName, { userId: targetId, name: newName });
         say("✅ Display name for " + targetId + " is now " + newName + ".");
+      } else if (command === "/clearchat") {
+        for (const msg of chat.messages) chatLib.addDeleted(mod, msg, displayName(session), userId, "All chat cleared by admin command");
+        const cleared = chat.messages.length;
+        chat.messages = [];
+        chatLib.addAlert(mod, "admin-command", "medium", displayName(session) + " cleared chat (" + cleared + " messages).", { userId });
+        say("🗑️ Chat cleared. " + cleared + " message(s) removed and logged.");
       } else if (command === "/delete") {
         const messageId = String(parts[1] || "");
         const index = chat.messages.findIndex((m) => String(m.id) === messageId);
@@ -50,16 +56,24 @@ module.exports = async (req, res) => {
         const [removed] = chat.messages.splice(index, 1);
         chatLib.addDeleted(mod, removed, displayName(session), userId, "Deleted by admin command");
         say("🗑️ Message deleted.");
-      } else if (["/warn", "/mute", "/unmute", "/kick", "/unkick", "/ban", "/unban", "/userinfo", "/warnings"].includes(command)) {
+      } else if (["/warn", "/mute", "/unmute", "/kick", "/unkick", "/ban", "/unban", "/userinfo", "/warnings", "/showstats"].includes(command)) {
         if (!validId) return res.status(400).json({ ok: false, message: "Enter a valid user ID. Usage: " + command + " <userId>" });
         if (cannotModerateAdmin && ["/warn", "/mute", "/kick", "/ban"].includes(command)) {
           return res.status(403).json({ ok: false, message: "You cannot warn, mute, kick, or ban another admin." });
         }
         const reason = rest.join(" ").slice(0, 200);
-        if (command === "/userinfo") {
+        if (command === "/userinfo" || command === "/showstats") {
           const profile = users[targetId] || {};
           const status = mod.banned[targetId] ? "banned" : mod.kicked[targetId] && mod.kicked[targetId].until > now ? "kicked" : mod.muted[targetId] && mod.muted[targetId].until > now ? "muted" : "normal";
-          say("ℹ️ " + targetName + " (" + targetId + ") — messages: " + (profile.messages || 0) + ", status: " + status + ".");
+          const totalMessages = chat.messages.filter((m) => String(m.userId) === targetId && !m.isBot).length;
+          const warningCount = mod.warnings.filter((w) => String(w.userId) === targetId).length;
+          const firstSeen = profile.firstSeen ? new Date(profile.firstSeen).toISOString() : "unknown";
+          const lastSeen = profile.lastSeen ? new Date(profile.lastSeen).toISOString() : "unknown";
+          if (command === "/showstats") {
+            say("📊 Stats for " + targetName + " (" + targetId + ") — lifetime messages: " + (profile.messages || 0) + ", currently stored messages: " + totalMessages + ", warnings: " + warningCount + ", status: " + status + ", first seen: " + firstSeen + ", last seen: " + lastSeen + ". Private network details are not collected or shown.");
+          } else {
+            say("ℹ️ " + targetName + " (" + targetId + ") — messages: " + (profile.messages || 0) + ", status: " + status + ".");
+          }
         } else if (command === "/warnings") {
           const records = mod.warnings.filter((w) => String(w.userId) === targetId);
           const latest = records[0];
