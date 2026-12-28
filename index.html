@@ -340,6 +340,15 @@
     .chat-input-row { display: flex; gap: 10px; align-items: center; }
     .chat-input { flex: 1; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px; outline: none; }
     .chat-send { height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+    .chat-title-wrap { display: inline-flex; align-items: center; gap: 8px; }
+    .chat-quick-delete {
+      width: 25px; height: 25px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted);
+      font: 700 17px/1 inherit; cursor: pointer; opacity: 0; transition: opacity .15s ease, color .15s ease, background .15s ease;
+    }
+    .chat-title-wrap:hover .chat-quick-delete, .chat-quick-delete:focus-visible { opacity: 1; }
+    .chat-quick-delete:hover { color: #ef4444; background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.25); }
+    @media (hover: none) { .chat-quick-delete { opacity: .75; } }
     .chat-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .chat-action-btn {
       height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
@@ -682,7 +691,7 @@
 
       <div class="content-card" id="page-chat">
         <div class="chat-header">
-          <div><h2 style="margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Live Chat</h2></div>
+          <div class="chat-title-wrap"><h2 style="margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Live Chat</h2><button class="chat-quick-delete" id="chatQuickDelete" type="button" aria-label="Delete my messages" title="Delete my messages">⌫</button></div>
           <div class="chat-bot-status">
             <span class="chat-bot-dot" id="chatBotDot"></span>
             <span id="chatBotLabel">Fallout Anti raid bot monitoring</span>
@@ -690,10 +699,10 @@
         </div>
 
         <div class="chat-actions">
-          <button class="chat-action-btn danger" id="clearChatBtn" type="button">Delete All Chat</button>
-          <button class="chat-action-btn danger" id="deleteOwnBtn" type="button">Delete My Messages</button>
-          <button class="chat-action-btn danger" id="deleteBotBtn" type="button">Delete Bot Messages</button>
-          <button class="chat-action-btn" id="toggleBotBtn" type="button">Disable Bot</button>
+          <button class="chat-action-btn admin-only danger" id="clearChatBtn" type="button">Delete All Chat</button>
+          <button class="chat-action-btn admin-only danger" id="deleteOwnBtn" type="button">Delete My Messages</button>
+          <button class="chat-action-btn admin-only danger" id="deleteBotBtn" type="button">Delete Bot Messages</button>
+          <button class="chat-action-btn admin-only" id="toggleBotBtn" type="button">Disable Bot</button>
           <button class="chat-action-btn" id="refreshChatBtn" type="button">Refresh</button>
         </div>
 
@@ -1388,6 +1397,14 @@
         showToast(ok ? "All chat deleted (logged)" : "Failed to delete", ok ? "info" : "error");
       });
 
+      document.getElementById("chatQuickDelete").addEventListener("click", async () => {
+        const yes = await askConfirm("Delete My Messages", "Delete all of your own chat messages?", "Delete Mine", true);
+        if (!yes) return;
+        const ok = await deleteServerChat({ own: true });
+        renderAll();
+        showToast(ok ? "Your messages deleted (logged)" : "Failed to delete", ok ? "info" : "error");
+      });
+
       document.getElementById("deleteOwnBtn").addEventListener("click", async () => {
         const yes = await askConfirm("Delete My Messages", "Delete all of your own chat messages?", "Delete Mine", true);
         if (!yes) return;
@@ -1779,6 +1796,7 @@
             loginView.style.display = "none";
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
+            ["clearChatBtn", "deleteOwnBtn", "deleteBotBtn", "toggleBotBtn"].forEach((id) => { const control = document.getElementById(id); if (control) control.classList.toggle("admin-visible", isAdminUser); });
             if (chatInput) chatInput.placeholder = isAdminUser ? "Type a message... (admin commands: /help)" : "Type a message...";
 
             if (data.newToken) {
