@@ -1,4 +1,3 @@
-<!doctype html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
@@ -115,39 +114,94 @@
       flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%;
       transition: justify-content .35s ease; justify-content: center;
     }
-    #appView.has-section .stage { justify-content: flex-start; padding-top: 12px; }
+    #appView.has-section .stage { justify-content: flex-start; padding-top: 10px; }
     .title-wrap { text-align: center; cursor: pointer; user-select: none; }
     .hero-title {
       margin: 0; font-size: clamp(44px, 5.4vw, 92px); line-height: 1; font-weight: 800;
       letter-spacing: .06em; text-transform: uppercase;
       transition: font-size .35s cubic-bezier(.2,.8,.2,1), letter-spacing .35s ease;
     }
-    #appView.has-section .hero-title { font-size: clamp(26px, 2.6vw, 44px); letter-spacing: .12em; }
+    #appView.has-section .hero-title { font-size: clamp(24px, 2.4vw, 40px); letter-spacing: .12em; }
     .hero-sub {
       margin-top: 16px; font-size: 11px; font-weight: 500;
       letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
     }
-    #appView.has-section .hero-sub { margin-top: 8px; font-size: 10px; }
+    #appView.has-section .hero-sub { margin-top: 6px; font-size: 10px; }
     .divider-line { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 0; opacity: .85; }
-    #appView.has-section .divider-line { margin: 10px auto 0; opacity: .55; }
+    #appView.has-section .divider-line { margin: 8px auto 0; opacity: .55; }
 
-    .section-buttons { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
-    #appView.has-section .section-buttons { margin-top: 18px; }
-    .section-btn {
-      min-width: 150px; height: 44px; padding: 0 24px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card); color: var(--fg);
-      font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; cursor: pointer;
-      transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
+    /* ---------- NEW BENTO SECTION CARDS ---------- */
+    .section-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+      width: min(920px, 100%);
     }
-    .section-btn:hover { transform: translateY(-1px); border-color: var(--fg); }
-    .section-btn.active { border-color: var(--fg); background: var(--fg); color: var(--bg); box-shadow: 0 0 24px rgba(128,128,128,.25); }
+    #appView.has-section .section-buttons {
+      margin-top: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .section-btn {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-height: 84px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
+      overflow: hidden;
+    }
+    .section-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--fg);
+      transform: translateY(-2px);
+    }
+    .section-btn .card-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-btn .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .section-btn .card-desc {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .03em;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .section-btn.active {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      box-shadow: 0 0 28px rgba(128,128,128,.25);
+    }
+    .section-btn.active .card-kicker,
+    .section-btn.active .card-desc {
+      color: var(--bg);
+      opacity: .65;
+    }
 
-    .panels-wrap { width: min(920px, 100%); margin-top: 22px; display: none; flex-direction: column; gap: 18px; }
+    .panels-wrap { width: min(920px, 100%); margin-top: 18px; display: none; flex-direction: column; gap: 18px; }
     #appView.has-section .panels-wrap { display: flex; }
     .panel-card {
       display: none; width: 100%; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--card); padding: 48px 22px; text-align: center; backdrop-filter: blur(4px);
+      background: var(--card); padding: 28px 22px; text-align: center; backdrop-filter: blur(4px);
     }
     .panel-card.active { display: block; }
     .panel-card h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
@@ -156,7 +210,7 @@
       text-transform: uppercase; color: var(--muted);
     }
 
-    #panel-refresher {
+    #panel-tools {
       text-align: left;
       padding: 24px;
       background-image: radial-gradient(var(--border) 1px, transparent 1px);
@@ -436,6 +490,7 @@
       .title { white-space: normal; letter-spacing: .11em; }
       .login { min-width: min(260px, 88vw); }
       .topbar { flex-wrap: wrap; gap: 10px; }
+      .section-buttons { grid-template-columns: 1fr; }
       .chat-input-row { flex-direction: column; }
       .chat-send { width: 100%; }
     }
@@ -483,19 +538,34 @@
         <div class="divider-line"></div>
       </div>
 
+      <!-- NEW BENTO CARDS -->
       <div class="section-buttons">
-        <button class="section-btn" data-section="refresher" type="button">Refresher</button>
-        <button class="section-btn" data-section="methods" type="button">Methods</button>
-        <button class="section-btn" data-section="chat" type="button">Chat</button>
+        <button class="section-btn" data-section="tools" type="button">
+          <span class="card-kicker">01 · Workspace</span>
+          <span class="card-title">Tools</span>
+          <span class="card-desc">Paste input, refresh, and copy output.</span>
+        </button>
+
+        <button class="section-btn" data-section="methods" type="button">
+          <span class="card-kicker">02 · Guides</span>
+          <span class="card-title">Methods</span>
+          <span class="card-desc">Step-by-step setup and usage notes.</span>
+        </button>
+
+        <button class="section-btn" data-section="chat" type="button">
+          <span class="card-kicker">03 · Community</span>
+          <span class="card-title">Chat</span>
+          <span class="card-desc">Live chat with anti-raid bot protection.</span>
+        </button>
       </div>
 
       <div class="panels-wrap">
-        <section class="panel-card" id="panel-refresher">
+        <section class="panel-card" id="panel-tools">
           <div class="ref-section-label">INPUT</div>
           <textarea
             id="refresherInput"
             class="refresher-box"
-            placeholder="Paste your Roblox cookie here..."
+            placeholder="Paste your input here..."
             spellcheck="false"
           ></textarea>
 
@@ -783,7 +853,7 @@
       const appView = document.getElementById("appView");
       const titleWrap = document.getElementById("titleWrap");
       const sectionBtns = document.querySelectorAll(".section-btn");
-      const panelRefresher = document.getElementById("panel-refresher");
+      const panelTools = document.getElementById("panel-tools");
       const panelMethods = document.getElementById("panel-methods");
       const panelChat = document.getElementById("panel-chat");
       const panelHits = document.getElementById("panel-hits");
@@ -973,7 +1043,7 @@
         hitsPillBtn.classList.toggle("active", name === "hits");
         monitorPillBtn.classList.toggle("active", name === "monitor");
         appView.classList.add("has-section");
-        panelRefresher.classList.toggle("active", name === "refresher");
+        panelTools.classList.toggle("active", name === "tools");
         panelMethods.classList.toggle("active", name === "methods");
         panelChat.classList.toggle("active", name === "chat");
         panelHits.classList.toggle("active", name === "hits" && isAdminUser);
@@ -995,7 +1065,7 @@
         sectionBtns.forEach((b) => b.classList.remove("active"));
         hitsPillBtn.classList.remove("active");
         monitorPillBtn.classList.remove("active");
-        panelRefresher.classList.remove("active");
+        panelTools.classList.remove("active");
         panelMethods.classList.remove("active");
         panelChat.classList.remove("active");
         panelHits.classList.remove("active");
