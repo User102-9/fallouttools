@@ -335,7 +335,7 @@
       color: var(--muted); font-family: inherit; font-size: 9px; font-weight: 700;
       text-transform: uppercase; cursor: pointer; opacity: .7;
     }
-    .chat-msg-del:hover { opacity: 1; border-color: #ef4444; color: #ef4444; }
+    .chat-msg-del:hover { opacity: 1; border-color: #ef4444; color: #ef4444; }\n    .chat-msg-warn { right: 66px; border-color: rgba(245,158,11,.45); color: #d97706; }
     .chat-input-row { display: flex; gap: 10px; align-items: center; }
     .chat-input { flex: 1; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px; outline: none; }
     .chat-send { height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
@@ -1330,6 +1330,29 @@
             });
             row.appendChild(delBtn);
           }
+          if (isAdminUser && !msg.pending && !msg.isBot && !msg.isAdmin) {
+            const warnBtn = document.createElement("button");
+            warnBtn.type = "button";
+            warnBtn.className = "chat-msg-del chat-msg-warn";
+            warnBtn.textContent = "Warn";
+            warnBtn.addEventListener("click", async () => {
+              const reason = window.prompt("Reason for warning (shown privately to the user):", "Please follow the chat rules.");
+              if (reason === null) return;
+              try {
+                const r = await fetch("/api/chat/moderation", {
+                  method: "POST", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "warn", msgId: msg.id, reason })
+                });
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok || !data.ok) { showToast(data.error || data.message || "Could not warn user", "error"); return; }
+                appState = { ...appState, ...data };
+                lastMessagesHash = "";
+                renderAll({ forceChat: true });
+                showToast("Warning sent to user", "info");
+              } catch { showToast("Network error while warning user", "error"); }
+            });
+            row.appendChild(warnBtn);
+          }
           fragment.appendChild(row);
         }
 
@@ -1689,6 +1712,16 @@
         renderMonitor();
       });
 
+      function updateWarningUI() {
+        const notice = document.getElementById("chatNotice");
+        if (!notice) return;
+        const warning = appState.me && appState.me.warningNotification;
+        if (!warning) { notice.hidden = true; notice.textContent = ""; return; }
+        const when = warning.at ? " (" + formatClock(warning.at) + ")" : "";
+        notice.hidden = false;
+        notice.textContent = "⚠️ Warning from " + (warning.by || "a moderator") + when + ": " + (warning.reason || "Please follow the chat rules.");
+      }
+
       function updateMuteUI() {
         if (!chatInput || !chatForm || !chatMuteBanner) return;
         const me = appState.me;
@@ -1729,6 +1762,7 @@
         renderChat(Boolean(options.forceChat));
         renderMonitor();
         updateMuteUI();
+        updateWarningUI();
         enforceModeration();
         updateReferralUI();
       }
@@ -1741,6 +1775,7 @@
             loginView.style.display = "none";
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
+            if (chatInput) chatInput.placeholder = isAdminUser ? "Type a message... (admin commands: /help)" : "Type a message...";
 
             if (data.newToken) {
               sessionStorage.setItem(PREF_KEYS.ephemeralToken, data.newToken);
