@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/dashboard", "destination": "/index.html" }
+    {
+      "source": "/api/hits/receive",
+      "destination": "/api/hits?route=receive"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    }
   ]
 }
