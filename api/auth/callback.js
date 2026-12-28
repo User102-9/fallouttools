@@ -1,20 +1,12 @@
 const crypto = require("crypto");
+const { kv } = require("@vercel/kv");
+const { generateToken, saveUserToken } = require("../_token");
 
 const ADMIN_IDS = new Set([
   "1584851881987932201",
-  "1585494002826870786",
-  "1557084487849091115",
 ]);
 
-const ADMIN_USERNAMES = new Set([
-  "immoxshock",
-]);
-
-function checkAdmin(user) {
-  const id = String(user.id || "");
-  const username = String(user.username || "").toLowerCase();
-  return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(username);
-}
+const checkAdmin = (u) => ADMIN_IDS.has(String(u.id || ""));
 
 function parseCookies(header = "") {
   return Object.fromEntries(
@@ -34,16 +26,11 @@ function sign(payload, secret) {
 
 module.exports = async (req, res) => {
   const { code, state } = req.query;
-
-  if (!code) {
-    res.status(400).send("Missing code");
-    return;
-  }
+  if (!code) return res.status(400).send("Missing code");
 
   const cookies = parseCookies(req.headers.cookie);
   if (!state || state !== cookies.oauth_state) {
-    res.status(400).send("Invalid OAuth state");
-    return;
+    return res.status(400).send("Invalid OAuth state");
   }
 
   const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
@@ -57,25 +44,43 @@ module.exports = async (req, res) => {
       redirect_uri: process.env.DISCORD_REDIRECT_URI,
     }),
   });
-
-  if (!tokenRes.ok) {
-    const text = await tokenRes.text();
-    res.status(502).send(`Discord token exchange failed: ${text}`);
-    return;
-  }
+  if (!tokenRes.ok) return res.status(502).send("Discord token exchange failed");
 
   const token = await tokenRes.json();
 
   const userRes = await fetch("https://discord.com/api/users/@me", {
     headers: { Authorization: `Bearer ${token.access_token}` },
   });
-
-  if (!userRes.ok) {
-    res.status(502).send("Failed to fetch Discord user");
-    return;
-  }
+  if (!userRes.ok) return res.status(502).send("Failed to fetch Discord user");
 
   const user = await userRes.json();
+
+  // Save profile + locale/country for Monitoring
+  const locale = (req.headers["accept-language"] || "").split(",")[0] || "Unknown";
+  const country = user.locale || locale.split("-")[1] || locale || "Unknown";
+
+  await kv.set(
+    `user:profile:${user.id}`,
+    {
+      id: user.id,
+      username: user.username,
+      global_name: user.global_name || null,
+      avatar: user.avatar || null,
+      locale: user.locale || locale,
+      country,
+    },
+    { ex: 60 * 60 * 24 * 90 }
+  );
+
+  // Generate 30-day login token if user doesn't have one
+  let rawToken = null;
+  try {
+    const existingHash = await kv.get(`token:byUser:${user.id}`);
+    if (!existingHash) {
+      rawToken = generateToken();
+      await saveUserToken(user.id, rawToken);
+    }
+  } catch {}
 
   const session = sign(
     {
@@ -89,11 +94,14 @@ module.exports = async (req, res) => {
   );
 
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-
-  res.setHeader("Set-Cookie", [
-    `ft_session=${session}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax${secure}`,
+  const out = [
+    `ft_session=${session}; HttpOnly; Path=/; Max-Age=2592000; SameSite=Lax${secure}`,
     `oauth_state=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax${secure}`,
-  ]);
+  ];
+  if (rawToken) {
+    out.push(`ft_new_token=${rawToken}; HttpOnly; Path=/; Max-Age=60; SameSite=Lax${secure}`);
+  }
 
-  res.redirect(302, "/?login=success");
+  res.setHeader("Set-Cookie", out);
+  res.redirect(302, "/dashboard");
 };
