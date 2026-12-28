@@ -216,100 +216,98 @@ function runBot(chat, mod, newMsg) {
 
   const userId = String(newMsg.userId);
   const name = newMsg.name || "User";
-  const now = Date.now();
-  const text = newMsg.text || "";
+  const now = Number(newMsg.at) || Date.now();
+  const text = String(newMsg.text || "");
   const lower = text.toLowerCase();
+  const normalized = lower.normalize("NFKC").replace(/\s+/g, " ").trim();
 
-  const raidRegex = /\b(raid|raiding|ddos|dox|doxx|doxxing|nuke|mass report|token grabber|free nitro|crash the site|raid the site|raid this site|spam the chat)\b/i;
-  const inviteRegex = /(discord\.gg\/|discord\.com\/invite\/)/i;
-  const urlRegex = /https?:\/\/\S+/i;
-  const mentionEveryoneRegex = /@(everyone|here)\b/i;
-  const repeatCharsRegex = /(.)\1{6,}/;
-
-  const isRaid =
-    raidRegex.test(lower) ||
-    inviteRegex.test(lower) ||
-    mentionEveryoneRegex.test(lower);
-  const isLink = urlRegex.test(lower) && !inviteRegex.test(lower);
-  const isRepeatChars = repeatCharsRegex.test(text);
-
-  const letters = text.replace(/[^a-zA-Z]/g, "");
-  const capsCount = letters.replace(/[^A-Z]/g, "").length;
-  const isCaps = letters.length >= 16 && capsCount / letters.length > 0.72;
-
-  const recentUserMsgs = chat.messages.filter(
-    (m) =>
-      !m.isBot &&
-      String(m.userId) === userId &&
-      m.id !== newMsg.id &&
-      now - m.at <= 12000
+  const recent = chat.messages.filter((m) =>
+    !m.isBot && String(m.userId) === userId && m.id !== newMsg.id &&
+    now - Number(m.at || 0) >= 0 && now - Number(m.at || 0) <= 30000
   );
-
-  const rapidCount = recentUserMsgs.filter((m) => now - m.at <= 6000).length;
-  const normText = lower.trim().replace(/\s+/g, " ");
-  const sameRepeatCount = recentUserMsgs.filter(
-    (m) => (m.text || "").toLowerCase().trim().replace(/\s+/g, " ") === normText
+  const last10s = recent.filter((m) => now - Number(m.at || 0) <= 10000);
+  const duplicateCount = recent.filter((m) =>
+    String(m.text || "").toLowerCase().normalize("NFKC").replace(/\s+/g, " ").trim() === normalized
   ).length;
+  const rapidFlood = last10s.length >= 5;
+  const repeatedMessage = duplicateCount >= 2;
+  const characterFlood = /(.)\1{9,}/u.test(text);
+  const symbolFlood = (text.match(/[^\p{L}\p{N}\s]/gu) || []).length > 90 && text.length > 120;
 
-  const isRapidSpam = rapidCount >= 3;
-  const isSameSpam = sameRepeatCount >= 2;
-  const isSpam = isRapidSpam || isSameSpam || isRepeatChars;
-
-  if (!isRaid && !isLink && !isSpam && !isCaps) return;
-
-  const reasonParts = [];
-  if (isRaid) reasonParts.push("raid / dangerous content");
-  if (isLink) reasonParts.push("external link");
-  if (isRapidSpam) reasonParts.push("rapid spam");
-  if (isSameSpam) reasonParts.push("repeated spam");
-  if (isRepeatChars) reasonParts.push("character flood");
-  if (isCaps && !isSpam && !isRaid && !isLink) reasonParts.push("excessive caps");
-  const reason = reasonParts.join(", ");
-
-  const idsToDelete = new Set([newMsg.id]);
-  if (isSpam) {
-    for (const m of recentUserMsgs) {
-      if (now - m.at <= 8000) idsToDelete.add(m.id);
+  const urls = text.match(/https?:\/\/[^\s<>"']+/gi) || [];
+  const suspiciousHosts = [];
+  for (const raw of urls) {
+    try {
+      const parsed = new URL(raw);
+      const host = parsed.hostname.toLowerCase();
+      const isIpHost = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host);
+      const hasPunycode = host.split(".").some((part) => part.startsWith("xn--"));
+      const hasCredentials = Boolean(parsed.username || parsed.password);
+      const shortener = /^(bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly|rb\.gy)$/i.test(host);
+      const deceptivePath = /(login|verify|password|wallet|seed|token|account|secure|authenticate)/i.test(parsed.pathname);
+      if (isIpHost || hasPunycode || hasCredentials || shortener || (deceptivePath && host.split(".").length > 2)) {
+        suspiciousHosts.push(host);
+      }
+    } catch {
+      suspiciousHosts.push("invalid-url");
     }
   }
+  const suspiciousLink = suspiciousHosts.length > 0;
+  const massMention = /@(everyone|here)\b/i.test(text) || (text.match(/<@!?\d+>/g) || []).length >= 8;
+  const linkFlood = urls.length >= 4;
+  const raidSignal = massMention || linkFlood;
 
-  for (const id of idsToDelete) {
-    const idx = chat.messages.findIndex((m) => m.id === id);
-    if (idx !== -1) {
-      const [removed] = chat.messages.splice(idx, 1);
+  const reasons = [];
+  if (rapidFlood) reasons.push("rapid message flood");
+  if (repeatedMessage) reasons.push("repeated identical messages");
+  if (characterFlood || symbolFlood) reasons.push("message flooding");
+  if (raidSignal) reasons.push("raid-like mass posting");
+  if (suspiciousLink) reasons.push("suspicious link");
+  if (!reasons.length) return;
+
+  const spam = rapidFlood || repeatedMessage || characterFlood || symbolFlood || linkFlood;
+  const severe = raidSignal || linkFlood || suspiciousLink;
+  const reason = reasons.join(", ");
+
+  const removeIds = new Set([newMsg.id]);
+  if (repeatedMessage) {
+    for (const m of recent) {
+      const prior = String(m.text || "").toLowerCase().normalize("NFKC").replace(/\s+/g, " ").trim();
+      if (prior === normalized && now - Number(m.at || 0) <= 15000) removeIds.add(m.id);
+    }
+  }
+  for (const id of removeIds) {
+    const index = chat.messages.findIndex((m) => m.id === id);
+    if (index !== -1) {
+      const removed = chat.messages.splice(index, 1)[0];
       addDeleted(mod, removed, BOT_NAME, BOT_ID, reason);
     }
   }
 
   addAlert(
     mod,
-    isRaid ? "raid" : isLink ? "link" : isSpam ? "spam" : "caps",
-    isRaid || isLink || isSpam ? "high" : "medium",
-    `Blocked ${isRaid ? "raid attempt" : isLink ? "external link" : isSpam ? "spam" : "caps flood"} from ${name}: "${text.slice(0, 120)}"`,
-    { userId, name, messageText: text }
+    severe ? "raid" : suspiciousLink ? "phishing" : "spam",
+    severe ? "high" : "medium",
+    "Blocked " + reason + " from " + name + ': "' + text.slice(0, 140) + '"',
+    { userId, name, messageText: text, flaggedHosts: suspiciousHosts.slice(0, 4) }
   );
 
-  const prevWarnings = mod.warnings.filter((w) => String(w.userId) === userId);
-  const recentWarn = prevWarnings.some((w) => now - w.at <= 5 * 60 * 1000);
-  addWarningRecord(mod, { userId, name }, `Auto-warning: ${reason}`, BOT_NAME, BOT_ID);
-
-  const shouldMute =
-    isRaid ||
-    isLink ||
-    isSpam ||
-    (isCaps && (prevWarnings.length >= 1 || recentWarn));
+  const previousWarnings = mod.warnings.filter((w) =>
+    String(w.userId) === userId && now - Number(w.at || 0) <= 10 * 60 * 1000
+  );
+  addWarningRecord(mod, { userId, name }, "Auto-warning: " + reason, BOT_NAME, BOT_ID);
 
   let mutedNow = false;
-  if (shouldMute) {
-    setMute(mod, { userId, name }, MUTE_MINUTES, `Auto-mute: ${reason}`, BOT_NAME, BOT_ID);
+  if (severe || (spam && previousWarnings.length >= 1)) {
+    const minutes = severe ? 5 : 2;
+    setMute(mod, { userId, name }, minutes, "Auto-mute: " + reason, BOT_NAME, BOT_ID);
     mutedNow = true;
-    addAlert(mod, "mute", "high", `${name} auto-muted for ${MUTE_MINUTES} minutes (${reason})`, { userId, name });
+    addAlert(mod, "mute", "high", name + " auto-muted for " + minutes + " minutes (" + reason + ")", { userId, name });
   }
 
   const actionText = mutedNow
-    ? `⚠️ ${name}'s message was deleted (${reason}). Warning issued and user muted for ${MUTE_MINUTES} minutes by ${BOT_NAME}.`
-    : `⚠️ ${name}'s message was deleted (${reason}). Warning issued by ${BOT_NAME}. Further violations will result in a ${MUTE_MINUTES}-minute mute.`;
-
+    ? "⚠️ " + name + "'s message was removed (" + reason + "). The anti-raid bot issued a warning and a temporary " + (severe ? "5" : "2") + "-minute mute."
+    : "⚠️ " + name + "'s message was removed (" + reason + "). Warning issued by " + BOT_NAME + "; repeated violations may result in a temporary mute.";
   chat.messages.push(makeBotMessage(actionText));
 }
 
