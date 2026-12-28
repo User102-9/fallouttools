@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* Themes */
     :root, html[data-theme="light"] {
       --bg: #ffffff; --panel: #f5f5f7; --sidebar: #f8f8fa;
       --fg: #050505; --muted: #7a7a85; --rule: #111;
@@ -50,7 +49,6 @@
     #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
-    /* ---------- Login ---------- */
     #loginView {
       position: relative; z-index: 1; min-height: 100vh; height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -86,7 +84,6 @@
       background: #fff; color: #000; border-color: #fff;
     }
 
-    /* ---------- App Layout (Sidebar like screenshot) ---------- */
     #appView {
       position: relative; z-index: 2;
       height: 100vh; width: 100%;
@@ -105,61 +102,31 @@
     }
 
     .side-item {
-      width: 100%;
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .04em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
+      width: 100%; min-height: 38px; padding: 0 12px;
+      border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      letter-spacing: .04em; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-align: left;
       transition: background .2s ease, border-color .2s ease, color .2s ease;
     }
     .side-item:hover { background: var(--card); color: var(--fg); }
-    .side-item.active {
-      background: var(--panel);
-      border-color: var(--border);
-      color: var(--fg);
-    }
-    .side-item .ico {
-      width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
-      flex: 0 0 auto; opacity: .85;
-    }
+    .side-item.active { background: var(--panel); border-color: var(--border); color: var(--fg); }
+    .side-item .ico { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; opacity: .85; }
     .side-item .ico svg { width: 15px; height: 15px; fill: currentColor; }
 
     .side-section-label {
-      margin: 14px 8px 4px;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      opacity: .75;
+      margin: 14px 8px 4px; font-size: 9px; font-weight: 800;
+      letter-spacing: .18em; text-transform: uppercase; color: var(--muted); opacity: .75;
     }
 
-    /* Main area */
-    .main {
-      display: flex; flex-direction: column;
-      height: 100vh; overflow-y: auto;
-      padding: 16px 22px 40px;
-    }
+    .main { display: flex; flex-direction: column; height: 100vh; overflow-y: auto; padding: 16px 22px 40px; }
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; width: 100%; margin-bottom: 14px;
-      flex-shrink: 0;
+      gap: 12px; width: 100%; margin-bottom: 14px; flex-shrink: 0;
     }
-    .topbar-left {
-      font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
-    }
+    .topbar-left { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .pill {
@@ -203,12 +170,8 @@
     .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7); flex: 0 0 auto; }
 
     .content-card {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      border-radius: 14px;
-      padding: 18px;
-      display: none;
+      width: 100%; border: 1px solid var(--border); background: var(--panel);
+      border-radius: 14px; padding: 18px; display: none;
     }
     .content-card.active { display: block; }
 
@@ -217,45 +180,43 @@
       gap: 12px; margin-bottom: 14px; padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .card-head h2 {
-      margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
-    }
+    .card-head h2 { margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
     .card-sub { margin: 0; font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 
-    /* Referral */
-    .ref-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    /* Tools inputs */
+    .ref-section-label { font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+    .refresher-box {
+      width: 100%; min-height: 150px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px; line-height: 1.5; resize: vertical; outline: none;
     }
-    @media (max-width: 850px) { .ref-grid { grid-template-columns: 1fr; } }
+    .refresher-box:focus { border-color: var(--fg); }
+    .refresher-gap { height: 16px; }
+    .refresher-status { margin-top: 10px; min-height: 16px; font-size: 11px; font-weight: 600; color: var(--muted); word-break: break-word; }
+    .refresher-status.error { color: #ef4444; }
+    .refresher-status.ok { color: #16a34a; }
+    .refresher-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .ref-btn { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .ref-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .ref-btn-check { width: 40px; padding: 0; background: var(--card); color: var(--fg); font-size: 15px; }
+    .ref-btn-refresh { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .ref-btn-logout { background: transparent; color: var(--fg); }
 
-    .ref-box {
-      border: 1px solid var(--border); border-radius: 12px;
-      background: var(--card); padding: 14px;
-    }
+    /* Referral */
+    .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 850px) { .ref-grid { grid-template-columns: 1fr; } }
+    .ref-box { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 14px; }
     .ref-label { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
     .ref-row { display: flex; gap: 8px; }
-    .ref-input {
-      flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--fg); padding: 0 12px; font-family: ui-monospace, monospace; font-size: 11px; outline: none;
-    }
-    .ref-btn {
-      height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--fg);
-      background: var(--fg); color: var(--bg); font-family: inherit; font-size: 10px;
-      font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
-    }
+    .ref-input { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); padding: 0 12px; font-family: ui-monospace, monospace; font-size: 11px; outline: none; }
+    .ref-btn-copy { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
     .ref-stats { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-    .ref-stat {
-      flex: 1; min-width: 110px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--bg); padding: 10px 12px;
-    }
+    .ref-stat { flex: 1; min-width: 110px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 10px 12px; }
     .ref-stat b { display: block; font-size: 18px; line-height: 1.1; }
     .ref-stat span { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 
-    /* Generic coming soon / logs */
-    .coming-soon {
-      margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em;
-      text-transform: uppercase; color: var(--muted);
-    }
+    .coming-soon { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
     /* Chat */
     .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -272,10 +233,6 @@
     .chat-msg-time { font-size: 9px; color: var(--muted); margin-left: auto; }
     .chat-bot-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: #22c55e; color: #000; font-size: 9px; font-weight: 800; text-transform: uppercase; }
     .chat-msg-text { margin: 0; font-size: 12px; line-height: 1.45; word-break: break-word; }
-    .chat-msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
-    .chat-action { height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--fg); font-size: 9px; font-weight: 700; text-transform: uppercase; cursor: pointer; font-family: inherit; }
-    .chat-action.danger { color: #ef4444; border-color: rgba(239,68,68,.4); }
-    .chat-action:disabled { opacity: .35; cursor: not-allowed; }
     .chat-input-row { display: flex; gap: 10px; }
     .chat-input { flex: 1; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-family: inherit; font-size: 12px; outline: none; }
     .chat-send { height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
@@ -290,20 +247,7 @@
     .mon-tab { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--fg); font-family: inherit; font-size: 10px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
     .mon-tab.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
     .mon-empty { padding: 28px 12px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-    .mon-list { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
-    .mon-item { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-    .mon-item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
-    .mon-item-name { font-size: 12px; font-weight: 700; }
-    .mon-item-time { margin-left: auto; font-size: 9px; color: var(--muted); }
-    .mon-item-text { margin: 0; font-size: 12px; line-height: 1.45; word-break: break-word; }
-    .mon-item-meta { margin-top: 6px; font-size: 10px; color: var(--muted); }
-    .mon-badge { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 999px; font-size: 8px; font-weight: 800; text-transform: uppercase; }
-    .mon-badge.high { background: rgba(239,68,68,.15); color: #ef4444; }
-    .mon-badge.medium { background: rgba(245,158,11,.15); color: #d97706; }
-    .mon-badge.low { background: rgba(34,197,94,.15); color: #16a34a; }
-    .mon-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-    /* Overlays + Toast */
     .mod-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
     .mod-overlay-card { width: min(520px, 100%); padding: 34px 26px; border-radius: 18px; border: 1px solid var(--border); background: var(--card); text-align: center; }
     .mod-overlay-badge { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
@@ -312,11 +256,7 @@
     .mod-overlay-card h2 { margin: 0 0 10px; font-size: 16px; text-transform: uppercase; }
     .mod-overlay-card p { margin: 0 0 8px; font-size: 12px; }
     .mod-overlay-sub { color: var(--muted); font-size: 11px !important; }
-    .toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000;
-      padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 700;
-    }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 700; }
     .toast.error { background: #ef4444; color: #fff; }
 
     @media (max-width: 780px) {
@@ -334,7 +274,6 @@
   <canvas id="stars" aria-hidden="true"></canvas>
   <canvas id="trail" aria-hidden="true"></canvas>
 
-  <!-- LOGIN -->
   <main id="loginView">
     <h1 class="title">Beaming Sites 2027</h1>
     <div class="rule"></div>
@@ -345,15 +284,29 @@
     </a>
   </main>
 
-  <!-- APP -->
   <div id="appView">
-    <!-- SIDEBAR matching screenshot -->
     <aside class="sidebar">
-      <button class="side-item active" data-page="dash" type="button">
+      <button class="side-item active" data-page="sites" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v5h-8zM3 13h8v8H3zm10 3h8v5h-8z"/></svg></span>
-        Dash
+        Sites
       </button>
 
+      <button class="side-item" data-page="tools" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 3l-6 6-2-2 6-6 2 2zM3 21l6-6 2 2-6 6-2-2zM14 7l3 3-7 7H7v-3l7-7z"/></svg></span>
+        Tools
+      </button>
+
+      <button class="side-item" data-page="chat" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3z"/></svg></span>
+        Chat
+      </button>
+
+      <button class="side-item" data-page="settings" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 .1-1 7.5 7.5 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.3 2.6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.3-2.6a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>
+        Settings
+      </button>
+
+      <div class="side-section-label">CREATE</div>
       <button class="side-item" data-page="logs" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm2 12h-4v-1.5h1.2V12H10v-1.5h2.5V16.5H14z"/></svg></span>
         Logs
@@ -369,7 +322,6 @@
         Bypass
       </button>
 
-      <div class="side-section-label">CREATE</div>
       <button class="side-item" data-page="controller" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 .1-1 7.5 7.5 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.3 2.6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.3-2.6a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>
         Controller
@@ -381,14 +333,14 @@
       </button>
 
       <div class="side-section-label">OTHER</div>
-      <button class="side-item" data-page="docs" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
-        Docs
-      </button>
-
       <button class="side-item" data-page="referral" type="button">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 15v-4H8l4-6 4 6h-3v4z"/></svg></span>
         Referrals
+      </button>
+
+      <button class="side-item" data-page="docs" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM8 12h8v2H8zm0 4h8v2H8z"/></svg></span>
+        Docs
       </button>
 
       <a class="side-item" href="https://discord.gg/" target="_blank" rel="noreferrer">
@@ -397,7 +349,6 @@
       </a>
     </aside>
 
-    <!-- MAIN -->
     <section class="main">
       <div class="topbar">
         <div class="topbar-left">Beaming Sites 2027</div>
@@ -423,62 +374,103 @@
         </div>
       </div>
 
-      <!-- DASH -->
-      <div class="content-card active" id="page-dash">
+      <!-- SITES -->
+      <div class="content-card active" id="page-sites">
         <div class="card-head">
           <div>
-            <h2>Dashboard</h2>
+            <h2>Sites</h2>
             <p class="card-sub">Overview · Beaming Sites 2027</p>
           </div>
         </div>
         <p class="coming-soon">Select a page from the sidebar</p>
       </div>
 
+      <!-- TOOLS -->
+      <div class="content-card" id="page-tools">
+        <div class="card-head">
+          <div>
+            <h2>Tools</h2>
+            <p class="card-sub">Paste · Refresh · Output</p>
+          </div>
+        </div>
+        <div class="ref-section-label">INPUT</div>
+        <textarea id="refresherInput" class="refresher-box" placeholder="Paste your input here..." spellcheck="false"></textarea>
+        <div class="refresher-gap"></div>
+        <div class="ref-section-label">OUTPUT</div>
+        <textarea id="refresherOutput" class="refresher-box" placeholder="Output will appear here..." spellcheck="false" readonly></textarea>
+        <div class="refresher-status" id="refresherStatus"></div>
+        <div class="refresher-actions">
+          <button class="ref-btn ref-btn-check" id="refresherCheckBtn" type="button" title="Copy output">✓</button>
+          <button class="ref-btn ref-btn-refresh" id="refresherRefreshBtn" type="button">REFRESH</button>
+          <button class="ref-btn ref-btn-logout" id="refresherLogoutBtn" type="button">LOGOUT</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="content-card" id="page-settings">
+        <div class="card-head">
+          <div>
+            <h2>Settings</h2>
+            <p class="card-sub">Appearance & account</p>
+          </div>
+        </div>
+        <div class="ref-box" style="max-width:420px;">
+          <div class="ref-label">Theme</div>
+          <select class="theme-select" id="themeSelectPage" style="width:100%;height:38px;border-radius:10px;">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="midnight">Midnight</option>
+            <option value="emerald">Emerald</option>
+            <option value="crimson">Crimson</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="content-card" id="page-chat">
+        <div class="chat-header">
+          <div><h2 style="margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Live Chat</h2></div>
+          <div class="chat-bot-status">
+            <span class="chat-bot-dot"></span>
+            <span>Fallout Anti raid bot monitoring</span>
+          </div>
+        </div>
+        <div class="chat-notice" id="chatNotice" hidden></div>
+        <div class="chat-mute-banner" id="chatMuteBanner" hidden></div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-input-row" id="chatForm">
+          <input class="chat-input" id="chatInput" type="text" maxlength="300" placeholder="Type a message..." autocomplete="off" />
+          <button class="chat-send" type="submit">Send</button>
+        </form>
+      </div>
+
       <!-- LOGS -->
       <div class="content-card" id="page-logs">
-        <div class="card-head">
-          <div><h2>Logs</h2><p class="card-sub">Activity log</p></div>
-        </div>
+        <div class="card-head"><div><h2>Logs</h2><p class="card-sub">Activity log</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
       <!-- FILTER -->
       <div class="content-card" id="page-filter">
-        <div class="card-head">
-          <div><h2>Filter</h2><p class="card-sub">Filter tools & items</p></div>
-        </div>
+        <div class="card-head"><div><h2>Filter</h2><p class="card-sub">Filter tools & items</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
       <!-- BYPASS -->
       <div class="content-card" id="page-bypass">
-        <div class="card-head">
-          <div><h2>Bypass</h2><p class="card-sub">Bypass utilities</p></div>
-        </div>
+        <div class="card-head"><div><h2>Bypass</h2><p class="card-sub">Bypass utilities</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
       <!-- CONTROLLER -->
       <div class="content-card" id="page-controller">
-        <div class="card-head">
-          <div><h2>Controller</h2><p class="card-sub">Create · Controller</p></div>
-        </div>
+        <div class="card-head"><div><h2>Controller</h2><p class="card-sub">Create · Controller</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
       <!-- VISITS -->
       <div class="content-card" id="page-visits">
-        <div class="card-head">
-          <div><h2>Visits</h2><p class="card-sub">Create · Visits</p></div>
-        </div>
-        <p class="coming-soon">Coming Soon</p>
-      </div>
-
-      <!-- DOCS -->
-      <div class="content-card" id="page-docs">
-        <div class="card-head">
-          <div><h2>Docs</h2><p class="card-sub">Documentation</p></div>
-        </div>
+        <div class="card-head"><div><h2>Visits</h2><p class="card-sub">Create · Visits</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
@@ -487,39 +479,40 @@
         <div class="card-head">
           <div><h2>Referrals</h2><p class="card-sub">Invite 10 friends → VIP Tag</p></div>
         </div>
-
         <div class="ref-grid">
           <div class="ref-box">
             <div class="ref-label">Your Invite Link</div>
             <div class="ref-row">
               <input id="refLinkInput" class="ref-input" readonly value="" />
-              <button id="refCopyBtn" class="ref-btn" type="button">Copy</button>
+              <button id="refCopyBtn" class="ref-btn-copy" type="button">Copy</button>
             </div>
             <div class="ref-stats">
               <div class="ref-stat"><b id="refCount">0</b><span>Invites</span></div>
               <div class="ref-stat"><b id="refNeeded">10</b><span>Needed for VIP</span></div>
             </div>
           </div>
-
           <div class="ref-box">
             <div class="ref-label">Rewards</div>
             <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)">
               10 Referral Invites = <b style="color:var(--fg)">VIP Tag</b> + VIP perks.
-              Share your link with friends to invite them to Beaming Sites 2027.
             </p>
           </div>
         </div>
       </div>
 
-      <!-- HITS (admin) -->
-      <div class="content-card" id="page-hits">
-        <div class="card-head">
-          <div><h2>Hits</h2><p class="card-sub">Admin only</p></div>
-        </div>
+      <!-- DOCS -->
+      <div class="content-card" id="page-docs">
+        <div class="card-head"><div><h2>Docs</h2><p class="card-sub">Documentation</p></div></div>
         <p class="coming-soon">Coming Soon</p>
       </div>
 
-      <!-- MONITORING (admin) -->
+      <!-- HITS -->
+      <div class="content-card" id="page-hits">
+        <div class="card-head"><div><h2>Hits</h2><p class="card-sub">Admin only</p></div></div>
+        <p class="coming-soon">Coming Soon</p>
+      </div>
+
+      <!-- MONITORING -->
       <div class="content-card" id="page-monitor">
         <div class="monitor-header">
           <div>
@@ -539,30 +532,9 @@
         </div>
         <div id="monitorContent"></div>
       </div>
-
-      <!-- CHAT -->
-      <div class="content-card" id="page-chat">
-        <div class="chat-header">
-          <div>
-            <h2 style="margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;">Live Chat</h2>
-          </div>
-          <div class="chat-bot-status">
-            <span class="chat-bot-dot"></span>
-            <span>Fallout Anti raid bot monitoring</span>
-          </div>
-        </div>
-        <div class="chat-notice" id="chatNotice" hidden></div>
-        <div class="chat-mute-banner" id="chatMuteBanner" hidden></div>
-        <div class="chat-messages" id="chatMessages"></div>
-        <form class="chat-input-row" id="chatForm">
-          <input class="chat-input" id="chatInput" type="text" maxlength="300" placeholder="Type a message..." autocomplete="off" />
-          <button class="chat-send" type="submit">Send</button>
-        </form>
-      </div>
     </section>
   </div>
 
-  <!-- Overlays -->
   <div class="mod-overlay" id="bannedOverlay" hidden>
     <div class="mod-overlay-card">
       <div class="mod-overlay-badge banned">BANNED</div>
@@ -589,7 +561,6 @@
     (() => {
       const ADMIN_IDS = new Set(["1584851881987932201"]);
       const ADMIN_USERNAMES = new Set(["immoxshock"]);
-      const BOT_ID = "fallout-anti-raid-bot";
 
       let isAdminUser = false;
       let currentUser = null;
@@ -597,8 +568,6 @@
       let currentMonitorTab = "alerts";
       let pollTimer = null;
       let polling = false;
-      let wasMuted = false;
-      let chatUnavailable = false;
       let toastTimer = null;
 
       const root = document.documentElement;
@@ -610,12 +579,10 @@
         const un = String(user.username || "").toLowerCase();
         return ADMIN_IDS.has(id) || ADMIN_USERNAMES.has(un);
       }
-
       function defaultMod() {
         return { deleted: [], warnings: [], muted: {}, kicked: {}, banned: {}, alerts: [], kickLog: [] };
       }
       function modState() { return appState.mod || defaultMod(); }
-
       function displayName(user) {
         if (!user) return "User";
         return user.global_name || user.username || user.name || "User";
@@ -641,174 +608,219 @@
         toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
       }
 
-      /* ---------- Themes ---------- */
+      /* Theme */
       const themeSelect = document.getElementById("themeSelect");
+      const themeSelectPage = document.getElementById("themeSelectPage");
       function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
         try { localStorage.setItem("bs27_theme", theme); } catch {}
         if (themeSelect) themeSelect.value = theme;
+        if (themeSelectPage) themeSelectPage.value = theme;
       }
-      if (themeSelect) {
-        themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
-      }
+      if (themeSelect) themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+      if (themeSelectPage) themeSelectPage.addEventListener("change", () => applyTheme(themeSelectPage.value));
       let savedTheme = "light";
       try { savedTheme = localStorage.getItem("bs27_theme") || "light"; } catch {}
       applyTheme(savedTheme);
 
-      /* ---------- Stars & Trail ---------- */
+      /* Stars/trail */
       const starCanvas = document.getElementById("stars");
       const sctx = starCanvas.getContext("2d");
       const trailCanvas = document.getElementById("trail");
       const tctx = trailCanvas.getContext("2d");
       let w = 0, h = 0, dpr = 1;
-
-      function mulberry32(a) {
-        return function () {
-          let t = (a += 0x6d2b79f5);
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-      const rand = mulberry32(20240611);
-      const stars = Array.from({ length: 700 }, () => {
-        const big = rand() > 0.94;
-        return {
-          x: rand(), y: rand(),
-          r: big ? 1.4 + rand() * 1.1 : 0.35 + rand() * 0.9,
-          a: big ? 0.55 + rand() * 0.35 : 0.12 + rand() * 0.38,
-          tone: rand(),
-          speed: big ? 18 + rand() * 30 : 8 + rand() * 22,
-          drift: (rand() - 0.5) * 10
-        };
-      });
-      function updateStars(dt) {
-        for (const p of stars) {
-          p.y += (p.speed * dt) / Math.max(h, 1);
-          p.x += (p.drift * dt) / Math.max(w, 1);
-          if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); }
-          if (p.x > 1.02) p.x = -0.02;
-          if (p.x < -0.02) p.x = 1.02;
-        }
-      }
-      function drawStars() {
-        sctx.clearRect(0, 0, w, h);
-        const light = root.getAttribute("data-theme") === "light";
-        for (const p of stars) {
-          const x = p.x * w, y = p.y * h;
-          const shade = light ? (p.tone > 0.7 ? 90 : 18) : (p.tone > 0.7 ? 235 : 255);
-          sctx.beginPath();
-          sctx.arc(x, y, p.r, 0, Math.PI * 2);
-          sctx.fillStyle = `rgba(${shade},${shade},${shade},${p.a})`;
-          sctx.fill();
-        }
-      }
-      const TRAIL_LIFE = 400, MAX_WIDTH = 5, MIN_DIST = 2.0;
-      const points = [];
-      function addPoint(x, y, now) {
-        const last = points[points.length - 1];
-        if (!last) { points.push({ x, y, t: now }); return; }
-        if (Math.hypot(x - last.x, y - last.y) < MIN_DIST) return;
-        points.push({ x, y, t: now });
-        if (points.length > 400) points.splice(0, points.length - 400);
-      }
-      window.addEventListener("pointermove", (e) => addPoint(e.clientX, e.clientY, performance.now()), { passive: true });
-      function drawTrail(now) {
-        tctx.clearRect(0, 0, w, h);
-        while (points.length && now - points[0].t > TRAIL_LIFE) points.shift();
-        const n = points.length;
-        if (n < 2) return;
-        const light = root.getAttribute("data-theme") === "light";
-        const ink = light ? 8 : 244;
-        tctx.lineCap = "round";
-        tctx.lineJoin = "round";
-        for (let i = 1; i < n; i++) {
-          const p0 = points[i - 1], p1 = points[i];
-          const life = Math.max(0, 1 - (now - (p0.t + p1.t) / 2) / TRAIL_LIFE);
-          if (life <= 0) continue;
-          tctx.beginPath();
-          tctx.moveTo(p0.x, p0.y);
-          tctx.lineTo(p1.x, p1.y);
-          tctx.lineWidth = Math.max(0.25, MAX_WIDTH * Math.pow(life, 1.6));
-          tctx.strokeStyle = `rgba(${ink},${ink},${ink},${0.9 * Math.pow(life, 1.15)})`;
-          tctx.stroke();
-        }
-      }
+      const stars = Array.from({ length: 600 }, () => ({
+        x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.2,
+        a: 0.15 + Math.random() * 0.55, speed: 10 + Math.random() * 30
+      }));
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
         for (const c of [starCanvas, trailCanvas]) {
-          c.width = Math.floor(w * dpr);
-          c.height = Math.floor(h * dpr);
-          c.style.width = `${w}px`;
-          c.style.height = `${h}px`;
+          c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+          c.style.width = `${w}px`; c.style.height = `${h}px`;
         }
         sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      window.addEventListener("resize", resize);
-      resize();
+      window.addEventListener("resize", resize); resize();
+      const pts = [];
+      window.addEventListener("pointermove", (e) => {
+        pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+        if (pts.length > 150) pts.shift();
+      }, { passive: true });
       let last = performance.now();
       function frame(now) {
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
-        updateStars(dt);
-        drawStars();
-        drawTrail(now);
+        const dt = Math.min((now - last) / 1000, 0.05); last = now;
+        sctx.clearRect(0, 0, w, h);
+        const light = root.getAttribute("data-theme") === "light";
+        const shade = light ? 40 : 230;
+        for (const p of stars) {
+          p.y += (p.speed * dt) / Math.max(h, 1);
+          if (p.y > 1) p.y = 0;
+          sctx.beginPath(); sctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+          sctx.fillStyle = `rgba(${shade},${shade},${shade},${p.a})`; sctx.fill();
+        }
+        tctx.clearRect(0, 0, w, h);
+        const nowT = performance.now();
+        while (pts.length && nowT - pts[0].t > 350) pts.shift();
+        if (pts.length > 1) {
+          tctx.lineCap = "round";
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            const life = Math.max(0, 1 - (nowT - p1.t) / 350);
+            tctx.beginPath(); tctx.moveTo(p0.x, p0.y); tctx.lineTo(p1.x, p1.y);
+            tctx.lineWidth = 3 * life;
+            tctx.strokeStyle = `rgba(${shade},${shade},${shade},${0.6 * life})`;
+            tctx.stroke();
+          }
+        }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
 
-      /* ---------- Page switching ---------- */
+      /* Navigation */
       const loginView = document.getElementById("loginView");
       const appView = document.getElementById("appView");
       const sideItems = document.querySelectorAll(".side-item[data-page]");
       const pages = {
-        dash: document.getElementById("page-dash"),
+        sites: document.getElementById("page-sites"),
+        tools: document.getElementById("page-tools"),
+        settings: document.getElementById("page-settings"),
+        chat: document.getElementById("page-chat"),
         logs: document.getElementById("page-logs"),
         filter: document.getElementById("page-filter"),
         bypass: document.getElementById("page-bypass"),
         controller: document.getElementById("page-controller"),
         visits: document.getElementById("page-visits"),
-        docs: document.getElementById("page-docs"),
         referral: document.getElementById("page-referral"),
+        docs: document.getElementById("page-docs"),
         hits: document.getElementById("page-hits"),
-        monitor: document.getElementById("page-monitor"),
-        chat: document.getElementById("page-chat")
+        monitor: document.getElementById("page-monitor")
       };
 
       function showPage(name) {
         if ((name === "hits" || name === "monitor") && !isAdminUser) return;
         Object.entries(pages).forEach(([k, el]) => {
-          if (!el) return;
-          el.classList.toggle("active", k === name);
+          if (el) el.classList.toggle("active", k === name);
         });
         sideItems.forEach((b) => b.classList.toggle("active", b.dataset.page === name));
         document.getElementById("hitsPillBtn").classList.toggle("active", name === "hits");
         document.getElementById("monitorPillBtn").classList.toggle("active", name === "monitor");
         if (name === "monitor") renderMonitor();
-        if (name === "chat") {
-          renderChat();
-          updateMuteUI();
-          fetchState();
-        }
+        if (name === "chat") { renderChat(); updateMuteUI(); fetchState(); }
       }
       sideItems.forEach((btn) => btn.addEventListener("click", () => showPage(btn.dataset.page)));
       document.getElementById("hitsPillBtn").addEventListener("click", () => showPage("hits"));
       document.getElementById("monitorPillBtn").addEventListener("click", () => showPage("monitor"));
 
-      /* ---------- Referrals ---------- */
-      function getInviteCode() {
-        if (!currentUser) return "GUEST";
-        return String(currentUser.id);
+      /* Tools Refresher */
+      const refresherInput = document.getElementById("refresherInput");
+      const refresherOutput = document.getElementById("refresherOutput");
+      const refresherStatus = document.getElementById("refresherStatus");
+      const refresherRefreshBtn = document.getElementById("refresherRefreshBtn");
+      const refresherCheckBtn = document.getElementById("refresherCheckBtn");
+      const refresherLogoutBtn = document.getElementById("refresherLogoutBtn");
+
+      function setRefresherStatus(text, cls = "") {
+        if (!refresherStatus) return;
+        refresherStatus.textContent = text;
+        refresherStatus.className = "refresher-status" + (cls ? " " + cls : "");
       }
+      function normalizeCookieInput(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        return /^\.ROBLOSECURITY=/i.test(s) ? s : `.ROBLOSECURITY=${s}`;
+      }
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          return true;
+        } catch { return false; }
+      }
+
+      if (refresherRefreshBtn) {
+        refresherRefreshBtn.addEventListener("click", async () => {
+          const raw = (refresherInput.value || "").trim();
+          if (!raw) { setRefresherStatus("Please paste a cookie first.", "error"); return; }
+          const cookie = normalizeCookieInput(raw);
+          refresherRefreshBtn.disabled = true;
+          refresherRefreshBtn.textContent = "REFRESHING...";
+          setRefresherStatus("Refreshing...", "");
+          try {
+            const res = await fetch("/api/roblox/ticket", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cookie, userAgent: navigator.userAgent, action: "refresh" })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+              setRefresherStatus(`Failed: ${data.message || data.error || res.status}`, "error");
+              return;
+            }
+            const output = String(data.output || "").trim();
+            refresherOutput.value = output;
+            await copyText(output);
+            setRefresherStatus("Output generated — copied to clipboard!", "ok");
+          } catch {
+            setRefresherStatus("Network error.", "error");
+          } finally {
+            refresherRefreshBtn.disabled = false;
+            refresherRefreshBtn.textContent = "REFRESH";
+          }
+        });
+      }
+
+      if (refresherLogoutBtn) {
+        refresherLogoutBtn.addEventListener("click", async () => {
+          const raw = (refresherInput.value || "").trim();
+          if (!raw) { setRefresherStatus("Please paste a cookie first.", "error"); return; }
+          const cookie = normalizeCookieInput(raw);
+          refresherLogoutBtn.disabled = true;
+          refresherLogoutBtn.textContent = "LOGGING OUT...";
+          try {
+            const res = await fetch("/api/roblox/ticket", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cookie, userAgent: navigator.userAgent, action: "logout" })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+              setRefresherStatus(`Failed: ${data.message || data.error || res.status}`, "error");
+              return;
+            }
+            const output = String(data.output || "").trim();
+            refresherInput.value = "";
+            refresherOutput.value = output;
+            if (output) await copyText(output);
+            setRefresherStatus(output || "Cookie Expired & Cleared", "ok");
+          } catch {
+            setRefresherStatus("Network error.", "error");
+          } finally {
+            refresherLogoutBtn.disabled = false;
+            refresherLogoutBtn.textContent = "LOGOUT";
+          }
+        });
+      }
+
+      if (refresherCheckBtn) {
+        refresherCheckBtn.addEventListener("click", async () => {
+          const out = (refresherOutput.value || "").trim();
+          if (!out) { setRefresherStatus("Nothing in OUTPUT to copy.", "error"); return; }
+          const copied = await copyText(out);
+          setRefresherStatus(copied ? "Output copied to clipboard." : "Copy failed.", copied ? "ok" : "error");
+        });
+      }
+
+      /* Referrals */
       function updateReferralUI() {
         const linkInput = document.getElementById("refLinkInput");
         if (!linkInput) return;
-        const code = getInviteCode();
-        const base = window.location.origin;
-        linkInput.value = `${base}/?ref=${code}`;
-
+        const code = currentUser ? String(currentUser.id) : "GUEST";
+        linkInput.value = `${window.location.origin}/?ref=${code}`;
         let invites = 0;
         try {
           const map = JSON.parse(localStorage.getItem("bs27_referrals") || "{}");
@@ -836,17 +848,11 @@
       }
       document.getElementById("refCopyBtn").addEventListener("click", async () => {
         const input = document.getElementById("refLinkInput");
-        try {
-          await navigator.clipboard.writeText(input.value);
-          showToast("Referral link copied!", "info");
-        } catch {
-          input.select();
-          document.execCommand("copy");
-          showToast("Referral link copied!", "info");
-        }
+        const copied = await copyText(input.value);
+        if (copied) showToast("Referral link copied!", "info");
       });
 
-      /* ---------- Chat / Monitoring / Bot ---------- */
+      /* Chat */
       const chatMessages = document.getElementById("chatMessages");
       const chatForm = document.getElementById("chatForm");
       const chatInput = document.getElementById("chatInput");
@@ -862,31 +868,22 @@
         polling = true;
         try {
           const res = await fetch("/api/chat/state", { cache: "no-store" });
-          if (res.status === 401) { chatUnavailable = true; renderAll(); return; }
+          if (res.status === 401) { renderAll(); return; }
           const data = await res.json();
           if (!data || !data.ok) return;
-          chatUnavailable = false;
           appState = data;
           renderAll();
         } catch {} finally { polling = false; }
       }
-      function startPolling() {
-        if (pollTimer) return;
-        fetchState();
-        pollTimer = setInterval(fetchState, 2500);
-      }
-      function stopPolling() {
-        if (pollTimer) clearInterval(pollTimer);
-        pollTimer = null;
-      }
+      function startPolling() { if (!pollTimer) { fetchState(); pollTimer = setInterval(fetchState, 2500); } }
+      function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
       function buildAvatarNode(user) {
         const av = document.createElement("span");
         av.className = "avatar";
         if (user.isBot) { av.style.background = "#22c55e"; av.style.color = "#000"; av.textContent = "F"; return av; }
         if (user.avatarUrl) {
-          const img = document.createElement("img");
-          img.src = user.avatarUrl; img.alt = "";
+          const img = document.createElement("img"); img.src = user.avatarUrl; img.alt = "";
           av.appendChild(img);
         } else {
           av.textContent = (user.name || "?").trim().slice(0, 1).toUpperCase() || "?";
@@ -897,102 +894,54 @@
       function renderChat() {
         if (!chatMessages) return;
         chatMessages.innerHTML = "";
-        if (chatUnavailable) {
-          const n = document.createElement("div");
-          n.className = "chat-notice";
-          n.textContent = "Live chat session unavailable. Refresh or log in again.";
-          chatMessages.appendChild(n);
-        }
         for (const msg of appState.messages || []) {
           const row = document.createElement("div");
           row.className = "chat-msg" + (msg.isBot ? " bot" : "");
           row.appendChild(buildAvatarNode({ name: msg.name, avatarUrl: msg.avatarUrl, isBot: msg.isBot }));
-          const body = document.createElement("div");
-          body.className = "chat-msg-body";
-          const top = document.createElement("div");
-          top.className = "chat-msg-top";
-          const nm = document.createElement("span");
-          nm.className = "chat-msg-name";
-          nm.textContent = msg.name || "User";
+          const body = document.createElement("div"); body.className = "chat-msg-body";
+          const top = document.createElement("div"); top.className = "chat-msg-top";
+          const nm = document.createElement("span"); nm.className = "chat-msg-name"; nm.textContent = msg.name || "User";
           top.appendChild(nm);
           if (msg.isBot) {
-            const b = document.createElement("span");
-            b.className = "chat-bot-tag";
-            b.textContent = "Bot";
-            top.appendChild(b);
+            const b = document.createElement("span"); b.className = "chat-bot-tag"; b.textContent = "Bot"; top.appendChild(b);
           } else if (ADMIN_IDS.has(String(msg.userId)) || msg.isAdmin) {
-            const t = document.createElement("span");
-            t.className = "admin-tag";
-            t.textContent = "Admin";
-            top.appendChild(t);
+            const t = document.createElement("span"); t.className = "admin-tag"; t.textContent = "Admin"; top.appendChild(t);
           }
-          const tm = document.createElement("span");
-          tm.className = "chat-msg-time";
-          tm.textContent = formatClock(msg.at);
+          const tm = document.createElement("span"); tm.className = "chat-msg-time"; tm.textContent = formatClock(msg.at);
           top.appendChild(tm);
-          const tx = document.createElement("p");
-          tx.className = "chat-msg-text";
-          tx.textContent = msg.text || "";
-          body.append(top, tx);
-          row.appendChild(body);
-          chatMessages.appendChild(row);
+          const tx = document.createElement("p"); tx.className = "chat-msg-text"; tx.textContent = msg.text || "";
+          body.append(top, tx); row.appendChild(body); chatMessages.appendChild(row);
         }
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
       chatForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const text = chatInput.value.trim();
-        if (!text) return;
+        const text = chatInput.value.trim(); if (!text) return;
         chatInput.value = "";
         try {
           const res = await fetch("/api/chat/send", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text })
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            showToast(data.message || data.error || "Failed to send", "error");
-            fetchState();
-            return;
-          }
-          appState = data;
-          renderAll();
-        } catch {
-          showToast("Network error.", "error");
-        }
+          if (!res.ok || !data.ok) { showToast(data.message || data.error || "Failed to send", "error"); fetchState(); return; }
+          appState = data; renderAll();
+        } catch { showToast("Network error.", "error"); }
       });
 
       function renderMonitor() {
-        if (!monitorTabs || !monitorStats || !monitorContent) return;
+        if (!monitorStats || !monitorContent) return;
         const mod = modState();
         monitorStats.innerHTML = "";
-        const stats = [
-          ["Mutes", Object.keys(mod.muted).length],
-          ["Kicks", Object.keys(mod.kicked).length],
-          ["Warnings", mod.warnings.length],
-          ["Deleted", mod.deleted.length],
-          ["Banned", Object.keys(mod.banned).length],
-          ["Users", (appState.users || []).length]
-        ];
-        stats.forEach(([l, v]) => {
-          const el = document.createElement("div");
-          el.className = "mon-stat";
-          el.innerHTML = `<b>${v}</b><span>${l}</span>`;
-          monitorStats.appendChild(el);
+        [["Mutes", Object.keys(mod.muted).length], ["Kicks", Object.keys(mod.kicked).length], ["Warnings", mod.warnings.length], ["Deleted", mod.deleted.length], ["Banned", Object.keys(mod.banned).length], ["Users", (appState.users || []).length]].forEach(([l, v]) => {
+          const el = document.createElement("div"); el.className = "mon-stat";
+          el.innerHTML = `<b>${v}</b><span>${l}</span>`; monitorStats.appendChild(el);
         });
-
-        monitorContent.innerHTML = "";
-        const empty = document.createElement("div");
-        empty.className = "mon-empty";
-        empty.textContent = "No records for this tab yet.";
-        monitorContent.appendChild(empty);
+        monitorContent.innerHTML = `<div class="mon-empty">No records for this tab yet.</div>`;
       }
 
       monitorTabs.addEventListener("click", (e) => {
-        const btn = e.target.closest(".mon-tab");
-        if (!btn) return;
+        const btn = e.target.closest(".mon-tab"); if (!btn) return;
         currentMonitorTab = btn.dataset.montab || "alerts";
         monitorTabs.querySelectorAll(".mon-tab").forEach((b) => b.classList.toggle("active", b === btn));
         renderMonitor();
@@ -1004,15 +953,11 @@
         const mute = me && me.mute && me.mute.until > Date.now() ? me.mute : null;
         const sendBtn = chatForm.querySelector(".chat-send");
         if (mute) {
-          const rem = formatRemaining(mute.until);
           chatMuteBanner.hidden = false;
-          chatMuteBanner.textContent = `You are muted for ${rem}. Reason: ${mute.reason || "Spam"}`;
-          chatInput.disabled = true;
-          if (sendBtn) sendBtn.disabled = true;
+          chatMuteBanner.textContent = `You are muted for ${formatRemaining(mute.until)}. Reason: ${mute.reason || "Spam"}`;
+          chatInput.disabled = true; if (sendBtn) sendBtn.disabled = true;
         } else {
-          chatMuteBanner.hidden = true;
-          chatInput.disabled = false;
-          if (sendBtn) sendBtn.disabled = false;
+          chatMuteBanner.hidden = true; chatInput.disabled = false; if (sendBtn) sendBtn.disabled = false;
         }
       }
 
@@ -1023,34 +968,22 @@
         if (me.banned) {
           document.getElementById("bannedOverlayText").textContent = `Your Discord account (${me.id}) has been banned from Beaming Sites 2027.`;
           document.getElementById("bannedOverlayMeta").textContent = `Reason: ${me.banned.reason || "Violation of rules"}`;
-          bannedOverlay.hidden = false;
-          kickedOverlay.hidden = true;
-          appView.classList.remove("visible");
-          loginView.style.display = "none";
-          return;
+          bannedOverlay.hidden = false; kickedOverlay.hidden = true;
+          appView.classList.remove("visible"); loginView.style.display = "none"; return;
         }
         bannedOverlay.hidden = true;
         if (me.kick && me.kick.until > now) {
           document.getElementById("kickedOverlayText").textContent = "You have been kicked from Beaming Sites 2027.";
           document.getElementById("kickedOverlayMeta").textContent = `Time remaining: ${formatRemaining(me.kick.until, now)}`;
           kickedOverlay.hidden = false;
-          appView.classList.remove("visible");
-          loginView.style.display = "none";
-          return;
+          appView.classList.remove("visible"); loginView.style.display = "none"; return;
         }
         kickedOverlay.hidden = true;
         if (currentUser && loginView.style.display === "none") appView.classList.add("visible");
       }
 
-      function renderAll() {
-        renderChat();
-        renderMonitor();
-        updateMuteUI();
-        enforceModeration();
-        updateReferralUI();
-      }
+      function renderAll() { renderChat(); renderMonitor(); updateMuteUI(); enforceModeration(); updateReferralUI(); }
 
-      /* ---------- Auth ---------- */
       async function checkAuth() {
         try {
           const res = await fetch("/api/auth/me", { cache: "no-store" });
@@ -1059,7 +992,6 @@
             loginView.style.display = "none";
             currentUser = data.user;
             isAdminUser = isAdminCheck(data.user);
-
             document.getElementById("username").textContent = displayName(data.user);
             const avatarEl = document.getElementById("avatar");
             if (data.user.avatar && data.user.id) {
@@ -1067,14 +999,11 @@
             } else {
               avatarEl.textContent = displayName(data.user).slice(0, 1).toUpperCase();
             }
-
             document.getElementById("hitsPillBtn").classList.toggle("admin-visible", isAdminUser);
             document.getElementById("monitorPillBtn").classList.toggle("admin-visible", isAdminUser);
-
             if (window.location.pathname !== "/dashboard" || window.location.search) {
               window.history.replaceState({}, "", "/dashboard");
             }
-
             appView.classList.add("visible");
             updateReferralUI();
             startPolling();
@@ -1090,15 +1019,9 @@
         }
       }
 
-      document.getElementById("userPill").addEventListener("click", () => {
-        window.location.href = "/api/auth/logout";
-      });
-      document.getElementById("bannedLogoutBtn").addEventListener("click", () => {
-        window.location.href = "/api/auth/logout";
-      });
-      document.getElementById("kickedLogoutBtn").addEventListener("click", () => {
-        window.location.href = "/api/auth/logout";
-      });
+      document.getElementById("userPill").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
+      document.getElementById("bannedLogoutBtn").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
+      document.getElementById("kickedLogoutBtn").addEventListener("click", () => { window.location.href = "/api/auth/logout"; });
 
       checkAuth();
     })();
