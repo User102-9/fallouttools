@@ -1,8 +1,9 @@
+<!doctype html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fallout Beaming Tools</title>
+  <title>Beaming Tools 2026</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,10 +13,12 @@
     :root {
       --bg: #000; --fg: #fff; --muted: #8a8a8a; --rule: #fff;
       --footer: #7d7d7d; --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.18);
+      --card-hover: rgba(255,255,255,0.07);
     }
     html[data-theme="light"] {
       --bg: #fff; --fg: #050505; --muted: #9b9b9b; --rule: #111;
-      --footer: #9a9a9a; --card: rgba(0,0,0,0.03); --border: rgba(0,0,0,0.14);
+      --footer: #9a9a9a; --card: rgba(0,0,0,0.03); --border: rgba(0,0,0,0.12);
+      --card-hover: rgba(0,0,0,0.05);
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -54,7 +57,6 @@
     }
     .login svg { width: 18px; height: 18px; flex: 0 0 auto; fill: currentColor; }
     .login:hover { transform: translateY(-1px); border-color: #050505; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
-
     html[data-theme="dark"] .login {
       background: #fff; color: #000; border: 1px solid #fff;
       box-shadow: 0 0 24px rgba(255,255,255,.18);
@@ -130,7 +132,7 @@
     .divider-line { width: 76px; height: 1.5px; background: var(--rule); margin: 16px auto 0; opacity: .85; }
     #appView.has-section .divider-line { margin: 8px auto 0; opacity: .55; }
 
-    /* ---------- NEW BENTO SECTION CARDS ---------- */
+    /* ---------- BENTO SECTION CARDS ---------- */
     .section-buttons {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -502,7 +504,7 @@
   <canvas id="trail" aria-hidden="true"></canvas>
 
   <main id="loginView">
-    <h1 class="title">Fallout Beaming Tools</h1>
+    <h1 class="title">Beaming Tools 2026</h1>
     <div class="rule"></div>
     <p class="required">Discord Login Required</p>
     <a class="login" href="/api/auth/login">
@@ -516,7 +518,7 @@
 
   <div id="appView">
     <div class="topbar">
-      <div class="topbar-left">Fallout Tools 2026</div>
+      <div class="topbar-left">Beaming Tools 2026</div>
       <div class="topbar-right">
         <a class="pill" href="https://discord.gg/" target="_blank" rel="noreferrer">Join Discord</a>
         <a class="pill" href="/extension.zip" download>Extension</a>
@@ -533,12 +535,11 @@
 
     <div class="stage">
       <div class="title-wrap" id="titleWrap" title="Back">
-        <h1 class="hero-title">Fallout Tools 2026</h1>
+        <h1 class="hero-title">Beaming Tools 2026</h1>
         <div class="hero-sub">Paste · Refresh · Output</div>
         <div class="divider-line"></div>
       </div>
 
-      <!-- NEW BENTO CARDS -->
       <div class="section-buttons">
         <button class="section-btn" data-section="tools" type="button">
           <span class="card-kicker">01 · Workspace</span>
@@ -642,7 +643,7 @@
   <div class="mod-overlay" id="bannedOverlay" hidden>
     <div class="mod-overlay-card">
       <div class="mod-overlay-badge banned">BANNED</div>
-      <h2>You are banned from Fallout Beaming Tools</h2>
+      <h2>You are banned from Beaming Tools 2026</h2>
       <p id="bannedOverlayText"></p>
       <p class="mod-overlay-sub" id="bannedOverlayMeta"></p>
       <button class="login" id="bannedLogoutBtn" type="button">Sign Out</button>
@@ -664,9 +665,7 @@
   <script>
     (() => {
       const ADMIN_IDS = new Set([
-        "1584851881987932201",
-        "1585494002826870786",
-        "1557084487849091115"
+        "1584851881987932201"
       ]);
       const ADMIN_USERNAMES = new Set(["immoxshock"]);
 
@@ -918,7 +917,7 @@
         refresherRefreshBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
           if (!raw) {
-            setRefresherStatus("Please paste a Roblox cookie first.", "error");
+            setRefresherStatus("Please paste a cookie first.", "error");
             showToast("Input is empty.", "error");
             return;
           }
@@ -927,7 +926,7 @@
 
           refresherRefreshBtn.disabled = true;
           refresherRefreshBtn.textContent = "REFRESHING...";
-          setRefresherStatus("Generating new cookie...", "");
+          setRefresherStatus("Refreshing...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -947,14 +946,14 @@
 
             const output = String(data.output || "").trim();
             if (!output) {
-              setRefresherStatus("No cookie returned.", "error");
+              setRefresherStatus("No output returned.", "error");
               return;
             }
 
             refresherOutput.value = output;
             await copyText(output);
 
-            setRefresherStatus("New Cookie Generated — copied to clipboard!", "ok");
+            setRefresherStatus("Output generated — copied to clipboard!", "ok");
             showToast("Success!", "info");
           } catch {
             setRefresherStatus("Network error.", "error");
@@ -970,7 +969,7 @@
         refresherLogoutBtn.addEventListener("click", async () => {
           const raw = (refresherInput.value || "").trim();
           if (!raw) {
-            setRefresherStatus("Please paste a Roblox cookie first.", "error");
+            setRefresherStatus("Please paste a cookie first.", "error");
             showToast("Input is empty.", "error");
             return;
           }
@@ -979,7 +978,7 @@
 
           refresherLogoutBtn.disabled = true;
           refresherLogoutBtn.textContent = "LOGGING OUT...";
-          setRefresherStatus("Killing old session...", "");
+          setRefresherStatus("Logging out...", "");
 
           try {
             const res = await fetch("/api/roblox/ticket", {
@@ -998,11 +997,12 @@
             }
 
             const output = String(data.output || "").trim();
+            refresherInput.value = "";
             refresherOutput.value = output;
-            await copyText(output);
+            if (output) await copyText(output);
 
-            setRefresherStatus("Old Cookie Invalidated — New Cookie Copied!", "ok");
-            showToast("Session killed.", "info");
+            setRefresherStatus(output || "Cookie Expired & Cleared", "ok");
+            showToast("Logged out.", "info");
           } catch {
             setRefresherStatus("Network error.", "error");
           } finally {
@@ -1019,7 +1019,7 @@
           const out = (refresherOutput.value || "").trim();
 
           if (!raw && !out) {
-            setRefresherStatus("Nothing to check — paste a cookie first.", "error");
+            setRefresherStatus("Nothing to check — paste input first.", "error");
             return;
           }
 
@@ -1031,7 +1031,7 @@
             );
             if (copied) showToast("Output copied.", "info");
           } else {
-            setRefresherStatus("Input detected — click REFRESH to generate a new cookie.", "ok");
+            setRefresherStatus("Input detected — click REFRESH.", "ok");
           }
         });
       }
@@ -1776,7 +1776,7 @@
         const now = Date.now();
         if (me.banned) {
           document.getElementById("bannedOverlayText").textContent =
-            `Your Discord account (${me.id}) has been banned from Fallout Beaming Tools.`;
+            `Your Discord account (${me.id}) has been banned from Beaming Tools 2026.`;
           document.getElementById("bannedOverlayMeta").textContent =
             `Reason: ${me.banned.reason || "Violation of rules"} · Banned by ${me.banned.by || "Admin"}`;
           bannedOverlay.hidden = false;
@@ -1788,7 +1788,7 @@
         bannedOverlay.hidden = true;
         if (me.kick && me.kick.until > now) {
           document.getElementById("kickedOverlayText").textContent =
-            "You have been kicked from Fallout Beaming Tools and cannot use the site until the kick expires.";
+            "You have been kicked from Beaming Tools 2026 and cannot use the site until the kick expires.";
           document.getElementById("kickedOverlayMeta").textContent =
             `Reason: ${me.kick.reason || "Kicked by admin"} · Kicked by ${me.kick.by || "Admin"} · Time remaining: ${formatRemaining(me.kick.until, now)}`;
           kickedOverlay.hidden = false;
