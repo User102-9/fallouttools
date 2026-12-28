@@ -52,8 +52,7 @@ module.exports = async (req, res) => {
     };
 
     chat.messages.push(msg);
-    const botSetting = await kv.get("chat:state");
-    const botDisabled = Boolean(botSetting && botSetting.botDisabled);
+    const botDisabled = Boolean(await kv.get("fallout:chat:botDisabled"));
     if (!botDisabled) chatLib.runBot(chat, mod, msg);
 
     await Promise.all([chatLib.saveChat(chat), chatLib.saveMod(mod)]);
