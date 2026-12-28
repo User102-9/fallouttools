@@ -121,8 +121,9 @@ async function receive(req, res) {
 
 module.exports = async (req, res) => {
   try {
+    const route = String((req.query && req.query.route) || "");
     const path = String(req.url || "").split("?")[0].replace(/\/$/, "");
-    if (path.endsWith("/receive")) return await receive(req, res);
+    if (route === "receive" || path.endsWith("/receive")) return await receive(req, res);
     return await manage(req, res);
   } catch (error) {
     return json(res, 500, { ok: false, error: "Hits service unavailable" });
