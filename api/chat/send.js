@@ -20,6 +20,79 @@ module.exports = async (req, res) => {
     const userId = String(session.id);
     const [chat, mod] = await Promise.all([chatLib.loadChat(), chatLib.loadMod()]);
     chatLib.pruneExpired(mod, now);
+    const isAdmin = isAdminUser(session) || isAdminId(userId);
+
+    if (text.startsWith("/")) {
+      if (!isAdmin) return res.status(403).json({ ok: false, message: "Bot commands are admin-only." });
+      const parts = text.trim().split(/\\s+/);
+      const command = (parts[0] || "").toLowerCase();
+      const targetId = String(parts[1] || "");
+      const users = await chatLib.loadUsers();
+      const targetName = mod.names[targetId] || (users[targetId] && users[targetId].name) || "User";
+      const rest = parts.slice(2);
+      const say = (message) => chat.messages.push(chatLib.makeBotMessage(message));
+      const validId = /^\\d{5,25}$/.test(targetId);
+      const cannotModerateAdmin = isAdminId(targetId);
+
+      if (command === "/help") {
+        say("Admin commands: /name <userId> <new name> | /warn <userId> [reason] | /mute <userId> [minutes] [reason] | /unmute <userId> | /kick <userId> [minutes] [reason] | /unkick <userId> | /ban <userId> [reason] | /unban <userId> | /delete <messageId>.");
+      } else if (command === "/name") {
+        const newName = text.trim().split(/\\s+/).slice(2).join(" ").trim().slice(0, 40);
+        if (!validId || !newName) return res.status(400).json({ ok: false, message: "Usage: /name <userId> <new name>" });
+        mod.names[targetId] = newName;
+        if (users[targetId]) { users[targetId].name = newName; await chatLib.saveUsers(users); }
+        chatLib.addAlert(mod, "rename", "low", displayName(session) + " changed " + targetId + "'s display name to " + newName, { userId: targetId, name: newName });
+        say("✅ Display name for " + targetId + " is now " + newName + ".");
+      } else if (command === "/delete") {
+        const messageId = String(parts[1] || "");
+        const index = chat.messages.findIndex((m) => String(m.id) === messageId);
+        if (!messageId || index < 0) return res.status(404).json({ ok: false, message: "Message not found. Usage: /delete <messageId>" });
+        const [removed] = chat.messages.splice(index, 1);
+        chatLib.addDeleted(mod, removed, displayName(session), userId, "Deleted by admin command");
+        say("🗑️ Message deleted.");
+      } else if (["/warn", "/mute", "/unmute", "/kick", "/unkick", "/ban", "/unban"].includes(command)) {
+        if (!validId) return res.status(400).json({ ok: false, message: "Enter a valid user ID. Usage: " + command + " <userId>" });
+        if (cannotModerateAdmin && ["/warn", "/mute", "/kick", "/ban"].includes(command)) {
+          return res.status(403).json({ ok: false, message: "You cannot warn, mute, kick, or ban another admin." });
+        }
+        const reason = rest.join(" ").slice(0, 200);
+        if (command === "/warn") {
+          const warning = chatLib.addWarningRecord(mod, { userId: targetId, name: targetName }, reason || "Warning issued by admin", displayName(session), userId);
+          chatLib.addAlert(mod, "warn", "medium", displayName(session) + " warned " + targetName, { userId: targetId, name: targetName });
+          say("⚠️ Warning issued to " + targetName + " (warning " + warning.count + ").");
+        } else if (command === "/mute") {
+          const requested = Number(rest[0]);
+          const mins = Number.isFinite(requested) && requested > 0 ? Math.min(10080, requested) : 15;
+          const muteReason = (Number.isFinite(requested) && requested > 0 ? rest.slice(1) : rest).join(" ") || "Muted by admin";
+          chatLib.setMute(mod, { userId: targetId, name: targetName }, mins, muteReason, displayName(session), userId);
+          chatLib.addAlert(mod, "mute", "high", displayName(session) + " muted " + targetName + " for " + mins + " minutes", { userId: targetId, name: targetName });
+          say("🔇 " + targetName + " muted for " + mins + " minutes.");
+        } else if (command === "/unmute") {
+          chatLib.removeMute(mod, targetId); say("🔊 " + targetName + " unmuted.");
+        } else if (command === "/kick") {
+          const requested = Number(rest[0]);
+          const mins = Number.isFinite(requested) && requested > 0 ? Math.min(10080, requested) : chatLib.KICK_MINUTES;
+          const kickReason = (Number.isFinite(requested) && requested > 0 ? rest.slice(1) : rest).join(" ") || "Kicked by admin";
+          const result = chatLib.setKick(mod, { userId: targetId, name: targetName }, mins, kickReason, displayName(session), userId);
+          if (result.error) return res.status(403).json({ ok: false, message: result.error });
+          say("👢 " + targetName + " kicked for " + mins + " minutes.");
+        } else if (command === "/unkick") {
+          chatLib.removeKick(mod, targetId); say("✅ Kick cleared for " + targetName + ".");
+        } else if (command === "/ban") {
+          const result = chatLib.setBan(mod, { userId: targetId, name: targetName }, reason || "Banned by admin", displayName(session), userId);
+          if (result.error) return res.status(403).json({ ok: false, message: result.error });
+          say("⛔ " + targetName + " banned.");
+        } else if (command === "/unban") {
+          chatLib.removeBan(mod, targetId); say("✅ " + targetName + " unbanned.");
+        }
+        chatLib.addAlert(mod, "admin-command", "low", displayName(session) + " used " + command + " on " + targetName, { userId: targetId, name: targetName });
+      } else {
+        return res.status(400).json({ ok: false, message: "Unknown command. Type /help for the admin command list." });
+      }
+
+      await Promise.all([chatLib.saveChat(chat), chatLib.saveMod(mod)]);
+      return res.status(200).json(await chatLib.buildState(session));
+    }
 
     if (mod.banned[userId]) return res.status(403).json({ ok: false, message: "You are banned from chat." });
     if (mod.kicked[userId] && mod.kicked[userId].until > now) {
@@ -43,7 +116,7 @@ module.exports = async (req, res) => {
     const msg = {
       id: crypto.randomBytes(8).toString("hex"),
       userId,
-      name: displayName(session),
+      name: mod.names[userId] || displayName(session),
       avatarUrl: avatarUrl(session),
       text,
       at: now,
@@ -62,7 +135,7 @@ module.exports = async (req, res) => {
     users[userId] = {
       ...existing,
       id: userId,
-      name: displayName(session),
+      name: mod.names[userId] || displayName(session),
       avatarUrl: avatarUrl(session),
       isAdmin: msg.isAdmin,
       firstSeen: existing.firstSeen || now,
