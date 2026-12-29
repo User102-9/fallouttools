@@ -421,13 +421,28 @@
     .toast.error { background: #ef4444; color: #fff; }
 
     @media (max-width: 780px) {
-      #appView { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-      .sidebar { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); padding-top: 10px; }
-      .side-top-brand { position: static; width: 100%; margin: 0 0 8px; padding: 10px 8px; }
-      .side-section-label { display: none; }
-      .side-item { width: auto; }
-      .chat-input-row { flex-direction: column; }
-      .chat-send { width: 100%; }
+      html, body { height: auto; min-height: 100%; }
+      body { overflow: auto; }
+      #loginView { height: auto; min-height: 100vh; min-height: 100dvh; padding: 20px; }
+      .title { white-space: normal; overflow-wrap: anywhere; font-size: clamp(28px, 8vw, 48px); letter-spacing: .09em; }
+      .login, .login-token-btn { min-width: 0; width: min(260px, 100%); }
+      #appView { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; }
+      .sidebar { position: sticky; top: 0; z-index: 4; flex-direction: row; flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; scrollbar-width: thin; }
+      .side-top-brand, .side-section-label { display: none; }
+      .side-item { width: auto; flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+      .main { height: auto; min-width: 0; overflow: visible; padding: 14px 12px max(24px, env(safe-area-inset-bottom)); }
+      .topbar, .card-head { flex-wrap: wrap; }
+      .topbar-right { min-width: 0; }
+      .content-card { min-width: 0; padding: 14px; overflow-wrap: anywhere; }
+      .settings-grid, .ref-grid, .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+      .ref-input, .chat-input { min-width: 0; }
+      .chat-input-row { flex-direction: column; align-items: stretch; }
+      .chat-input, .chat-send { width: 100%; }
+      .modal-overlay { overflow-y: auto; }
+      .modal-card { max-height: 100%; overflow-y: auto; }
+    }
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      #trail { display: none; }
     }
   </style>
 </head>
@@ -974,10 +989,12 @@
       window.addEventListener("resize", resize); resize();
       const pts = [];
       window.addEventListener("pointermove", (e) => {
-        if (!trailEnabled) return;
+        if (!trailEnabled || e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
         if (pts.length > 150) pts.shift();
       }, { passive: true });
+      window.addEventListener("blur", () => { pts.length = 0; });
+      document.documentElement.addEventListener("pointerleave", () => { pts.length = 0; });
       let last = performance.now();
       function frame(now) {
         const dt = Math.min((now - last) / 1000, 0.05); last = now;
